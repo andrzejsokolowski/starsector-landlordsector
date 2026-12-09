@@ -29,9 +29,10 @@ public final class Settings {
     public static int maxProperties() {
         try {
             Integer i = LunaSettings.getInt(MOD_ID, "lls_maxProperties");
-            return i == null ? DEFAULT_MAX_PROPERTIES : Math.max(0, i);
+            // 1.17.0: Rule Book's Not a Landlord / Real Estate Empire change the limit (RuleHooks).
+            return RuleHooks.maxProperties(i == null ? DEFAULT_MAX_PROPERTIES : Math.max(0, i));
         } catch (Throwable t) {
-            return DEFAULT_MAX_PROPERTIES;
+            return RuleHooks.maxProperties(DEFAULT_MAX_PROPERTIES);
         }
     }
 

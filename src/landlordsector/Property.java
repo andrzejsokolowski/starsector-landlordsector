@@ -227,7 +227,19 @@ public class Property {
 
     /** Price multiplier of the house traits and finished renovations. */
     public float traitPrice() {
-        return MarketRules.traitPrice(features(false), market());
+        MarketAPI m = market();
+        List<String> f = features(false);
+        float price = MarketRules.traitPrice(f, m);
+        // 1.17.0: a renovation bought below its full price (Rule Book's Flat-Pack Furniture) raises the value by
+        // that share of its percent only, so buying, renovating and selling never makes money from nothing.
+        for (Installed i : upgrades()) {
+            if (i.furniture || i.paid == null || i.paid >= 1f) continue;
+            landlordsector.data.Upgrades.Def u = landlordsector.data.Upgrades.get(i.id);
+            HouseTraits.Def d = HouseTraits.get(i.id);
+            if (d == null || d.price <= 0f || d.price == 1f || PropertyStats.noUse(u, m, f)) continue;
+            price *= (1f + (d.price - 1f) * Math.max(0f, i.paid)) / d.price;
+        }
+        return price;
     }
 
     /** Wear multiplier of the house traits, upgrades and the tenant. */
@@ -329,8 +341,14 @@ public class Property {
         float v = valueBeforeUpgrades(withFurniture);
         MarketAPI m = market();
         List<String> f = features(false);
-        return v + landlordsector.data.Upgrades.flatValue(renovationIds(), v,
-                id -> !PropertyStats.noUse(landlordsector.data.Upgrades.get(id), m, f));
+        float flat = 0f;
+        // 1.17.0: the flat value of a renovation follows the share of its price that was paid (Installed.paid).
+        for (Installed i : upgrades()) {
+            if (i.furniture || PropertyStats.noUse(landlordsector.data.Upgrades.get(i.id), m, f)) continue;
+            float one = landlordsector.data.Upgrades.flatValue(java.util.Collections.singletonList(i.id), v);
+            flat += i.paid == null ? one : one * Math.max(0f, Math.min(1f, i.paid));
+        }
+        return v + flat;
     }
 
     /** The full value without the flat value some upgrades add (0.5.0). */
@@ -352,7 +370,8 @@ public class Property {
     public float expectedRent() {
         MarketAPI m = market();
         if (m == null || !isRented() || MarketRules.hostile(m)) return 0f;
-        float gross = Pricing.rent(fullValue(), tier().rentShare, setting().rentMult, condition, Settings.rentMult());
+        float gross = Pricing.rent(fullValue(), tier().rentShare, setting().rentMult, condition,
+                Settings.rentMult() * RuleHooks.rentMult());
         return gross;
     }
 
@@ -365,7 +384,8 @@ public class Property {
         if (condition >= 0.999f && !condemned && marks == 0) return 0f;
         // 0.5.0: cleaning off a mark (Graffiti, Dirty) costs 1% of the value, at least 100.
         float clean = marks * Math.max(100f, fullValue() * 0.01f);
-        return Pricing.repairCost(fullValue(), condition, TierTable.economy().repairFullCost) + clean;
+        return (Pricing.repairCost(fullValue(), condition, TierTable.economy().repairFullCost) + clean)
+                * RuleHooks.repairMult();
     }
 
     /** True when repairs would clean off Graffiti or dirt (0.5.0). */

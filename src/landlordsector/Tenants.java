@@ -74,6 +74,14 @@ public final class Tenants {
         t.screened = screened;
         t.shown = 1;
         t.since = Global.getSector().getClock().getTimestamp();
+        // 1.17.0: Rule Book's Problem Tenants / Model Tenants (RuleHooks); Problem Tenants' golden level: bad traits only.
+        badMult *= RuleHooks.badTraitMult();
+        if (RuleHooks.onlyBadTraits()) {
+            java.util.Map<String, Float> onlyBad = new java.util.HashMap<>();
+            if (traitBoost != null) onlyBad.putAll(traitBoost);
+            for (TenantTraits.Def d : TenantTraits.all()) if (!Boolean.FALSE.equals(d.good)) onlyBad.put(d.id, 0f);
+            traitBoost = onlyBad;
+        }
         List<String> traits = TenantTraits.roll(factionId, conditions(market), badMult, traitBoost, random);
         // Show a random one first, so the visible trait does not always come from the same end of the list.
         Collections.shuffle(traits, random);

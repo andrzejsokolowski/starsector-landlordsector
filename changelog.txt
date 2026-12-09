@@ -1,3 +1,7 @@
+Version 1.17.0 (2026-12-09)
+- Works with the Landlordsector rules of Rule Book - Renewed 1.9.0: rent, wear, repair and renovation prices, bad events, tenant traits, applicants, tenant happiness, home values, mortgage interest and how many homes you can own. Without Rule Book nothing changes
+- A renovation bought at a discount adds only that share of its value, so a cheap renovation never makes a profit on a sale
+
 Version 1.16.0 (2026-11-25)
 - New Family page in the Manage screen, next to Real estate: your homes with family, your wife or husband, proposals, your kids and the home's events. The Real estate page's Family tab has a button to it
 - Kids get a first name of their own and the surname of the parent who raises them, no more Junior. A Use your surname button gives them yours (with a one-word name they become your Junior). Renaming them still works

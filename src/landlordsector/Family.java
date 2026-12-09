@@ -777,7 +777,7 @@ public final class Family {
                 if (cost > budget) continue;
                 budget -= cost;
                 if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
-                if (!d.oneTime) p.upgrades().add(Installed.done(d.id));
+                if (!d.oneTime) p.upgrades().add(Installed.bought(d.id));
                 g.built.add(d.name);
                 p.addLog(subject(t) + " had " + d.name + " built.", true, subject(t) + " had " + d.name + " built.");
                 bought = true;
@@ -1437,7 +1437,7 @@ public final class Family {
             if (cost > p.homeFund) continue;
             p.homeFund -= cost;
             if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
-            p.upgrades().add(Installed.done(d.id));
+            p.upgrades().add(Installed.bought(d.id));
             p.addLog("Bought with " + c.name + "'s money: " + d.name + ".", true, d.name);
         }
     }

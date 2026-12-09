@@ -3,14 +3,17 @@
 These instructions apply to this repository, including when it is opened without the parent mod workspace.
 The workspace `AGENTS.md` one folder up still governs releases, packaging, Git identity and communication.
 
-## Notion
+## Venolio
 
-Tasks, history, test lists and the design answers: the **Landlordsector board** in Andrzej's Notion, under
-**Starsector mods** (`collection://91a0728a-60a7-49ee-b045-f0cb3884957b`). Ticket ids start with LLS.
-Read the board with `notion-query-data-sources` mode `view` on `view://41420ca7-5d20-81b5-b65e-000c5fe2fac9`.
-LLS-1 "Design answers" holds every rule from the design interview (2026-11-10). Read it before changing
-how the mod plays. Working rules and game API notes: **Claude Information**
-(`collection://7bf9b1d6-b9e5-4b62-87f1-757bbaa51919`). Update the board during the work.
+Tasks, history, test lists and the design answers: the **Landlordsector board** in the author's
+Venolio app (space Local files, page Starsector mods), database
+`4d254f18-5cc0-4f40-a91b-b1df4a11b2ff`. Ticket ids start with LLS. LLS-1 (ticket "Design interview:
+how Landlordsector works") holds every rule from the design interview (2026-11-10). Read it before
+changing how the mod plays. Working rules and game API notes: **Claude Information** (database
+`403b0ef6-5c01-4432-a3d3-5e6384ec98c2`). Update the board during the work. Venolio shows no ticket
+numbers yet, so find a ticket by its title. Read the board with `query_database` on the database id
+above, and open a ticket with `fetch` or `get_page`. Notion is no longer used (since 2026-12-08).
+The Venolio tools (`mcp__venolio__*`) are deferred: load them with ToolSearch first.
 
 ## Text review (Andrzej, 2026-11-16)
 
@@ -239,6 +242,16 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   balance as a per-month table for a 100,000-credit buy: money lost on buy, rent per month (after repairs and empty
   months), months till the loss is earned back, months until home value + rent = 2x. Balance run on 1.12.3: other
   worlds 13,000 lost, 1,240 a month, 11 and 91 months; own colony 0 lost, 1,255 a month, 0 and 80 months.
+
+- 1.17.0 (RBR-37, the LLS ticket "Hooks for Rule Book's Landlordsector rules"): Rule Book - Renewed 1.9.0 has a
+  Landlordsector tab. `RuleHooks` reads the sector memory keys it writes (`$lls_rb_*`: rent, wear, repair and
+  renovation price, bad event and bad trait weights, only-bad traits, applicants, every-day applicant, happiness add /
+  min / max / label, value drift and its limits, interest, homes add / cap / no limit); unset keys are neutral, so
+  without Rule Book nothing changes. This mod never names Rule Book and the key names never change. Rent only at
+  the three rent sites (monthly rent, `expectedRent`, the buy screen), not fees. `Installed.paid` (null on old saves)
+  is the share of the full price a renovation was bought for; `Property.fullValue` and `traitPrice` scale its value by
+  it, so 90% off never makes buy-renovate-sell a money loop (`checkRuleHooks1170` flips every tier at 10% and must
+  lose money). Partners at home are not tenants for the happiness rules.
 
 ## Known limits
 

@@ -43,6 +43,8 @@ public final class RuntimeCheck {
 
     private static final List<String> problems = new ArrayList<>();
     private static final Map<String, Object> persistent = new HashMap<>();
+    /** 1.17.0: sector memory (Rule Book's $lls_rb_ keys, achievement keys). */
+    private static final Map<String, Object> sectorMem = new HashMap<>();
     private static final Map<String, MarketAPI> markets = new HashMap<>();
     private static final Map<String, Float> repChanges = new HashMap<>();
     private static final Set<String> hostileFactions = new java.util.HashSet<>();
@@ -646,12 +648,163 @@ public final class RuntimeCheck {
         }
         expect(named, "the location tooltip names the Tri-Tachyon capital");
 
+        checkRuleHooks1170(tick);
+
         if (!problems.isEmpty()) {
             for (String p : problems) System.err.println("FAIL: " + p);
             System.exit(1);
         }
         System.out.println("Landlordsector runtime verified: first month rent " + Math.round(rentA)
                 + ", NPC homes " + (npc == null ? 0 : npc.size()) + ", save size " + xml.length() + " chars");
+    }
+
+    /**
+     * 1.17.0 (RBR-37): Rule Book's Landlordsector rules. Without its keys every hook is neutral; with them rent,
+     * repairs, renovations, events, applicants, traits, happiness, home value, interest, wear and the home limit move,
+     * and a cheaper renovation adds less value, so buying, renovating and selling never makes money from nothing.
+     */
+    private static void checkRuleHooks1170(MonthlyTick tick) {
+        sectorMem.keySet().removeIf(k -> k.startsWith(RuleHooks.PREFIX));
+        expect(RuleHooks.rentMult() == 1f && RuleHooks.wearMult() == 1f && RuleHooks.repairMult() == 1f
+                && RuleHooks.renovationMult() == 1f && RuleHooks.badEventMult() == 1f && RuleHooks.badTraitMult() == 1f
+                && RuleHooks.applicantMult() == 1f && RuleHooks.interestMult() == 1f && RuleHooks.valueDrift() == 0f
+                && !RuleHooks.onlyBadTraits() && !RuleHooks.applicantEveryDay() && RuleHooks.renovationPaid() == null
+                && RuleHooks.happiness(42f) == 42f && RuleHooks.valueMin(0.7f) == 0.7f && RuleHooks.valueMax(1.4f) == 1.4f
+                && RuleHooks.maxProperties(5) == 5 && RuleHooks.maxProperties(0) == 0,
+                "every rule hook is neutral without Rule Book (1.17.0)");
+
+        MarketAPI a = freshMarket("fake_rules_a");
+        Listing l = MarketRules.listings(a).list().get(0);
+        Actions.buy(a, l);
+        Property p = homeAt(a.getId());
+        expect(p != null, "a home to try the rules on");
+        if (p == null) return;
+        p.tenant = Tenants.create("hegemony", a, 1f, true, "advert", new Random(7));
+        p.condition = 0.5f;
+
+        float rent = p.expectedRent(), repair = p.repairCost(), rate = Mortgage.monthlyRate();
+        sectorMem.put(RuleHooks.RENT, 0.1f);
+        sectorMem.put(RuleHooks.REPAIR, 3f);
+        sectorMem.put(RuleHooks.INTEREST, 0f);
+        expect(rent > 0f && Math.abs(p.expectedRent() - rent * 0.1f) < 0.5f, "Rent Control's golden level: 90% less rent");
+        expect(repair > 0f && Math.abs(p.repairCost() - repair * 3f) < 0.5f, "Price Gougers' golden level: repairs x3");
+        expect(rate > 0f && Mortgage.monthlyRate() == 0f, "Low Rates' golden level: no interest");
+
+        float bad = TenantRules.eventWeight(false, false, false, 1f, 1f, 50f, RentSetting.NORMAL, 0, 50f);
+        float good = TenantRules.eventWeight(true, false, false, 1f, 1f, 50f, RentSetting.NORMAL, 0, 50f);
+        float badTenant = TenantRules.tenantEventWeight(false, false, false, 1f, 1f, 50f, 50f);
+        sectorMem.put(RuleHooks.BAD_EVENTS, 3f);
+        expect(Math.abs(TenantRules.eventWeight(false, false, false, 1f, 1f, 50f, RentSetting.NORMAL, 0, 50f) - bad * 3f) < 1e-4f
+                && TenantRules.eventWeight(true, false, false, 1f, 1f, 50f, RentSetting.NORMAL, 0, 50f) == good
+                && Math.abs(TenantRules.tenantEventWeight(false, false, false, 1f, 1f, 50f, 50f) - badTenant * 3f) < 1e-4f,
+                "Bad Omens' golden level: bad home and tenant events x3, good ones unchanged");
+        sectorMem.put(RuleHooks.BAD_EVENTS, 0f);
+        expect(TenantRules.eventWeight(false, false, false, 1f, 1f, 50f, RentSetting.NORMAL, 0, 50f) == 0f,
+                "Good Neighbors' golden level: no bad events");
+
+        float arrive = TenantRules.arrivalChance(1f, 50f, RentSetting.NORMAL);
+        sectorMem.put(RuleHooks.APPLICANTS, 0f);
+        expect(arrive > 0f && TenantRules.arrivalChance(1f, 50f, RentSetting.NORMAL) == 0f, "Empty Halls' golden level: no applicants");
+        sectorMem.put(RuleHooks.APPLICANT_DAILY, true);
+        expect(TenantRules.arrivalChance(1f, 50f, RentSetting.NORMAL) == 1f, "Waiting List's golden level: one every day");
+
+        sectorMem.put(RuleHooks.ONLY_BAD_TRAITS, true);
+        boolean onlyBad = true;
+        Random tr = new Random(11);
+        for (int i = 0; i < 30; i++) {
+            for (String id : Tenants.create("hegemony", a, 1f, false, "advert", tr).traits) {
+                landlordsector.data.TenantTraits.Def d = landlordsector.data.TenantTraits.get(id);
+                onlyBad &= d != null && Boolean.FALSE.equals(d.good);
+            }
+        }
+        expect(onlyBad, "Problem Tenants' golden level: new tenants have bad traits only");
+        sectorMem.remove(RuleHooks.ONLY_BAD_TRAITS);
+        sectorMem.put(RuleHooks.BAD_TRAITS, 0f);
+        boolean noBad = true;
+        for (int i = 0; i < 30; i++) {
+            for (String id : Tenants.create("hegemony", a, 1f, false, "advert", tr).traits) {
+                landlordsector.data.TenantTraits.Def d = landlordsector.data.TenantTraits.get(id);
+                noBad &= d == null || !Boolean.FALSE.equals(d.good);
+            }
+        }
+        expect(noBad, "Model Tenants' golden level: no bad traits");
+
+        sectorMem.put(RuleHooks.HAPPINESS_MIN, 80f);
+        sectorMem.put(RuleHooks.HAPPINESS_LABEL, "Happy Tenants");
+        PropertyStats st = p.stats();
+        boolean named = false;
+        for (String[] line : st.happinessLines) named |= line[0] != null && line[0].startsWith("Happy Tenants");
+        expect(st.happiness >= 80f && named, "Happy Tenants' golden level: happiness at least 80, named in the tooltip: "
+                + st.happiness);
+        sectorMem.remove(RuleHooks.HAPPINESS_MIN);
+        sectorMem.put(RuleHooks.HAPPINESS_MAX, 30f);
+        sectorMem.put(RuleHooks.HAPPINESS, -20f);
+        expect(RuleHooks.happiness(90f) == 30f && RuleHooks.happiness(40f) == 20f && p.stats().happiness <= 30f,
+                "Grumpy Tenants: -20 happiness, golden level never above 30");
+
+        sectorMem.put(RuleHooks.HOMES_ADD, 2f);
+        expect(RuleHooks.maxProperties(5) == 7 && RuleHooks.maxProperties(0) == 0, "Real Estate Empire III: 2 more homes");
+        sectorMem.put(RuleHooks.HOMES_ADD, -10f);
+        expect(RuleHooks.maxProperties(5) == 1, "Not a Landlord never goes below one home");
+        sectorMem.put(RuleHooks.HOMES_CAP, 1f);
+        expect(RuleHooks.maxProperties(0) == 1 && RuleHooks.maxProperties(5) == 1, "Not a Landlord's golden level: one home");
+        sectorMem.put(RuleHooks.NO_HOME_LIMIT, true);
+        expect(RuleHooks.maxProperties(5) == 0, "Real Estate Empire's golden level: no limit");
+
+        // Renovations: 90% less, and the value they add follows the price paid.
+        landlordsector.data.Upgrades.Def paint = landlordsector.data.Upgrades.get("fresh_paint");
+        landlordsector.data.Upgrades.Def plumbing = landlordsector.data.Upgrades.get("new_plumbing");
+        expect(paint != null && plumbing != null, "fresh_paint and new_plumbing exist");
+        if (paint == null || plumbing == null) return;
+        float fullCost = Actions.renovationCost(p, paint);
+        float v0 = p.fullValue();
+        p.upgrades().add(Installed.bought(paint.id));
+        float fullGain = p.fullValue() - v0;
+        p.upgrades().removeIf(i -> paint.id.equals(i.id));
+        sectorMem.put(RuleHooks.RENOVATION, 0.1f);
+        float cheap = Actions.renovationCost(p, paint);
+        expect(Math.abs(cheap - fullCost * 0.1f) < 0.5f, "Flat-Pack Furniture's golden level: renovations 90% less");
+        Installed bought = Installed.bought(paint.id);
+        p.upgrades().add(bought);
+        float cheapGain = p.fullValue() - v0;
+        p.upgrades().removeIf(i -> paint.id.equals(i.id));
+        expect(bought.paid != null && Math.abs(bought.paid - 0.1f) < 1e-4f && cheapGain < fullGain - 0.5f,
+                "a renovation bought at 10% adds less value than at full price: " + cheapGain + " < " + fullGain);
+
+        // The whole flip on your own colony (no tariff): buy, build every renovation at 10%, sell. Never a profit.
+        FakeMarket ownF = new FakeMarket();
+        ownF.id = "fake_rules_own"; ownF.name = "Own"; ownF.factionId = "player"; ownF.size = 6;
+        ownF.stability = 7f; ownF.hazard = 1f; ownF.habitable = true; ownF.own = true;
+        MarketAPI own = market(ownF);
+        for (Listing fl : new ArrayList<>(MarketRules.listings(own).list())) {
+            float before = credits.get();
+            Actions.buy(own, fl);
+            Property f = homeAt(own.getId());
+            if (f == null) continue;
+            int built = 0;
+            for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(landlordsector.data.Upgrades.Kind.RENOVATION)) {
+                if (Actions.cannotBuild(f, d) == null) {
+                    Actions.build(f, d);
+                    built++;
+                }
+            }
+            Actions.sell(f);
+            expect(homeAt(own.getId()) == null && credits.get() < before, "flipping a " + fl.tierId + " with " + built
+                    + " renovations at 10% loses money: " + (credits.get() - before));
+        }
+        sectorMem.remove(RuleHooks.RENOVATION);
+
+        // A month: no wear, value up 50% (Rising Prices pushed hard), up to twice the base.
+        sectorMem.put(RuleHooks.WEAR, 0f);
+        sectorMem.put(RuleHooks.VALUE_DRIFT, 0.5f);
+        sectorMem.put(RuleHooks.VALUE_MAX, 2f);
+        p.drift = 1f;
+        float cond = p.condition;
+        month(tick);
+        expect(p.condition >= cond - 1e-4f, "Solid Foundations' golden level: no wear in a month");
+        expect(p.drift > 1.4f && p.drift <= 2f, "Rising Prices: the value rises past the usual 140%, up to 200%: " + p.drift);
+
+        sectorMem.keySet().removeIf(k -> k.startsWith(RuleHooks.PREFIX));
     }
 
     /**
@@ -770,7 +923,11 @@ public final class RuntimeCheck {
                 "getMarket", a -> markets.get((String) a[0]),
                 "getMarketsCopy", a -> new ArrayList<>(markets.values())));
         CampaignUIAPI ui = mock(CampaignUIAPI.class, Map.of());
-        SectorAPI sector = mock(SectorAPI.class, Map.of(
+        com.fs.starfarer.api.campaign.rules.MemoryAPI sectorMemory = mock(com.fs.starfarer.api.campaign.rules.MemoryAPI.class,
+                Map.of("contains", a -> sectorMem.containsKey(a[0]), "get", a -> sectorMem.get(a[0]),
+                        "set", a -> sectorMem.put((String) a[0], a[1]), "unset", a -> sectorMem.remove(a[0]),
+                        "getBoolean", a -> Boolean.TRUE.equals(sectorMem.get(a[0]))));
+        Map<String, Function<Object[], Object>> sectorCalls = new HashMap<>(Map.of(
                 "getPersistentData", a -> persistent,
                 "getClock", a -> clock,
                 "getEconomy", a -> economy,
@@ -781,6 +938,8 @@ public final class RuntimeCheck {
                 "addTransientScript", a -> sectorScripts.add((com.fs.starfarer.api.EveryFrameScript) a[0]),
                 "getPlayerPerson", a -> me,
                 "getCharacterData", a -> chars));
+        sectorCalls.put("getMemoryWithoutUpdate", a -> sectorMemory);
+        SectorAPI sector = mock(SectorAPI.class, sectorCalls);
         // Made on first use: the item spec stand-in pulls in game classes that need the settings first.
         Object[] itemSpec = new Object[1];
         SettingsAPI settings = mock(SettingsAPI.class, Map.of(

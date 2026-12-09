@@ -33,7 +33,7 @@ public final class Mortgage {
     }
 
     public static float monthlyRate() {
-        return eco().mortgageRate / 12f;
+        return eco().mortgageRate * RuleHooks.interestMult() / 12f;
     }
 
     /** The fixed monthly payment that pays off this loan in this many months. */

@@ -13,6 +13,12 @@ public class Installed {
     /** Days the work takes; 0 for furniture. */
     public float days;
     public boolean furniture;
+    /**
+     * 1.17.0: the share of the full price this renovation was bought for, or null at full price (all older saves).
+     * Below 1 (Rule Book's Flat-Pack Furniture) the value it adds is that share of its value (Property.fullValue,
+     * traitPrice).
+     */
+    public Float paid;
 
     public Installed() {
     }
@@ -31,6 +37,13 @@ public class Installed {
         i.furniture = false;
         i.days = 0f;
         i.startedAt = 0L;
+        return i;
+    }
+
+    /** A renovation bought now: built, at the price the rules ask (RuleHooks.renovationPaid). */
+    public static Installed bought(String id) {
+        Installed i = done(id);
+        i.paid = RuleHooks.renovationPaid();
         return i;
     }
 

@@ -264,7 +264,7 @@ public final class Actions {
     }
 
     public static float renovationCost(Property p, landlordsector.data.Upgrades.Def d) {
-        return landlordsector.data.Upgrades.renovationCost(d, p.valueBeforeUpgrades(false));
+        return landlordsector.data.Upgrades.renovationCost(d, p.valueBeforeUpgrades(false)) * RuleHooks.renovationMult();
     }
 
     /** Null when this upgrade can be built in this home now, or the reason it cannot. */
@@ -292,7 +292,7 @@ public final class Actions {
         float cost = renovationCost(p, d);
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(cost);
         if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
-        if (!d.oneTime) p.upgrades().add(Installed.done(d.id));
+        if (!d.oneTime) p.upgrades().add(Installed.bought(d.id));
         p.addLog("Built: " + d.name + " for " + Misc.getDGSCredits(cost) + ".", true, "Built: " + d.name);
         Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         return "Built: " + d.name + " at " + p.displayName() + " for " + Misc.getDGSCredits(cost) + ".";

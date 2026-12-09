@@ -103,15 +103,16 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
             }
 
             // Price drift first, so this month's rent uses this month's price.
-            float wobble = 1f + (float) random.nextGaussian() * eco.driftPerMonth;
-            p.drift = Pricing.clamp(p.drift * wobble, eco.driftMin, eco.driftMax);
+            // 1.17.0: Rule Book's Falling / Rising Prices push the drift and may move its limits (RuleHooks).
+            float wobble = (1f + (float) random.nextGaussian() * eco.driftPerMonth) * (1f + RuleHooks.valueDrift());
+            p.drift = Pricing.clamp(p.drift * wobble, RuleHooks.valueMin(eco.driftMin), RuleHooks.valueMax(eco.driftMax));
 
             boolean hostile = MarketRules.hostile(m);
             p.frozen = hostile && p.isRented();
             float net = 0f;
             if (p.isRented() && !hostile) {
                 float gross = Pricing.rent(p.fullValue(), p.tier().rentShare, p.setting().rentMult, p.condition,
-                        Settings.rentMult());
+                        Settings.rentMult() * RuleHooks.rentMult());
                 net = gross * (1f - Pricing.clamp(p.rentCut, 0f, 1f));
                 PropertyStats stats = p.stats();
                 if (!MarketRules.isOwn(m)) {
@@ -178,7 +179,7 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
             // Wear after the rent: the tenants lived in it all month.
             if (!p.condemned) {
                 PropertyStats stats = p.stats();
-                float wear = Pricing.wearMult(stats.happiness) * p.wearMult() / eco.wearMonths;
+                float wear = Pricing.wearMult(stats.happiness) * p.wearMult() * RuleHooks.wearMult() / eco.wearMonths;
                 if (anyDisrupted(m)) wear += eco.disruptionWear * Pricing.damageMult(stats.security);
                 p.condition -= wear;
                 // 1.12.1 (Andrzej: "a tenant who is happy and repairs the house himself"): a happy tenant looks after

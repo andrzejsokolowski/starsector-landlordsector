@@ -164,7 +164,7 @@ public class BuyScreen extends PropertyView implements CustomVisualDialogDelegat
             float worth = MarketRules.listingWorth(market, l);
             float cond = l.condition();
             float rent = t == null ? 0f
-                    : Pricing.rent(full, t.rentShare, 1f, cond, Settings.rentMult());
+                    : Pricing.rent(full, t.rentShare, 1f, cond, Settings.rentMult() * landlordsector.RuleHooks.rentMult());
             Sheet s = new Sheet();
             s.title = l.name != null ? l.name : (t != null ? t.name : l.tierId);
             s.art = l.artPath;
@@ -212,7 +212,7 @@ public class BuyScreen extends PropertyView implements CustomVisualDialogDelegat
             float monthly = landlordsector.Mortgage.payment(loan, loanCycles * 12);
             tip(mx, height - 46f, 250f, 30f, "Mortgage", "Pay " + Misc.getDGSCredits(down) + " now and borrow the other "
                     + Misc.getDGSCredits(loan) + " from the agent's bank at "
-                    + Math.round(landlordsector.TierTable.economy().mortgageRate * 100f) + "% interest a cycle. You pay "
+                    + Math.round(landlordsector.TierTable.economy().mortgageRate * landlordsector.RuleHooks.interestMult() * 100f) + "% interest a cycle. You pay "
                     + Misc.getDGSCredits(monthly) + " a month for " + loanCycles + " cycles, "
                     + Misc.getDGSCredits(landlordsector.Mortgage.totalInterest(price, loanCycles))
                     + " of it interest. It comes out of your monthly income.",

@@ -286,6 +286,14 @@ public final class PropertyStats {
             s.happiness = tenantHappiness(s, home, tenant, setting, houseTraits, tier, safe, m);
             for (Note n : s.notes) s.happinessLines.add(n.line());
         }
+        // 1.17.0: Rule Book's Grumpy Tenants / Happy Tenants (RuleHooks), not for your partner at home. The line
+        // carries the rule's name.
+        if (tenant == null || !tenant.isPartner()) {
+            float ruled = RuleHooks.happiness(s.happiness);
+            if (Math.abs(ruled - s.happiness) >= 0.5f) s.happinessLines.add(effect(RuleHooks.happinessLabel(),
+                    ruled - s.happiness, null));
+            s.happiness = ruled;
+        }
         // Andrzej, 0.5.0: "Don't spoil the effects of high tenant happiness - make a general description".
         s.happinessLines.add(new String[] {tenant != null && tenant.isPartner() ? "A happy " + Family.noun(tenant)
                 + " makes home a good place to come back to. An unhappy one may end things."

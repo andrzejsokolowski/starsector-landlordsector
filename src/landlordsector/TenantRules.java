@@ -168,8 +168,10 @@ public final class TenantRules {
 
     /** Daily chance an advertised home gets an applicant. Better places and cheaper rent draw more. */
     public static float arrivalChance(float marketMult, float comfort, RentSetting setting) {
+        // 1.17.0: Rule Book's Empty Halls / Waiting List (RuleHooks); Waiting List's golden level: every day.
+        if (RuleHooks.applicantEveryDay()) return 1f;
         float c = 0.06f * Pricing.clamp(marketMult, 0.5f, 2f) * Pricing.clamp(comfort / 50f, 0.5f, 1.5f)
-                * settingDraw(setting);
+                * settingDraw(setting) * RuleHooks.applicantMult();
         return Pricing.clamp(c, 0f, 0.5f);
     }
 
@@ -211,6 +213,7 @@ public final class TenantRules {
         } else {
             w *= 0.5f + (100f - h) / 50f;
             w *= settingBadMult(setting);
+            w *= RuleHooks.badEventMult(); // 1.17.0: Rule Book's Bad Omens / Good Neighbors
         }
         if (damage) w *= TIER_DAMAGE[Math.max(0, Math.min(TIER_DAMAGE.length - 1, tier))];
         if (crime) w *= 1.5f - Pricing.clamp(security, 0f, 100f) / 100f;
@@ -286,6 +289,7 @@ public final class TenantRules {
     public static float tenantEventWeight(boolean good, boolean healthEvent, boolean crime, float baseWeight,
             float traitMult, float health, float security) {
         float w = Math.max(0f, baseWeight) * Math.max(0f, traitMult);
+        if (!good) w *= RuleHooks.badEventMult(); // 1.17.0: Rule Book's Bad Omens / Good Neighbors
         if (healthEvent) w *= healthWeight(good, health);
         if (crime) w *= 1.5f - Pricing.clamp(security, 0f, 100f) / 100f;
         return w;
