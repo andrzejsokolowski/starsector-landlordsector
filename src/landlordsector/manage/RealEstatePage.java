@@ -289,6 +289,9 @@ public class RealEstatePage implements ManagePage {
                 s.rentLine = "none";
             } else if (chosen.tenant == null) {
                 s.rentLine = Misc.getDGSCredits(atAsking) + " a month at " + asking.label + ", once rented";
+            } else if (next <= 0f && chosen.setting() != asking) {
+                s.rentLine = "none now, " + Misc.getDGSCredits(atAsking) + " a month at " + asking.label
+                        + " from the next lease";
             } else if (next <= 0f) {
                 s.rentLine = "none";
             } else if (chosen.setting() != asking) {
@@ -391,7 +394,8 @@ public class RealEstatePage implements ManagePage {
                 tip(rx, cy, 210f, 28f, "Rent", "Free: no rent at all. Anyone can afford it, tenants are grateful, and rich"
                         + " ones take a smaller home than usual. Charity and Low: less rent, happier tenants, more reputation."
                         + " High and Greedy: more rent, unhappier tenants, lost reputation.", "A lower rent counts at once."
-                        + " During a lease, a higher rent starts with the next lease.", leaseNote);
+                        + " During a lease you can raise it again up to Normal, or up to the rent the tenant signed"
+                        + " for. Anything higher starts with the next lease.", leaseNote);
             }
         }
 

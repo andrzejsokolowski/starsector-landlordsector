@@ -1435,7 +1435,18 @@ public final class RuntimeCheck {
         Actions.setRent(p, RentSetting.LOW);
         expect(p.setting() == RentSetting.LOW && t.leaseRent == RentSetting.LOW, "a lower rent counts at once");
         Actions.setRent(p, RentSetting.NORMAL);
-        expect(p.setting() == RentSetting.LOW, "going back up waits for the next lease too");
+        expect(p.setting() == RentSetting.NORMAL, "going back up to Normal counts at once (1.18.2)");
+        // 1.18.2 (Andrzej: "Setting rent to free once makes your house unable to ever get rent again").
+        Actions.setRent(p, RentSetting.FREE);
+        expect(p.setting() == RentSetting.FREE && p.expectedRent() == 0f, "Free counts at once during a lease");
+        String back = Actions.setRent(p, RentSetting.GREEDY);
+        expect(p.setting() == RentSetting.NORMAL && p.expectedRent() > 0f && back != null,
+                "after Free, Greedy brings the rent back to Normal now and Greedy with the next lease: " + back);
+        t.leaseSigned = null;
+        t.leaseRent = RentSetting.FREE;
+        Actions.setRent(p, RentSetting.NORMAL);
+        expect(p.setting() == RentSetting.NORMAL, "an older save's lease at Free can go back to Normal");
+        Actions.setRent(p, RentSetting.LOW);
 
         float with = p.stats().happiness;
         long end = t.leaseEnd;

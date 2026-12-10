@@ -1,3 +1,6 @@
+Version 1.18.2 (2026-12-10)
+- Fixed: setting a rented home to Free during a lease kept it free until the lease ended. During a lease the rent can now go back up to Normal at once (or up to the rent the tenant signed for, if that was higher); only higher rents wait for the next lease
+
 Version 1.18.1 (2026-12-10)
 - Now lists Starsector 0.98.5a-RC10 as its game version
 

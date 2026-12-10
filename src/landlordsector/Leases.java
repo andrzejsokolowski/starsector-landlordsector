@@ -88,6 +88,7 @@ public final class Leases {
         t.leaseMonths = months;
         t.leaseEnd = now() + months * 30L * DAY_MS;
         t.leaseRent = p.askingRent();
+        t.leaseSigned = t.leaseRent;
     }
 
     public static void clear(Tenant t) {
@@ -140,15 +141,24 @@ public final class Leases {
         p.setting = s;
         Tenant t = p.tenant;
         if (!has(t) || t.leaseRent == null) return null;
-        if (s.ordinal() < t.leaseRent.ordinal()) {
-            t.leaseRent = s;
-            return null;
-        }
-        if (s.ordinal() > t.leaseRent.ordinal()) {
-            return t.firstName() + " pays " + t.leaseRent.label + " rent until the lease ends. " + s.label
+        // 1.18.2 (Andrzej: "Setting rent to free once makes your house unable to ever get rent again"): a lower rent
+        // during a lease is a discount you can take back. The rent goes at once to anything up to Normal, or up to
+        // what the tenant signed for when that was more; only above that it waits for the next lease.
+        RentSetting cap = ceiling(t);
+        RentSetting now = s.ordinal() <= cap.ordinal() ? s : cap;
+        t.leaseRent = now;
+        if (now != s) {
+            return t.firstName() + " pays " + now.label + " rent until the lease ends. " + s.label
                     + " rent starts with the next lease.";
         }
         return null;
+    }
+
+    /** 1.18.2: the highest rent you can ask during this lease: what the tenant signed for, and at least Normal. */
+    public static RentSetting ceiling(Tenant t) {
+        RentSetting signed = t.leaseSigned != null ? t.leaseSigned : t.leaseRent;
+        if (signed == null || signed.ordinal() < RentSetting.NORMAL.ordinal()) return RentSetting.NORMAL;
+        return signed;
     }
 
     /** A tenant moves out early: they pay for breaking the lease. Returns the words for the log, or "". */

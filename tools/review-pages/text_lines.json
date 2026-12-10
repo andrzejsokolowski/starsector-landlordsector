@@ -4295,6 +4295,20 @@
 			"line": "900 a month, 1,240 at Greedy from the next lease",
 			"when": "The Rent row during a lease after you raised the rent (a raise waits for the next lease).",
 			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "r181_tip",
+			"version": "1.18.2",
+			"line": "A lower rent counts at once. During a lease you can raise it again up to Normal, or up to the rent the tenant signed for. Anything higher starts with the next lease.",
+			"when": "Second paragraph of the Rent arrows' tooltip on a home's sheet (reworded: it said a higher rent always waits for the next lease).",
+			"area": "Rent during a lease (1.18.2)"
+		},
+		{
+			"id": "r181_row",
+			"version": "1.18.2",
+			"line": "none now, 1,240 a month at Greedy from the next lease",
+			"when": "The Rent row when the tenant pays nothing now (a Free lease) and you asked for more than the lease allows.",
+			"area": "Rent during a lease (1.18.2)"
 		}
 	]
 }

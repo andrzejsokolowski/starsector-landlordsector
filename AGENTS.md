@@ -369,3 +369,7 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   `spentTenants` (screening, services, answers that cost money, eviction fees) and `costsCounted` (false on homes
   bought before 1.18.0), `invested()` = paidPrice + those + loanInterest; rent is `totalRent`. The Rent row uses
   `Property.rentAt(askingRent)`: empty homes show the rent at the chosen setting, a lease shows the next lease's rent.
+- 1.18.2 (Andrzej: "Setting rent to free once makes your house unable to ever get rent again"): during a lease the
+  rent goes at once to anything up to `Leases.ceiling(t)` (the signed rent `Tenant.leaseSigned`, at least Normal; null
+  on older saves, then the lease rent, at least Normal). Only above that it waits for the next lease. Replaces the
+  1.12.0 rule that every raise waits, which locked a Free discount for the whole lease.
