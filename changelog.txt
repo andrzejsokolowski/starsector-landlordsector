@@ -1,3 +1,6 @@
+Version 1.18.1 (2026-12-10)
+- Now lists Starsector 0.98.5a-RC10 as its game version
+
 Version 1.18.0 (2026-12-10)
 - New "Invested thus far" row on each home in the Real estate tab: hover it to see the price, upgrades, repairs, tenants and services, mortgage interest and rent, and whether you are up or down on that home. For homes you already own, upgrades, repairs and tenant costs count from this version on
 - The Rent row follows the rent you set: an empty home shows what it would rent for, and during a lease it also shows the rent that starts with the next lease
