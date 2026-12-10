@@ -32,6 +32,8 @@ public abstract class PropertyView extends Canvas {
         public PropertyStats stats;
         /** Extra label and value pairs under the sheet. */
         public final List<String[]> extra = new ArrayList<>();
+        /** 1.18.0: a hover tooltip for an extra row, by its name (lines as in Canvas.tipColored). */
+        public final java.util.Map<String, List<String[]>> extraTips = new java.util.HashMap<>();
         /** House traits: name and good (green), bad (red). */
         public final List<Object[]> traits = new ArrayList<>();
         /** 1.5.0 icons: the home's size id, its house trait ids, and the nearby building's picture (null: none). */
@@ -639,7 +641,11 @@ public abstract class PropertyView extends Canvas {
         }
         er = Math.max(er, rightEnd);
         for (String[] pair : s.extra) {
-            row(pair[0], pair[1], Misc.getTextColor(), lx, er, w - 130f);
+            // 1.18.0: a third value colors the row ("+" green, "-" red).
+            row(pair[0], pair[1], pair.length > 2 && pair[2] != null ? colorOf(pair[2]) : Misc.getTextColor(), lx, er,
+                    w - 130f);
+            List<String[]> tip = s.extraTips.get(pair[0]);
+            if (tip != null) tipColored(lx, er, Math.max(240f, w - 10f), ROW, pair[0], tip);
             er += ROW;
         }
         return er;

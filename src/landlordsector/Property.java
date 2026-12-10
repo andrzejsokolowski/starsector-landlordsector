@@ -43,6 +43,15 @@ public class Property {
     /** Rent paid last month. */
     public float lastRent;
     public float totalRent;
+    // ---- 1.18.0 "Invested thus far" (Andrzej). Counted from 1.18.0 on; costsCounted is false on homes bought before.
+    /** Credits spent on upgrades in this home. */
+    public float spentUpgrades;
+    /** Credits spent on repairs. */
+    public float spentRepairs;
+    /** Credits spent on tenants and services: screening, services, answers that cost money, eviction fees. */
+    public float spentTenants;
+    /** True when the home was bought with 1.18.0 or later, so every cost above was counted. */
+    public boolean costsCounted;
     /** True when last month's rent was frozen because the owners were hostile. */
     public boolean frozen;
 
@@ -367,6 +376,22 @@ public class Property {
     }
 
     /** Next month's rent at today's numbers (1.12.3: rent pays no tariff). */
+    /**
+     * 1.18.0 (Andrzej: "dynamically update the rent value if you switch from normal to greedy, free"): the rent a
+     * tenant pays at this setting, with or without a tenant now. 0 for your own home, a condemned one or a lost colony.
+     */
+    public float rentAt(RentSetting s) {
+        MarketAPI m = market();
+        if (m == null || playerHome || condemned || s == null) return 0f;
+        return Pricing.rent(fullValue(), tier().rentShare, s.rentMult, condition,
+                Settings.rentMult() * RuleHooks.rentMult());
+    }
+
+    /** 1.18.0: everything paid for this home: price, upgrades, repairs, tenants and services, mortgage interest. */
+    public float invested() {
+        return paidPrice + spentUpgrades + spentRepairs + spentTenants + loanInterest;
+    }
+
     public float expectedRent() {
         MarketAPI m = market();
         if (m == null || !isRented() || MarketRules.hostile(m)) return 0f;

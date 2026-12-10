@@ -4211,6 +4211,90 @@
 			"line": "Your wife, Mira Okoye, gave birth to your son, Tomas Okoye.",
 			"when": "Birth message: a first name of their own and the parent's surname, no more \"Junior\". Rename in their comm dialog still works; a new first name alone keeps their surname.",
 			"area": "Renewed picks: the Family page"
+		},
+		{
+			"id": "i_row",
+			"version": "1.18.0",
+			"line": "Invested thus far: Down 12,000",
+			"when": "New row on a home's sheet in the Real estate tab, under Rent so far. Green \"Up\" or red \"Down\"; hover for the details below.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_price",
+			"version": "1.18.0",
+			"line": "Original price: 115,000",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_upgrades",
+			"version": "1.18.0",
+			"line": "Upgrades: 8,000",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_repairs",
+			"version": "1.18.0",
+			"line": "Repairs: 4,500",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_tenants",
+			"version": "1.18.0",
+			"line": "Tenants and services: 2,300",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. Screening, services, answers to questions that cost money, eviction fees.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_interest",
+			"version": "1.18.0",
+			"line": "Mortgage interest: 3,100",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. Only while the home has had a mortgage.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_rent",
+			"version": "1.18.0",
+			"line": "Rent: 117,900",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. Rent and other money the home brought in (tips, fees paid to you).",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_total",
+			"version": "1.18.0",
+			"line": "Total: down 12,000",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. \"Total: up ...\" in green when the rent has covered everything.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_sell",
+			"version": "1.18.0",
+			"line": "Selling it now would bring in 98,000, minus the 45,000 left on the mortgage.",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. The mortgage part only while one runs.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "i_old",
+			"version": "1.18.0",
+			"line": "Upgrades, repairs and tenant costs count from Landlordsector 1.18.0 on.",
+			"when": "Tooltip of the \"Invested thus far\" row on a home's sheet in the Real estate tab. Only on homes bought before 1.18.0.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "r_vacant",
+			"version": "1.18.0",
+			"line": "1,240 a month at Greedy, once rented",
+			"when": "The Rent row of an empty home: the rent at the setting you picked with the arrows.",
+			"area": "Invested thus far and rent (1.18.0)"
+		},
+		{
+			"id": "r_lease",
+			"version": "1.18.0",
+			"line": "900 a month, 1,240 at Greedy from the next lease",
+			"when": "The Rent row during a lease after you raised the rent (a raise waits for the next lease).",
+			"area": "Invested thus far and rent (1.18.0)"
 		}
 	]
 }

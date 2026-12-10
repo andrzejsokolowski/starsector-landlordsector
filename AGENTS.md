@@ -364,3 +364,8 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   Loner / Homebody (`KidSkills` Hyperfocus, SelfReliant, Careful, BigIdeas, Independent, KeepsWatch). Tenant traits
   `costly` (seven illness traits, neutral). No spouse tariff. 53 icons from Renewed are in `graphics` and
   `art-source/icons/<key>.png` (a png wins over our jpg in `icons.py build`).
+- 1.18.0 (Andrzej, 2026-12-10): "Invested thus far" row (RealEstatePage `investedLines`, tooltip through the new
+  `Sheet.extraTips`; a third value of an extra row colors it). `Property.spentUpgrades` / `spentRepairs` /
+  `spentTenants` (screening, services, answers that cost money, eviction fees) and `costsCounted` (false on homes
+  bought before 1.18.0), `invested()` = paidPrice + those + loanInterest; rent is `totalRent`. The Rent row uses
+  `Property.rentAt(askingRent)`: empty homes show the rent at the chosen setting, a lease shows the next lease's rent.

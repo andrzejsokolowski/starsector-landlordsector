@@ -112,6 +112,7 @@ public final class Actions {
         p.condition = listing.condition();
         p.boughtWorn = p.condition < 0.995f;
         p.paidPrice = price;
+        p.costsCounted = true;
         p.boughtAt = Global.getSector().getClock().getTimestamp();
         p.traits = listing.traits != null ? new java.util.ArrayList<>(listing.traits) : new java.util.ArrayList<>();
         p.name = listing.name;
@@ -134,6 +135,7 @@ public final class Actions {
         if (cost <= 0f) return "It needs no repairs.";
         if (credits() < cost) return "Not enough credits for the repairs (" + Misc.getDGSCredits(cost) + ").";
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(cost);
+        p.spentRepairs += cost;
         boolean wasCondemned = p.condemned;
         p.condition = 1f;
         p.condemned = false;
@@ -291,6 +293,7 @@ public final class Actions {
         if (no != null) return no;
         float cost = renovationCost(p, d);
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(cost);
+        p.spentUpgrades += cost;
         if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
         if (!d.oneTime) p.upgrades().add(Installed.bought(d.id));
         p.addLog("Built: " + d.name + " for " + Misc.getDGSCredits(cost) + ".", true, "Built: " + d.name);
@@ -363,6 +366,7 @@ public final class Actions {
         float fee = TenantRules.screeningFee(normalRent(p));
         if (credits() < fee) return "Not enough credits to screen " + a.name + " (" + Misc.getDGSCredits(fee) + ").";
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(fee);
+        p.spentTenants += fee;
         a.screened = true;
         return "Screened " + a.name + " for " + Misc.getDGSCredits(fee) + ".";
     }
@@ -418,6 +422,7 @@ public final class Actions {
             return "Not enough credits to break the lease (" + Misc.getDGSCredits(fee) + ").";
         }
         if (fee > 0f) Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(fee);
+        if (fee > 0f) p.spentTenants += fee;
         String name = p.tenant.name;
         p.tenant = null;
         Choices.cancel(p);

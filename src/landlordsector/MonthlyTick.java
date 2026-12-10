@@ -160,6 +160,7 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
                 landlordsector.data.Services.Def sd = landlordsector.data.Services.get(sid);
                 if (sd == null) continue;
                 float fee = Actions.servicePrice(p, sd);
+                p.spentTenants += fee;
                 FDNode node = report.getNode(root, p.id + "_service_" + sid);
                 node.name = sd.name + ", " + p.displayName();
                 node.upkeep += fee;

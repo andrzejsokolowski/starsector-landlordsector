@@ -1,3 +1,7 @@
+Version 1.18.0 (2026-12-10)
+- New "Invested thus far" row on each home in the Real estate tab: hover it to see the price, upgrades, repairs, tenants and services, mortgage interest and rent, and whether you are up or down on that home. For homes you already own, upgrades, repairs and tenant costs count from this version on
+- The Rent row follows the rent you set: an empty home shows what it would rent for, and during a lease it also shows the rent that starts with the next lease
+
 Version 1.17.0 (2026-12-09)
 - Works with the Landlordsector rules of Rule Book - Renewed 1.9.0: rent, wear, repair and renovation prices, bad events, tenant traits, applicants, tenant happiness, home values, mortgage interest and how many homes you can own. Without Rule Book nothing changes
 - A renovation bought at a discount adds only that share of its value, so a cheap renovation never makes a profit on a sale

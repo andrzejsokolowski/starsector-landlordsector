@@ -137,7 +137,10 @@ public final class Choices {
                 : (how == MANAGER ? "Your tenant manager answered: " : "");
 
         float pay = credits(p, a);
-        if (pay > 0f) Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(pay);
+        if (pay > 0f) {
+            Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(pay);
+            p.spentTenants += pay;
+        }
         if (pay < 0f) {
             Global.getSector().getPlayerFleet().getCargo().getCredits().add(-pay);
             p.totalRent += -pay;

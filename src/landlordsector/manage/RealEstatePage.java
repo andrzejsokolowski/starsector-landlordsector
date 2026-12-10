@@ -282,7 +282,21 @@ public class RealEstatePage implements ManagePage {
                     chosen.drift, chosen.traitPrice(), chosen.decor(), chosen.condition, chosen.condemned,
                     chosen.value());
             float next = chosen.expectedRent();
-            s.rentLine = next > 0f ? Misc.getDGSCredits(next) + " a month" : "none";
+            // 1.18.0 (Andrzej: "dynamically update the rent value if you switch"): the rent at the setting you ask.
+            RentSetting asking = chosen.askingRent();
+            float atAsking = chosen.rentAt(asking);
+            if (chosen.playerHome || chosen.condemned || m == null) {
+                s.rentLine = "none";
+            } else if (chosen.tenant == null) {
+                s.rentLine = Misc.getDGSCredits(atAsking) + " a month at " + asking.label + ", once rented";
+            } else if (next <= 0f) {
+                s.rentLine = "none";
+            } else if (chosen.setting() != asking) {
+                s.rentLine = Misc.getDGSCredits(next) + " a month, " + Misc.getDGSCredits(atAsking) + " at " + asking.label
+                        + " from the next lease";
+            } else {
+                s.rentLine = Misc.getDGSCredits(next) + " a month";
+            }
             s.condition = chosen.condition;
             if (chosen.condemned) {
                 s.occupancy = "Condemned";
@@ -317,6 +331,11 @@ public class RealEstatePage implements ManagePage {
             s.extra.add(new String[] {"Bought for", Misc.getDGSCredits(chosen.paidPrice)});
             s.extra.add(new String[] {"Rent so far", Misc.getDGSCredits(chosen.totalRent)
                     + " (last month " + Misc.getDGSCredits(chosen.lastRent) + ")"});
+            // 1.18.0 (Andrzej): "Invested thus far", the money in and out of this home, with the details on hover.
+            float net = chosen.totalRent - chosen.invested();
+            s.extra.add(new String[] {"Invested thus far", (net >= 0f ? "Up " : "Down ") + Misc.getDGSCredits(Math.abs(net)),
+                    net >= 0f ? "+" : "-"});
+            s.extraTips.put("Invested thus far", investedLines(chosen, net));
             // 1.14.0 (LLS-44): the mortgage, with a Pay off button on its own row under the others.
             boolean loan = landlordsector.Mortgage.has(chosen);
             if (loan) s.extra.add(new String[] {"Mortgage", landlordsector.Mortgage.sheetLine(chosen)});
@@ -465,6 +484,28 @@ public class RealEstatePage implements ManagePage {
                 poolRow(p, a, rx, y, cw);
                 y += 72f;
             }
+        }
+
+        /** 1.18.0: the tooltip of "Invested thus far". */
+        private java.util.List<String[]> investedLines(Property p, float net) {
+            java.util.List<String[]> l = new java.util.ArrayList<>();
+            l.add(new String[] {"Original price: " + Misc.getDGSCredits(p.paidPrice), null});
+            l.add(new String[] {"Upgrades: " + Misc.getDGSCredits(p.spentUpgrades), null});
+            l.add(new String[] {"Repairs: " + Misc.getDGSCredits(p.spentRepairs), null});
+            l.add(new String[] {"Tenants and services: " + Misc.getDGSCredits(p.spentTenants), null});
+            if (p.loanInterest >= 0.5f) {
+                l.add(new String[] {"Mortgage interest: " + Misc.getDGSCredits(p.loanInterest), null});
+            }
+            l.add(new String[] {"Rent: " + Misc.getDGSCredits(p.totalRent), "+"});
+            l.add(new String[] {(net >= 0f ? "Total: up " : "Total: down ") + Misc.getDGSCredits(Math.abs(net)),
+                    net >= 0f ? "+" : "-"});
+            l.add(new String[] {"Selling it now would bring in " + Misc.getDGSCredits(p.saleValue(false))
+                    + (landlordsector.Mortgage.has(p) ? ", minus the " + Misc.getDGSCredits(p.loanLeft) + " left on the mortgage" : "")
+                    + ".", null});
+            if (!p.costsCounted) {
+                l.add(new String[] {"Upgrades, repairs and tenant costs count from Landlordsector 1.18.0 on.", null});
+            }
+            return l;
         }
 
         /** 1.12.0 (LLS-33): the lease length new tenants sign here. */

@@ -623,6 +623,7 @@ public final class RuntimeCheck {
         checkLeases1120();
         checkChoices1120();
         checkMortgage1140();
+        checkInvested1180();
 
         // 0.8.0: a world from worlds.json. Eochu Bres, size 6, has room for 23 homes, lists every size and prices
         // like the Tri-Tachyon capital; the same market under another id is the plain size 6 rule.
@@ -1329,6 +1330,27 @@ public final class RuntimeCheck {
         return null;
     }
 
+    /** 1.18.0: "Invested thus far" and the rent at the setting you ask. */
+    private static void checkInvested1180() {
+        MarketAPI a = freshMarket("fake_invested");
+        Listing l = MarketRules.listings(a).list().get(0);
+        float price = MarketRules.buyPrice(a, l);
+        Actions.buy(a, l);
+        Property p = homeAt(a.getId());
+        expect(p != null && p.costsCounted && Math.abs(p.invested() - price) < 1f,
+                "a new home's money in is its price");
+        if (p == null) return;
+        p.condition = 0.5f;
+        float cost = p.repairCost();
+        Actions.repair(p);
+        expect(cost > 0f && Math.abs(p.spentRepairs - cost) < 1f && Math.abs(p.invested() - price - cost) < 1f,
+                "a repair counts as money in: " + cost);
+        float normal = p.rentAt(RentSetting.NORMAL);
+        expect(p.tenant == null && normal > 0f && p.rentAt(RentSetting.GREEDY) > normal
+                && p.rentAt(RentSetting.FREE) < normal, "the rent follows the setting, even with nobody living there");
+        Actions.sell(p);
+    }
+
     /** 1.14.0 (LLS-44): mortgages. */
     private static void checkMortgage1140() {
         // Andrzej's example: 115,000 over 10 cycles at 10% = 1,216 a month and about 53,900 interest.
@@ -1726,7 +1748,8 @@ public final class RuntimeCheck {
         boolean noted = false;
         for (PropertyStats.Note n : away.notes) noted |= n.text.startsWith("Last visited: 90 days ago (-30)");
         expect(noted, "the happiness tooltip says Last visited: 90 days ago (-30)");
-        expect(away.happiness < fresh || fresh <= 0f, "90 days away make your partner unhappier");
+        // 1.18.0: a partner above 100 before the penalty stays at the cap of 100.
+        expect(away.happiness < fresh || fresh <= 0f || fresh >= 99.5f, "90 days away make your partner unhappier");
         Family.visit(fm);
         expect(Family.daysSince(wife.lastVisit) == 0f && wife.lastGap >= 89f, "docking there is a visit");
 
