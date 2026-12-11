@@ -317,6 +317,11 @@ public final class PropertyStats {
         // 2.2.0: your colony's workplaces and supplies (Builds.appeal).
         for (Builds.Factor f : Builds.appeal(m)) factor(s, f.name, f.mult);
         if (Math.abs(s.neighbor.price - 1f) > 0.001f) factor(s, s.nextTo, s.neighbor.price);
+        // 2.3.0: area upgrades built there (a park, a tram line).
+        for (String id : Builds.areasAt(m, neighborId)) {
+            landlordsector.data.Areas.Def a = landlordsector.data.Areas.get(id);
+            if (a != null && Math.abs(a.price - 1f) > 0.001f) factor(s, a.near, a.price);
+        }
         String total = "Location multiplier: x" + two(s.marketMult);
         if (s.marketMult <= Pricing.MULT_MIN + 0.001f || s.marketMult >= Pricing.MULT_MAX - 0.001f) {
             total += " (the limit)";

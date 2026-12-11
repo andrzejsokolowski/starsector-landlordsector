@@ -26,6 +26,24 @@ public class Construction {
      * taking up that building's housing slots. Null on older saves (homes sold before 2.2.0 take no slot).
      */
     public Map<String, Map<String, Integer>> npcSlots;
+    /**
+     * 2.3.0 area upgrades built, by colony market id and then the building they sit next to ("none" for the residential
+     * area). Null on older saves.
+     */
+    public Map<String, Map<String, List<String>>> areas;
+    /** 2.3.0: homes each company (builders.json id, "local") has built for you, for its loyalty level. */
+    public Map<String, Integer> companyHomes;
+    /** 2.3.0: rival offers for your companies, by company id: pay before the deadline or the company leaves. */
+    public Map<String, Offer> offers;
+
+    /** 2.3.0: a rival trying to hire away one of your companies. */
+    public static class Offer {
+        public String companyId;
+        /** What keeping the company costs. */
+        public float amount;
+        /** When the offer came (they leave BuilderDefs.rivalDays later if you have not paid). */
+        public long since;
+    }
     public long nextOrderId = 1;
     /** Last month: homes sold to families and what they paid. */
     public int lastSold;
@@ -65,6 +83,39 @@ public class Construction {
     /** The families' homes on this colony by the building they sit next to. */
     public Map<String, Integer> npcSlots(String marketId) {
         return npcSlots().computeIfAbsent(marketId, k -> new HashMap<>());
+    }
+
+    public Map<String, Map<String, List<String>>> areas() {
+        if (areas == null) areas = new HashMap<>();
+        return areas;
+    }
+
+    /** The area upgrades built next to this building on this colony (the raw id, not checked against the colony). */
+    public List<String> areas(String marketId, String neighborId) {
+        Map<String, List<String>> m = areas().get(marketId);
+        List<String> l = m == null ? null : m.get(neighborId);
+        return l == null ? java.util.Collections.emptyList() : l;
+    }
+
+    public void addArea(String marketId, String neighborId, String areaId) {
+        List<String> l = areas().computeIfAbsent(marketId, k -> new HashMap<>()).computeIfAbsent(neighborId,
+                k -> new ArrayList<>());
+        if (!l.contains(areaId)) l.add(areaId);
+    }
+
+    public Map<String, Integer> companyHomes() {
+        if (companyHomes == null) companyHomes = new HashMap<>();
+        return companyHomes;
+    }
+
+    public int companyHomes(String companyId) {
+        Integer n = companyHomes().get(companyId);
+        return n == null ? 0 : n;
+    }
+
+    public Map<String, Offer> offers() {
+        if (offers == null) offers = new HashMap<>();
+        return offers;
     }
 
     /** The company on this crew: its builders.json id, "local" for the local builders. */

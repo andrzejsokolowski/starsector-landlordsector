@@ -19,6 +19,7 @@ import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
 import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
 
+import landlordsector.data.Areas;
 import landlordsector.data.BuildTable;
 import landlordsector.data.BuilderDefs;
 import landlordsector.data.Environment;
@@ -85,10 +86,10 @@ public final class Builds {
         return n;
     }
 
-    /** Homes ordered here and not finished. */
+    /** Homes ordered here and not finished (not area upgrades). */
     public static int queued(MarketAPI m) {
         int n = 0;
-        for (Order o : Portfolio.get().construction().orders()) if (m.getId().equals(o.marketId)) n++;
+        for (Order o : Portfolio.get().construction().orders()) if (!o.isArea() && m.getId().equals(o.marketId)) n++;
         return n;
     }
 
@@ -122,7 +123,15 @@ public final class Builds {
     public static int slots(MarketAPI m, String neighbor) {
         String id = Surroundings.current(m, neighbor);
         Collection<String> tags = Environment.NOTHING.equals(id) ? null : Surroundings.buildings(m).get(id);
-        return BuildTable.slots(m.getSize(), Environment.slotsOf(id, tags));
+        // 2.3.0: Taller buildings there make room for more.
+        float more = 1f + Areas.slots(areasAt(m, id));
+        return BuildTable.slots(m.getSize(), Environment.slotsOf(id, tags) * more);
+    }
+
+    /** 2.3.0: the area upgrades built next to this building (or in the residential area) on this colony. */
+    public static List<String> areasAt(MarketAPI m, String neighbor) {
+        if (m == null) return java.util.Collections.emptyList();
+        return Portfolio.get().construction().areas(m.getId(), Surroundings.current(m, neighbor));
     }
 
     /**
@@ -136,7 +145,7 @@ public final class Builds {
             if (m.getId().equals(p.marketId) && id.equals(Surroundings.current(m, p.neighbor))) n++;
         }
         for (Order o : Portfolio.get().construction().orders()) {
-            if (m.getId().equals(o.marketId) && id.equals(Surroundings.current(m, o.neighbor))) n++;
+            if (!o.isArea() && m.getId().equals(o.marketId) && id.equals(Surroundings.current(m, o.neighbor))) n++;
         }
         Map<String, Integer> npc = Portfolio.get().construction().npcSlots().get(m.getId());
         if (npc != null) {
@@ -330,9 +339,13 @@ public final class Builds {
         factor(c, "Land: " + Surroundings.nextTo(m, plan.neighbor), land);
         factor(c, finish.name + " finish", finish.mult);
         factor(c, company.name, company.cost);
+        // 2.3.0: a company that has built many homes for you gives a discount.
+        BuilderDefs.Level lv = level(company.id);
+        float loyal = lv != null ? lv.cost : 1f;
+        if (lv != null) factor(c, company.name + " (" + lv.name + ")", loyal);
         float rules = RuleHooks.buildCostMult();
         factor(c, "Rules", rules);
-        c.home = base * hazard * hostile * land * finish.mult * company.cost * rules;
+        c.home = base * hazard * hostile * land * finish.mult * company.cost * loyal * rules;
         Property preview = preview(m, plan);
         float value = preview.valueBeforeUpgrades(false);
         for (String id : plan.upgrades) {
@@ -401,7 +414,40 @@ public final class Builds {
     public static float speed(MarketAPI m, String companyId, String neighbor) {
         BuilderDefs.Def d = BuilderDefs.get(companyId);
         float s = d != null ? d.speed : 1f;
+        // 2.3.0: loyal companies work faster.
+        BuilderDefs.Level lv = d != null ? level(d.id) : null;
+        if (lv != null) s *= lv.speed;
         return (1f + BuildTable.speedBonus(Surroundings.buildings(m))) * s * Surroundings.neighbor(m, neighbor).build;
+    }
+
+    // ---- 2.3.0 company loyalty ----
+
+    /** The loyalty level this company (builders.json id, "local") has reached with you, or null. */
+    public static BuilderDefs.Level level(String companyId) {
+        String id = companyId == null ? BuilderDefs.LOCAL : companyId;
+        return BuilderDefs.level(Portfolio.get().construction().companyHomes(id));
+    }
+
+    /** "10% cheaper, 10% faster, 15% fewer flaws" for a level. */
+    public static String levelPerk(BuilderDefs.Level l) {
+        List<String> parts = new ArrayList<>();
+        if (l.cost < 0.995f) parts.add(Math.round((1f - l.cost) * 100f) + "% cheaper");
+        if (l.speed > 1.005f) parts.add(Math.round((l.speed - 1f) * 100f) + "% faster");
+        if (l.badTraits < 0.995f) parts.add(Math.round((1f - l.badTraits) * 100f) + "% fewer flaws");
+        return parts.isEmpty() ? "no change" : String.join(", ", parts);
+    }
+
+    /** "Trusted, 17 homes built: 10% cheaper, 10% faster. 13 more homes to Loyal." for the Crews tab. */
+    public static String loyaltyLine(String companyId) {
+        String id = companyId == null ? BuilderDefs.LOCAL : companyId;
+        int homes = Portfolio.get().construction().companyHomes(id);
+        BuilderDefs.Level lv = BuilderDefs.level(homes);
+        BuilderDefs.Level next = BuilderDefs.nextLevel(homes);
+        String now = (lv != null ? lv.name + ", " : "") + homes + (homes == 1 ? " home" : " homes") + " built for you"
+                + (lv != null ? ": " + levelPerk(lv) + "." : ".");
+        if (next == null) return now;
+        int more = next.homes - homes;
+        return now + " " + more + (more == 1 ? " more home to " : " more homes to ") + next.name + ".";
     }
 
     /** What speeds the work up on this colony, for the tooltip. */
@@ -423,6 +469,11 @@ public final class Builds {
         if (d != null && Math.abs(d.speed - 1f) > 0.005f) {
             String x = "x" + PropertyStats.two(d.speed);
             out.add(new String[] {d.name + ": " + x + " speed", null, x, d.speed > 1f ? "+" : "-"});
+        }
+        BuilderDefs.Level lv = d != null ? level(d.id) : null;
+        if (lv != null && Math.abs(lv.speed - 1f) > 0.005f) {
+            String x = "x" + PropertyStats.two(lv.speed);
+            out.add(new String[] {d.name + " (" + lv.name + "): " + x + " speed", null, x, "+"});
         }
         float b = Surroundings.neighbor(m, neighbor).build;
         if (Math.abs(b - 1f) > 0.005f) {
@@ -571,7 +622,7 @@ public final class Builds {
         float back = o.started() ? o.cost * 0.5f : o.cost;
         Global.getSector().getPlayerFleet().getCargo().getCredits().add(back);
         for (String id : o.furniture()) Portfolio.get().addFurniture(id, 1);
-        return "Cancelled: " + o.tier().name + " on " + o.marketName + ". " + Misc.getDGSCredits(back) + " back"
+        return "Cancelled: " + o.label() + " on " + o.marketName + ". " + Misc.getDGSCredits(back) + " back"
                 + (o.started() ? " (half: the work had started)." : ".");
     }
 
@@ -644,7 +695,7 @@ public final class Builds {
             Global.getSector().getPlayerFleet().getCargo().getCredits().add(back);
             for (String id : o.furniture()) Portfolio.get().addFurniture(id, 1);
             Notify.news("Building stopped: " + o.marketName + " is no longer your colony. " + Misc.getDGSCredits(back)
-                    + " of the " + o.tier().name.toLowerCase() + "'s price came back.", "Building stopped", false);
+                    + " of the " + o.label().toLowerCase() + "'s price came back.", "Building stopped", false);
         }
         for (int crew = 0; crew < c.crews; crew++) {
             List<Order> q = c.queue(crew);
@@ -655,9 +706,161 @@ public final class Builds {
             o.done += speed(m, o.companyId, o.neighbor);
             if (o.done < o.work) continue;
             c.orders().remove(o);
+            if (o.isArea()) {
+                finishArea(o, m);
+                continue;
+            }
             Property p = finish(o, m, random);
             Notify.news("Built: " + p.displayName() + ". " + builtLine(p), "Built:", true);
         }
+        // 2.3.0: a rival offer nobody paid ends with the company leaving.
+        for (Construction.Offer offer : new ArrayList<>(c.offers().values())) {
+            if (offerDaysLeft(offer) <= 0f) companyLeaves(offer.companyId, random);
+        }
+    }
+
+    // ---- 2.3.0 area upgrades ----
+
+    /** The area upgrades that make sense next to this building (built or not). */
+    public static List<Areas.Def> areaChoices(MarketAPI m, String neighbor) {
+        List<Areas.Def> out = new ArrayList<>();
+        Environment.Neighbor n = Surroundings.neighbor(m, neighbor);
+        for (Areas.Def d : Areas.all()) if (Areas.fits(d, n)) out.add(d);
+        return out;
+    }
+
+    /** True when this area upgrade is ordered there and not finished. */
+    public static boolean areaQueued(MarketAPI m, String neighbor, String areaId) {
+        String id = Surroundings.current(m, neighbor);
+        for (Order o : Portfolio.get().construction().orders()) {
+            if (areaId.equals(o.areaId) && m.getId().equals(o.marketId) && id.equals(Surroundings.current(m, o.neighbor))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Days of work an area upgrade needs, before speed. */
+    public static float areaWork(String areaId) {
+        Areas.Def d = Areas.get(areaId);
+        return (d != null ? d.days : 60f) * Math.max(0.05f, RuleHooks.buildTimeMult());
+    }
+
+    /** The price of an area upgrade on this colony with this crew's company, with its parts for the tooltip. */
+    public static Cost areaCost(MarketAPI m, String areaId, int crew) {
+        Cost c = new Cost();
+        Areas.Def d = Areas.get(areaId);
+        if (d == null) return c;
+        BuilderDefs.Def company = BuilderDefs.get(Portfolio.get().construction().companyOf(crew));
+        if (company == null) company = BuilderDefs.local();
+        c.lines.add(new String[] {d.name + ": " + Misc.getDGSCredits(d.cost), null});
+        float size = Pricing.sizeMult(m.getSize());
+        factor(c, "Colony size " + m.getSize(), size);
+        float hazard = BuildTable.hazardMult(m.getHazardValue());
+        factor(c, "Hazard " + Math.round(m.getHazardValue() * 100f) + "%", hazard);
+        factor(c, company.name, company.cost);
+        BuilderDefs.Level lv = level(company.id);
+        float loyal = lv != null ? lv.cost : 1f;
+        if (lv != null) factor(c, company.name + " (" + lv.name + ")", loyal);
+        float rules = RuleHooks.buildCostMult();
+        factor(c, "Rules", rules);
+        c.home = d.cost * size * hazard * company.cost * loyal * rules;
+        c.total = c.home;
+        return c;
+    }
+
+    /** Null when this area upgrade can be ordered next to this building now, or why not. */
+    public static String cannotOrderArea(MarketAPI m, String neighbor, String areaId, int crew) {
+        if (!canBuildOn(m)) return "You can only build on your own colonies, size 3 and up.";
+        Areas.Def d = Areas.get(areaId);
+        if (d == null) return "Pick an area upgrade.";
+        String place = placeName(m, neighbor);
+        if (!Areas.fits(d, Surroundings.neighbor(m, neighbor))) return d.name + " would do nothing " + place + ".";
+        if (areasAt(m, neighbor).contains(areaId)) return d.name + ": already built " + place + ".";
+        if (areaQueued(m, neighbor, areaId)) return d.name + ": already ordered " + place + ".";
+        Construction c = Portfolio.get().construction();
+        if (crew < 0 || crew >= c.crews) return "Pick a crew.";
+        float cost = areaCost(m, areaId, crew).total;
+        if (Actions.credits() < cost) return "Not enough credits: it costs " + Misc.getDGSCredits(cost) + ".";
+        return null;
+    }
+
+    /** Orders an area upgrade: pays for it and puts it in the crew's queue like a home. */
+    public static String orderArea(MarketAPI m, String neighbor, String areaId, int crew) {
+        String no = cannotOrderArea(m, neighbor, areaId, crew);
+        if (no != null) return no;
+        Construction c = Portfolio.get().construction();
+        Cost cost = areaCost(m, areaId, crew);
+        Actions.spend(cost.total);
+        Order o = new Order();
+        o.id = c.newOrderId();
+        o.crew = crew;
+        o.marketId = m.getId();
+        o.marketName = m.getName();
+        o.tierId = TierTable.all().get(0).id;
+        o.neighbor = Surroundings.current(m, neighbor);
+        o.areaId = areaId;
+        o.companyId = c.companyOf(crew);
+        o.cost = cost.total;
+        o.work = areaWork(areaId);
+        o.orderedAt = Global.getSector().getClock().getTimestamp();
+        c.orders().add(o);
+        try {
+            Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
+        } catch (Throwable ignored) {
+        }
+        int queue = c.queue(crew).size();
+        return "Ordered: " + o.label() + " " + placeName(m, neighbor) + " on " + m.getName() + " for "
+                + Misc.getDGSCredits(cost.total) + ". " + (queue == 1 ? "Crew " + (crew + 1) + " starts on it at once."
+                        : "It is number " + queue + " in crew " + (crew + 1) + "'s queue.");
+    }
+
+    /** A finished area upgrade: every home next to that building gets it from now on. */
+    public static void finishArea(Order o, MarketAPI m) {
+        String place = Surroundings.current(m, o.neighbor);
+        Portfolio.get().construction().addArea(m.getId(), place, o.areaId);
+        Notify.news("Done: " + o.label() + " " + placeName(m, place) + " on " + m.getName() + ". Every home there gets"
+                + " it, and so do the homes you build there later.", "Done:", true);
+    }
+
+    // ---- 2.3.0 rival offers ----
+
+    /** Days left to pay before the company leaves. */
+    public static float offerDaysLeft(Construction.Offer offer) {
+        return BuilderDefs.rivalDays - Global.getSector().getClock().getElapsedDaysSince(offer.since);
+    }
+
+    /** Pays a rival offer: the company stays. */
+    public static String payOffer(String companyId) {
+        Construction c = Portfolio.get().construction();
+        Construction.Offer offer = c.offers().get(companyId);
+        BuilderDefs.Def d = BuilderDefs.get(companyId);
+        if (offer == null || d == null) return "Nobody is trying to hire them away.";
+        if (Actions.credits() < offer.amount) {
+            return "Not enough credits: keeping them costs " + Misc.getDGSCredits(offer.amount) + ".";
+        }
+        Actions.spend(offer.amount);
+        c.offers().remove(companyId);
+        return "You paid " + Misc.getDGSCredits(offer.amount) + ". " + d.name + " stays with you.";
+    }
+
+    /** The company leaves for a rival: its crews go back to the local builders and its loyalty is lost. */
+    public static void companyLeaves(String companyId, Random random) {
+        Construction c = Portfolio.get().construction();
+        c.offers().remove(companyId);
+        BuilderDefs.Def d = BuilderDefs.get(companyId);
+        if (d == null || d.isLocal()) return;
+        for (int i = 0; i < c.crews; i++) if (companyId.equals(c.crewCompany().get(i))) c.crewCompany().set(i, null);
+        for (Order o : c.orders()) if (companyId.equals(o.companyId)) o.companyId = BuilderDefs.LOCAL;
+        c.companyHomes().remove(companyId);
+        Builders.State s = c.companies().remove(companyId);
+        if (s != null) s.hired = false;
+        // Back on their world, to be hired again.
+        Builders.place(random);
+        Builders.State back = c.companies().get(companyId);
+        MarketAPI home = back != null ? Global.getSector().getEconomy().getMarket(back.marketId) : null;
+        Notify.news(d.name + " left to work for a rival. The local builders take over their homes." + (home != null
+                ? " You can hire them again on " + home.getName() + "." : ""), d.name + " left", false);
     }
 
     /** What happens to a finished home, for the message. */
@@ -694,7 +897,8 @@ public final class Builds {
         p.condition = 1f;
         landlordsector.data.Worlds.Def world = landlordsector.data.Worlds.get(m.getId());
         Set<String> industries = new HashSet<>(Surroundings.buildings(m).keySet());
-        float bad = finish.badTraits * company.badTraits * RuleHooks.buildFlawMult();
+        BuilderDefs.Level lv = level(company.id);
+        float bad = finish.badTraits * company.badTraits * (lv != null ? lv.badTraits : 1f) * RuleHooks.buildFlawMult();
         p.traits = HouseTraits.rollBuilt(Tenants.conditions(m), industries, climate.id, climate == Climate.STATION,
                 t.index, world != null ? world.traits : null, company.traitBoost, bad,
                 finish.goodRolls + company.goodRolls, random);
@@ -721,6 +925,15 @@ public final class Builds {
         p.salePrice = o.salePrice;
         p.advertising = false;
         Portfolio.get().properties().add(p);
+        // 2.3.0: the company has built one more home for you; a new loyalty level is news.
+        Construction c = Portfolio.get().construction();
+        int before = BuilderDefs.levelIndex(c.companyHomes(company.id));
+        c.companyHomes().merge(company.id, 1, Integer::sum);
+        BuilderDefs.Level reached = BuilderDefs.level(c.companyHomes(company.id));
+        if (reached != null && BuilderDefs.levelIndex(c.companyHomes(company.id)) > before) {
+            Notify.news(company.name + " reached " + reached.name + ": " + reached.homes + " homes built for you. Now "
+                    + levelPerk(reached) + ".", company.name, true);
+        }
         // 2.2.0 (the author: "Not for automatic sale - You can claim that house and even put your family inside it"):
         // a home ordered at Not for sale is yours when done, empty, if the home limit allows; else it waits for you.
         if (BuildTable.price(o.salePrice).keep && cannotKeep(p) == null) {
@@ -862,6 +1075,20 @@ public final class Builds {
         });
         c.families().entrySet().removeIf(e -> !canBuildOn(Global.getSector().getEconomy().getMarket(e.getKey())));
         c.npcSlots().entrySet().removeIf(e -> !Portfolio.get().npcHomes().containsKey(e.getKey()));
+        // 2.3.0: a rival may try to hire away a company that has built many homes for you.
+        for (BuilderDefs.Def d : BuilderDefs.all()) {
+            if (!Builders.isHired(d.id) || c.offers().containsKey(d.id)) continue;
+            if (BuilderDefs.levelIndex(c.companyHomes(d.id)) < BuilderDefs.rivalFromLevel) continue;
+            if (random.nextFloat() >= BuilderDefs.rivalChance) continue;
+            Construction.Offer offer = new Construction.Offer();
+            offer.companyId = d.id;
+            offer.amount = d.hire * BuilderDefs.rivalShare;
+            offer.since = Global.getSector().getClock().getTimestamp();
+            c.offers().put(d.id, offer);
+            Notify.news("A rival is trying to hire away " + d.name + ". Pay them " + Misc.getDGSCredits(offer.amount)
+                    + " within " + Math.round(BuilderDefs.rivalDays) + " days on the Crews tab of the Construction page,"
+                    + " or they leave.", "A rival", false);
+        }
         c.lastSold = sold;
         c.lastSales = sales;
         return new float[] {sales, tax};

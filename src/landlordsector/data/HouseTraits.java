@@ -167,7 +167,10 @@ public final class HouseTraits {
         Def d = defs.get(id);
         if (d != null) return d;
         d = Upgrades.effects(id);
-        return d != null ? d : Services.effects(id);
+        if (d != null) return d;
+        d = Services.effects(id);
+        // 2.3.0: area upgrades (a park next to the building) count like a trait of every home there.
+        return d != null ? d : Areas.effects(id);
     }
 
     /** True for a real house trait, not an upgrade. */

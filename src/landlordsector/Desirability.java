@@ -75,7 +75,8 @@ public final class Desirability {
 
         // What the average does not show: a special address, the climate inside, wear.
         List<String[]> extraLines = new ArrayList<>();
-        for (String id : p.traits()) {
+        // House traits, and (2.3.0) the area upgrades next door (a school, a clinic), each counted once.
+        for (String id : new java.util.LinkedHashSet<>(p.features(false))) {
             HouseTraits.Def d = HouseTraits.get(id);
             if (d == null || Math.abs(d.desire) < 0.5f) continue;
             quality += add(extraLines, d.name, d.desire);
@@ -103,7 +104,8 @@ public final class Desirability {
         r.lines.add(new String[] {"Quality is the average of the home's stats, location counted "
                 + times(BuildTable.qualityWeight("location")) + " and comfort " + times(BuildTable.qualityWeight(
                         "comfort")) + ", and decor " + Math.round(BuildTable.decorFull) + " counts as 100. Upgrades,"
-                + " furniture and house traits count through the stats they change.", null});
+                + " furniture and house traits count through the stats they change. The Value tooltip shows what sets"
+                + " the location.", null});
         if (base * mult > 100.5f) r.lines.add(new String[] {"Desirability stays between 0 and 100.", null});
         r.lines.add(new String[] {"How much the families of this colony want the home. On your colonies, the more they"
                 + " want it, the sooner one of them buys it. The price you ask changes that too.", null});

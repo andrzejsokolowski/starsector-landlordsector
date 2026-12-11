@@ -450,6 +450,7 @@ public final class RulesCheck {
         landlordsector.Kids.load(json(dir.resolve("kid_events.json")));
         landlordsector.data.BuildTable.load(json(dir.resolve("construction.json")));
         landlordsector.data.BuilderDefs.load(json(dir.resolve("builders.json")));
+        landlordsector.data.Areas.load(json(dir.resolve("areas.json")));
     }
 
     /** 2.0.0 construction numbers (author, 2026-12-11). */
@@ -593,6 +594,45 @@ public final class RulesCheck {
             }
         }
         expect("paradise".equals(bestId), "the Garden of Elysium's Paradise is the most wanted: " + bestId);
+
+        // 2.3.0 area upgrades (the author: "Schools, parks, etc").
+        java.util.Collection<landlordsector.data.Areas.Def> areas = landlordsector.data.Areas.all();
+        expect(areas.size() == 9, "nine area upgrades: " + areas.size());
+        for (landlordsector.data.Areas.Def a : areas) {
+            expect(a.id.startsWith("area_") && !a.name.isEmpty() && !a.near.isEmpty() && a.cost > 0f && a.days > 0f
+                    && a.effects.price == 1f, a.id + ": a name, a cost, days, and its value in the location only");
+            expect(landlordsector.data.HouseTraits.get(a.id) == a.effects, a.id + " counts like a house trait");
+            expect(Math.abs(a.price - 1f) > 0.001f || a.slots > 0f, a.id + " changes the homes' location or room");
+        }
+        landlordsector.data.Areas.Def walls = landlordsector.data.Areas.get("area_sound_walls");
+        landlordsector.data.Areas.Def tram = landlordsector.data.Areas.get("area_tram");
+        landlordsector.data.Areas.Def taller = landlordsector.data.Areas.get("area_taller");
+        landlordsector.data.Areas.Def school = landlordsector.data.Areas.get("area_school");
+        expect(walls != null && landlordsector.data.Areas.fits(walls, mine)
+                && !landlordsector.data.Areas.fits(walls, landlordsector.data.Environment.of(null, null)),
+                "sound walls fit by mining, not in a quiet residential area");
+        expect(tram != null && !landlordsector.data.Areas.fits(tram, center) && landlordsector.data.Areas.fits(tram, port),
+                "no tram line in the city center, one by the spaceport");
+        expect(taller != null && taller.slots == 0.5f && BuildTable.slots(6, 1f + taller.slots) > BuildTable.slots(6, 1f),
+                "taller buildings make room for 50% more homes");
+        expect(school != null && school.effects.kidsHappiness() > 0f && school.effects.desire > 0f,
+                "a school makes families with kids happier and the homes more wanted");
+        // 2.3.0 loyalty (the author liked "building companies that grow with you").
+        java.util.List<landlordsector.data.BuilderDefs.Level> lv = landlordsector.data.BuilderDefs.levels();
+        expect(lv.size() == 3 && lv.get(0).homes == 5 && lv.get(1).homes == 15 && lv.get(2).homes == 30,
+                "loyalty at 5, 15 and 30 homes");
+        for (int i = 1; i < lv.size(); i++) {
+            expect(lv.get(i).cost <= lv.get(i - 1).cost && lv.get(i).speed >= lv.get(i - 1).speed
+                    && lv.get(i).badTraits <= lv.get(i - 1).badTraits, "each loyalty level is better than the last");
+        }
+        expect(landlordsector.data.BuilderDefs.levelIndex(4) == 0 && landlordsector.data.BuilderDefs.levelIndex(5) == 1
+                && landlordsector.data.BuilderDefs.levelIndex(40) == 3 && landlordsector.data.BuilderDefs.nextLevel(40) == null,
+                "levels by homes built");
+        for (landlordsector.data.BuilderDefs.Level l : lv) {
+            expect(!l.name.toLowerCase().contains("partner"), "no \"partner\" in level names (the author's family rule)");
+        }
+        expect(landlordsector.data.BuilderDefs.rivalFromLevel == 2 && landlordsector.data.BuilderDefs.rivalChance > 0f
+                && landlordsector.data.BuilderDefs.rivalDays == 30f, "rivals from Trusted, 30 days to pay");
     }
 
     /** 1.8.0: every kid skill a trait names is in skill_data.csv, and every .skill script class exists. */

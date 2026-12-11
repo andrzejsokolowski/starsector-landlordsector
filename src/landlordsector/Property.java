@@ -128,6 +128,8 @@ public class Property {
             out.add(i.id);
         }
         if (withFurniture) out.addAll(services());
+        // 2.3.0: the area upgrades next to its building (a park, a school) count like its own traits.
+        out.addAll(Builds.areasAt(market(), neighbor));
         return out;
     }
 

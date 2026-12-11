@@ -45,10 +45,12 @@ public class ConstructionPage implements ManagePage {
 
     public static final String PAGE_ID = "landlordsector_construction";
 
-    private enum Mode { BUILD, CREWS, SALE }
+    private enum Mode { BUILD, AREAS, CREWS, SALE }
 
     private Mode mode = Mode.BUILD;
     private String selectedColony;
+    /** 2.3.0 Areas tab: the building and the area upgrade picked to order. */
+    private String areaPlace, areaPick;
     /** The colony the plan was made for: another colony starts a fresh plan. */
     private String planColony;
     private final Builds.Plan plan = new Builds.Plan();
@@ -119,10 +121,11 @@ public class ConstructionPage implements ManagePage {
             int forSale = 0;
             for (Property p : Portfolio.get().properties()) if (p.forSale) forSale++;
             title("Construction", 10f, 8f, 300f);
-            float bx = width - 8f - 3 * 160f;
+            float bx = width - 8f - 4 * 160f;
             modeButton(Mode.BUILD, "Build", "B", bx);
-            modeButton(Mode.CREWS, "Crews: " + c.crews, "C", bx + 160f);
-            modeButton(Mode.SALE, "For sale: " + forSale, "S", bx + 320f);
+            modeButton(Mode.AREAS, "Areas", "A", bx + 160f);
+            modeButton(Mode.CREWS, "Crews: " + c.crews, "C", bx + 320f);
+            modeButton(Mode.SALE, "For sale: " + forSale, "S", bx + 480f);
             int building = c.orders().size();
             text("Crews: " + c.crews + " of " + BuildTable.maxCrews() + ", " + building
                     + (building == 1 ? " home" : " homes") + " ordered. Homes for sale: " + forSale + ". Credits: "
@@ -133,6 +136,9 @@ public class ConstructionPage implements ManagePage {
             text(message, messageColor, 10f, 74f, width - 20f);
             bar = false;
             switch (mode) {
+                case AREAS:
+                    buildAreas(colonies);
+                    break;
                 case CREWS:
                     buildCrews();
                     break;
@@ -155,6 +161,7 @@ public class ConstructionPage implements ManagePage {
             String a = null;
             switch (key) {
                 case org.lwjgl.input.Keyboard.KEY_B: a = "mode:BUILD"; break;
+                case org.lwjgl.input.Keyboard.KEY_A: a = "mode:AREAS"; break;
                 case org.lwjgl.input.Keyboard.KEY_C: a = "mode:CREWS"; break;
                 case org.lwjgl.input.Keyboard.KEY_S: a = "mode:SALE"; break;
                 default: break;
@@ -493,6 +500,13 @@ public class ConstructionPage implements ManagePage {
             String room = used + " of " + slots;
             out.add(new String[] {"Homes here: " + room + (used >= slots ? ", full" : ""), null, room,
                     used >= slots ? "-" : "+"});
+            // 2.3.0: the area upgrades built there.
+            List<String> names = new ArrayList<>();
+            for (String a : Builds.areasAt(m, id)) {
+                landlordsector.data.Areas.Def d = landlordsector.data.Areas.get(a);
+                if (d != null) names.add(d.name);
+            }
+            if (!names.isEmpty()) out.add(new String[] {"Built here: " + String.join(", ", names), "+"});
             return out;
         }
 
@@ -589,12 +603,114 @@ public class ConstructionPage implements ManagePage {
                     + (price.keep ? " (at Not for sale: it is yours)." : "."));
         }
 
+        // ---- 2.3.0 Areas ----
+
+        /**
+         * The Areas tab (the author: "I would make the area upgrades, hell yea. Schools, parks, etc"): your colonies on
+         * the left; for the chosen one each building with its room for homes and the area upgrades that fit it.
+         */
+        private void buildAreas(List<MarketAPI> colonies) {
+            if (colonies.isEmpty()) {
+                text("You have no colony of size 3 or more to build on. Area upgrades are built on your own colonies.",
+                        Misc.getGrayColor(), 10f, TOP + 10f, width - 20f);
+                return;
+            }
+            MarketAPI m = null;
+            for (MarketAPI c : colonies) if (c.getId().equals(selectedColony)) m = c;
+            if (m == null) m = colonies.get(0);
+            selectedColony = m.getId();
+            final MarketAPI colony = m;
+            colonyList(colonies, m);
+            float x0 = 8f + LIST_W + 16f;
+            float w = Math.min(width - x0 - 30f, 960f);
+            text(m.getName() + ": parks, schools and more, built next to a building by a crew. Every home there gets"
+                    + " them: yours, those for sale and those you build later.", Misc.getGrayColor(), x0, TOP, w);
+            // Crew and the order button.
+            Construction c = Portfolio.get().construction();
+            if (plan.crew >= c.crews) plan.crew = 0;
+            for (int i = 0; i < c.crews; i++) {
+                Btn b = button("acrew:" + i, "Crew " + (i + 1), x0 + i * 94f, TOP + 24f, 90f, BH, true);
+                b.selected = plan.crew == i;
+                BuilderDefs.Def d = BuilderDefs.get(c.companyOf(i));
+                tip(x0 + i * 94f, TOP + 24f, 90f, BH, "Crew " + (i + 1) + ": " + d.name, d.perk, freeLine(i));
+            }
+            float ox = x0 + c.crews * 94f + 10f;
+            if (areaPick != null && landlordsector.data.Areas.get(areaPick) != null) {
+                landlordsector.data.Areas.Def d = landlordsector.data.Areas.get(areaPick);
+                Builds.Cost cost = Builds.areaCost(m, areaPick, plan.crew);
+                String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.crew);
+                String label = "Order " + d.name.toLowerCase() + " " + Builds.placeName(m, areaPlace) + ": "
+                        + Misc.getDGSCredits(cost.total);
+                button("areaorder", label, ox, TOP + 24f, 460f, BH, no == null);
+                List<String[]> lines = new ArrayList<>(cost.lines);
+                float days = Builds.areaWork(areaPick) / Math.max(0.05f, Builds.speed(m, c.companyOf(plan.crew),
+                        areaPlace));
+                lines.add(new String[] {"About " + Math.round(days) + " days of work for crew " + (plan.crew + 1)
+                        + ", after the homes already in its queue.", null});
+                if (no != null) lines.add(new String[] {no, "-"});
+                tipColored(ox, TOP + 24f, 460f, BH, "Order " + d.name.toLowerCase(), lines);
+                if (no != null) text(no, Misc.getNegativeHighlightColor(), ox + 470f, TOP + 28f,
+                        Math.max(120f, width - ox - 480f));
+            } else {
+                text("Pick an area upgrade below.", Misc.getGrayColor(), ox, TOP + 28f, 300f);
+            }
+            float cw = cellW(w);
+            List<Block> out = new ArrayList<>();
+            for (String nb : Builds.neighbors(colony)) {
+                List<landlordsector.data.Areas.Def> choices = Builds.areaChoices(colony, nb);
+                out.add(new Block(22f + grid(choices.size()), 10f, y -> {
+                    float px = scrollX0;
+                    int used = Builds.slotsUsed(colony, nb), slots = Builds.slots(colony, nb);
+                    text(Surroundings.area(colony, nb) + ": " + used + " of " + slots + " homes", Misc.getHighlightColor(),
+                            px, y, w);
+                    tipColored(px, y, 300f, 20f, Surroundings.nextTo(colony, nb), neighborLines(colony, nb));
+                    for (int i = 0; i < choices.size(); i++) {
+                        landlordsector.data.Areas.Def d = choices.get(i);
+                        boolean built = Builds.areasAt(colony, nb).contains(d.id);
+                        boolean ordered = !built && Builds.areaQueued(colony, nb, d.id);
+                        float bx = cellX(px, w, i), by = cellY(y + 22f, i);
+                        String caption = d.name + (built ? ": built" : (ordered ? ": ordered" : ""));
+                        Btn b = button("apick:" + d.id + ":" + nb, caption, bx, by, cw, BH, !built && !ordered);
+                        b.selected = built || (d.id.equals(areaPick) && nb.equals(areaPlace));
+                        tipColored(bx, by, cw, BH, d.name + " " + Builds.placeName(colony, nb), areaLines(colony, d));
+                    }
+                }));
+            }
+            layOut(out, x0, w, TOP + 62f, height - 10f);
+        }
+
+        /** What an area upgrade does, for its button's tooltip. */
+        private List<String[]> areaLines(MarketAPI m, landlordsector.data.Areas.Def d) {
+            List<String[]> out = new ArrayList<>();
+            List<String[]> effects = Tips.houseTrait(d.effects);
+            if (!(effects.size() == 1 && "No effect on its own.".equals(effects.get(0)[0]))) out.addAll(effects);
+            if (Math.abs(d.price - 1f) > 0.005f) {
+                String x = "x" + two(d.price);
+                out.add(new String[] {"Location of homes here: " + x, null, x, d.price > 1f ? "+" : "-"});
+            }
+            if (d.slots > 0.005f) {
+                out.add(new String[] {"Room for " + Math.round(d.slots * 100f) + "% more homes here", "+"});
+            }
+            if (d.effects.desire >= 0.5f) {
+                out.add(new String[] {"+" + Math.round(d.effects.desire) + " quality for Desirability", "+"});
+            }
+            out.add(new String[] {"Costs about " + Misc.getDGSCredits(Builds.areaCost(m, d.id, plan.crew).total) + " and "
+                    + Math.round(Builds.areaWork(d.id)) + " days of work.", null});
+            out.add(new String[] {"Every home next to it gets this: yours, those for sale and those you build later.",
+                    null});
+            return out;
+        }
+
         // ---- Crews ----
 
         private void buildCrews() {
             Construction c = Portfolio.get().construction();
             float x = 10f, w = Math.min(width - 30f, 1100f);
             List<Block> out = new ArrayList<>();
+            // 2.3.0: rivals trying to hire away your companies come first.
+            for (Construction.Offer offer : c.offers().values()) {
+                out.add(new Block(BH + 4f, 10f, y -> offerRow(offer, x, y, w)));
+            }
             for (int i = 0; i < c.crews; i++) {
                 final int crew = i;
                 List<Order> q = c.queue(i);
@@ -624,8 +740,22 @@ public class ConstructionPage implements ManagePage {
             List<BuilderDefs.Def> all = new ArrayList<>();
             all.add(BuilderDefs.local());
             all.addAll(BuilderDefs.all());
-            for (BuilderDefs.Def d : all) out.add(new Block(42f, 4f, y -> companyRow(d, x, y, w)));
+            for (BuilderDefs.Def d : all) out.add(new Block(60f, 4f, y -> companyRow(d, x, y, w)));
             layOut(out, x, w, TOP, height - 10f);
+        }
+
+        /** 2.3.0: "A rival is trying to hire away X: pay 62,500 within 23 days or they leave." and a Pay button. */
+        private void offerRow(Construction.Offer offer, float x, float y, float w) {
+            BuilderDefs.Def d = BuilderDefs.get(offer.companyId);
+            if (d == null) return;
+            int days = Math.max(0, (int) Math.ceil(Builds.offerDaysLeft(offer)));
+            text("A rival is trying to hire away " + d.name + ": pay " + Misc.getDGSCredits(offer.amount) + " within "
+                    + days + (days == 1 ? " day" : " days") + " or they leave.", Misc.getNegativeHighlightColor(), x,
+                    y + 4f, w - 230f);
+            button("pay:" + offer.companyId, "Pay " + Misc.getDGSCredits(offer.amount), x + w - 220f, y, 220f, BH,
+                    Actions.credits() >= offer.amount);
+            tip(x + w - 220f, y, 220f, BH, "Keep " + d.name, "If they leave, their crews go back to the local builders,"
+                    + " and what they learned working for you is lost. You can hire them again on their world.");
         }
 
         private void crewHeader(int crew, float x, float y, float w) {
@@ -636,14 +766,17 @@ public class ConstructionPage implements ManagePage {
             button("co:" + crew + ":-1", "<", x + 110f, y, 30f, BH, !busy && Builders.pool().size() > 1);
             label(d.name, Misc.getHighlightColor(), x + 144f, y, 260f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
             button("co:" + crew + ":1", ">", x + 408f, y, 30f, BH, !busy && Builders.pool().size() > 1);
-            tip(x + 110f, y, 328f, BH, d.name, d.perk, busy ? "Change the company once this crew's queue is empty."
+            tip(x + 110f, y, 328f, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id), busy
+                    ? "Change the company once this crew's queue is empty."
                     : "Hire more companies on their worlds: see the list below.");
             text(freeLine(crew), Misc.getGrayColor(), x + 450f, y + 4f, w - 450f);
         }
 
         private void orderRow(Order o, float x, float y, float w) {
             MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
-            String where = o.tier().name + " on " + (m != null ? m.getName() : o.marketName);
+            // 2.3.0: an area upgrade says where it goes.
+            String where = o.label() + (o.isArea() && m != null ? " " + Builds.placeName(m, o.neighbor) : "") + " on "
+                    + (m != null ? m.getName() : o.marketName);
             int left = Math.round(Builds.daysLeft(o));
             String state = o.started() ? Math.round(o.done) + " of " + Math.round(o.work) + " days of work, done in about "
                     + left + (left == 1 ? " day" : " days") : "waiting, done in about " + left + (left == 1 ? " day" : " days");
@@ -656,12 +789,26 @@ public class ConstructionPage implements ManagePage {
         }
 
         private void companyRow(BuilderDefs.Def d, float x, float y, float w) {
-            box(x, y, w, 42f);
+            box(x, y, w, 60f);
             boolean hired = Builders.isHired(d.id);
             text(d.name, hired ? Misc.getHighlightColor() : Misc.getTextColor(), x + 10f, y + 4f, w - 340f);
             text(d.perk, Misc.getGrayColor(), x + 10f, y + 22f, w - 340f);
+            // 2.3.0: how far they have come with you.
+            if (hired) text(Builds.loyaltyLine(d.id), Misc.getPositiveHighlightColor(), x + 10f, y + 40f, w - 340f);
             label(Builders.where(d), hired ? Misc.getPositiveHighlightColor() : Misc.getGrayColor(), x + w - 330f,
                     y + 4f, 320f, 34f, Alignment.RMID, Fonts.DEFAULT_SMALL);
+            if (hired && !BuilderDefs.levels().isEmpty()) {
+                StringBuilder sb = new StringBuilder();
+                for (BuilderDefs.Level l : BuilderDefs.levels()) {
+                    if (sb.length() > 0) sb.append(" ");
+                    sb.append(l.name).append(" after ").append(l.homes).append(" homes: ").append(Builds.levelPerk(l))
+                            .append(".");
+                }
+                tip(x, y + 38f, w - 340f, 20f, "Working together", "Every company, the local builders too, gets better"
+                        + " the more homes it builds for you. " + sb, "A rival may try to hire away a company that is "
+                        + BuilderDefs.levels().get(Math.min(BuilderDefs.levels().size(), BuilderDefs.rivalFromLevel) - 1)
+                                .name + " or better.");
+            }
         }
 
         // ---- For sale ----
@@ -732,8 +879,31 @@ public class ConstructionPage implements ManagePage {
                 case "colony":
                     selectedColony = parts[1];
                     skips.put(Mode.BUILD, 0);
+                    skips.put(Mode.AREAS, 0);
+                    areaPick = null;
+                    areaPlace = null;
                     message = "";
                     break;
+                case "acrew":
+                    plan.crew = Integer.parseInt(parts[1]);
+                    break;
+                case "apick":
+                    areaPick = parts[1];
+                    areaPlace = parts.length > 2 ? parts[2] : Environment.NOTHING;
+                    break;
+                case "areaorder":
+                    if (m != null && areaPick != null) {
+                        String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.crew);
+                        result(no != null ? no : Builds.orderArea(m, areaPlace, areaPick, plan.crew), no != null);
+                        if (no == null) areaPick = null;
+                    }
+                    break;
+                case "pay": {
+                    int before = Portfolio.get().construction().offers().size();
+                    String r = Builds.payOffer(parts[1]);
+                    result(r, Portfolio.get().construction().offers().size() == before);
+                    break;
+                }
                 case "cprev":
                     colonyPage--;
                     break;

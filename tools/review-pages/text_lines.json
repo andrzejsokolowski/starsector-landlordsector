@@ -5235,18 +5235,186 @@
 			"area": "Construction changes (2.2.0)"
 		},
 		{
-			"id": "c220_d_how",
-			"version": "2.2.0",
-			"line": "Quality is the average of the home's stats, location counted three times and comfort 1.5 times, and decor 60 counts as 100. Upgrades, furniture and house traits count through the stats they change.",
-			"when": "Near the end of the Desirability tooltip.",
-			"area": "Construction changes (2.2.0)"
-		},
-		{
 			"id": "c220_appeal",
 			"version": "2.2.0",
 			"line": "Workplaces (3 industries): x1.12 / No shortages: x1.05 / Short of 2 goods: x0.94",
 			"when": "New lines in the Location tooltip of homes on your colonies (only one of the last two shows).",
 			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c230_area_tab",
+			"version": "2.3.0",
+			"line": "Areas",
+			"when": "New tab button on the Construction page (key A).",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_names",
+			"version": "2.3.0",
+			"line": "Park / School / Clinic / Shops / Police post / Tram line / Sound walls / Air scrubbers / Taller buildings",
+			"when": "The area upgrade buttons. Sound walls only where the building makes homes louder, Air scrubbers where it dirties the air, no Tram line in the city center.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_near",
+			"version": "2.3.0",
+			"line": "Park nearby / School nearby / Clinic nearby / Shops nearby / Police post nearby / Tram stop nearby / Sound walls / Air scrubbers / Taller buildings",
+			"when": "Their names in a home's tooltips: Comfort, Security, Happiness, Commute, Air, Noise, the Value tooltip's location lines and Desirability.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_intro",
+			"version": "2.3.0",
+			"line": "Newhaven: parks, schools and more, built next to a building by a crew. Every home there gets them: yours, those for sale and those you build later.",
+			"when": "Top line of the Areas tab.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_pick",
+			"version": "2.3.0",
+			"line": "Pick an area upgrade below.",
+			"when": "Next to the crew buttons before you pick one.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_head",
+			"version": "2.3.0",
+			"line": "City center: 5 of 7 homes",
+			"when": "Title over each building's area upgrades (its tooltip is the Next to tooltip from the Build tab).",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_btn",
+			"version": "2.3.0",
+			"line": "Park: built / Park: ordered",
+			"when": "An area upgrade button once it is built or on order (grayed out).",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_tip",
+			"version": "2.3.0",
+			"line": "Quieter (+10) / Cleaner air (+10) / +3 tenant happiness / Liked by Gardener / Location of homes here: x1.04 / Room for 50% more homes here / +3 quality for Desirability / Costs about 105,000 and 45 days of work. / Every home next to it gets this: yours, those for sale and those you build later.",
+			"when": "Tooltip on an area upgrade button (lines that don't apply are left out).",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_order",
+			"version": "2.3.0",
+			"line": "Order park next to the city center: 105,000 / Park: 100,000 / Colony size 6: x1.05 / Hazard 150%: x1.38 / Local builders (Regular): x0.95 / About 52 days of work for crew 1, after the homes already in its queue.",
+			"when": "The order button and its tooltip on the Areas tab.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_no",
+			"version": "2.3.0",
+			"line": "Sound walls would do nothing in the residential area. / Park: already built next to the city center. / Park: already ordered next to the city center.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_ordered",
+			"version": "2.3.0",
+			"line": "Ordered: Park in the residential area on Newhaven for 105,000. Crew 1 starts on it at once.",
+			"when": "After ordering (or \"It is number 2 in crew 1's queue.\").",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_done",
+			"version": "2.3.0",
+			"line": "Done: Park next to the city center on Newhaven. Every home there gets it, and so do the homes you build there later.",
+			"when": "Message when an area upgrade is finished.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_row",
+			"version": "2.3.0",
+			"line": "Park next to the city center on Newhaven: waiting, done in about 45 days.",
+			"when": "Its row in a crew's queue on the Crews tab.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_area_here",
+			"version": "2.3.0",
+			"line": "Built here: Park, School",
+			"when": "Last line of the Next to tooltip on the Build tab.",
+			"area": "Area upgrades (2.3.0)"
+		},
+		{
+			"id": "c230_levels",
+			"version": "2.3.0",
+			"line": "Regular / Trusted / Loyal",
+			"when": "Loyalty levels: after 5, 15 and 30 homes built for you.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_loyalty_line",
+			"version": "2.3.0",
+			"line": "Trusted, 17 homes built for you: 10% cheaper, 10% faster, 15% fewer flaws. 13 more homes to Loyal.",
+			"when": "Third line of a hired company (and the local builders) on the Crews tab, and in the crew tooltips. Before the first level: \"3 homes built for you. 2 more homes to Regular.\"",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_loyalty_tip",
+			"version": "2.3.0",
+			"line": "Working together / Every company, the local builders too, gets better the more homes it builds for you. Regular after 5 homes: 5% cheaper. Trusted after 15 homes: 10% cheaper, 10% faster, 15% fewer flaws. Loyal after 30 homes: 15% cheaper, 15% faster, 30% fewer flaws. / A rival may try to hire away a company that is Trusted or better.",
+			"when": "Tooltip on that line.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_level_up",
+			"version": "2.3.0",
+			"line": "Halcyon Habitats reached Trusted: 15 homes built for you. Now 10% cheaper, 10% faster, 15% fewer flaws.",
+			"when": "Message when a company reaches a level.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_loyal_cost",
+			"version": "2.3.0",
+			"line": "Halcyon Habitats (Trusted): x0.90 / Halcyon Habitats (Trusted): x1.10 speed",
+			"when": "New lines in the Build cost and Work tooltips.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_rival_news",
+			"version": "2.3.0",
+			"line": "A rival is trying to hire away Kazeron Civic Works. Pay them 62,500 within 30 days on the Crews tab of the Construction page, or they leave.",
+			"when": "Message when a rival makes an offer (a company that is Trusted or better, 4% a month).",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_rival_row",
+			"version": "2.3.0",
+			"line": "A rival is trying to hire away Kazeron Civic Works: pay 62,500 within 23 days or they leave. / Pay 62,500 / Keep Kazeron Civic Works / If they leave, their crews go back to the local builders, and what they learned working for you is lost. You can hire them again on their world.",
+			"when": "Red row at the top of the Crews tab, its button and the button's tooltip.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_rival_paid",
+			"version": "2.3.0",
+			"line": "You paid 62,500. Kazeron Civic Works stays with you. / Not enough credits: keeping them costs 62,500.",
+			"when": "After the Pay button.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_rival_left",
+			"version": "2.3.0",
+			"line": "Kazeron Civic Works left to work for a rival. The local builders take over their homes. You can hire them again on Kazeron.",
+			"when": "Message when nobody paid in time.",
+			"area": "Building companies grow with you (2.3.0)"
+		},
+		{
+			"id": "c230_value_loc",
+			"version": "2.3.0",
+			"line": "Base value of this house: 750,000 / Location A multiplier: x1.62 / Market size 7: x1.30 / Stability 8: x1.15 / Workplaces (3 industries): x1.12 / Park nearby: x1.04 / House traits: x1.05 / Value: 1,276,000",
+			"when": "The Value tooltip now lists what sets the location under its Location line. The Location icon is gone from every sheet that shows Desirability (Real estate page, the plan); the buy screen keeps it.",
+			"area": "Location in the Value tooltip (2.3.0)"
+		},
+		{
+			"id": "c230_d_how",
+			"version": "2.3.0",
+			"line": "Quality is the average of the home's stats, location counted three times and comfort 1.5 times, and decor 60 counts as 100. Upgrades, furniture and house traits count through the stats they change. The Value tooltip shows what sets the location.",
+			"when": "Near the end of the Desirability tooltip (the last sentence is new).",
+			"area": "Location in the Value tooltip (2.3.0)"
 		}
 	]
 }

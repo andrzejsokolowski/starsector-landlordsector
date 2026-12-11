@@ -463,7 +463,12 @@ public abstract class PropertyView extends Canvas {
                 gl = new ArrayList<>();
                 gl.add(new String[] {st.gradeReason, null});
             }
-            out.add(new IconSpec(gradeIcon("location", st.grade), 1f, PropertyStats.graded("Location", st.grade), gl));
+            // 2.3.0 (the author agreed: Location becomes one line in the Desirability tooltip): sheets with Desirability
+            // drop the Location icon; what sets it is in the Value tooltip.
+            if (s.desirability == null) {
+                out.add(new IconSpec(gradeIcon("location", st.grade), 1f, PropertyStats.graded("Location", st.grade),
+                        gl));
+            }
             for (landlordsector.data.Environment.Score sc : landlordsector.data.Environment.scores()) {
                 Float v = st.env.get(sc.id);
                 if (v == null) continue;
@@ -583,7 +588,7 @@ public abstract class PropertyView extends Canvas {
         float vw = RIGHT_COL - 130f;
 
         row("Value", s.valueLine, Misc.getHighlightColor(), lx, r, vw);
-        if (s.valueLines != null) tipColored(lx, r, 260f, ROW, "Value", s.valueLines);
+        if (s.valueLines != null) tipColored(lx, r, 260f, ROW, "Value", valueWithLocation(s));
         row("Rent", s.rentLine, Misc.getTextColor(), lx, r + ROW, vw);
         text("Condition", Misc.getGrayColor(), lx, r + 2 * ROW, 120f);
         Color cond = s.condition < 0.35f ? Misc.getNegativeHighlightColor() : Misc.getPositiveHighlightColor();
@@ -666,6 +671,28 @@ public abstract class PropertyView extends Canvas {
             er += ROW;
         }
         return er;
+    }
+
+    /**
+     * 2.3.0: on a sheet without the Location icon (it has Desirability), the Value tooltip also lists what sets the
+     * location, under its Location line (or at the end when it has none).
+     */
+    private static List<String[]> valueWithLocation(Sheet s) {
+        PropertyStats st = s.stats;
+        if (s.desirability == null || st == null || st.gradeLines.isEmpty()) return s.valueLines;
+        List<String[]> out = new ArrayList<>(s.valueLines);
+        // The breakdown without its last line, the total "Location multiplier: x1.30".
+        List<String[]> parts = new ArrayList<>(st.gradeLines.subList(0, Math.max(0, st.gradeLines.size() - 1)));
+        int at = -1;
+        for (int i = 0; i < out.size(); i++) if (out.get(i)[0].startsWith("Location")) at = i;
+        if (at < 0) {
+            out.add(new String[] {PropertyStats.graded("Location", st.grade) + " multiplier: x"
+                    + String.format(java.util.Locale.ROOT, "%.2f", st.marketMult), null});
+            out.addAll(parts);
+        } else {
+            out.addAll(at + 1, parts);
+        }
+        return out;
     }
 
     private void row(String name, String value, Color color, float x, float y, float valueW) {

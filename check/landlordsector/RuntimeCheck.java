@@ -1555,6 +1555,46 @@ public final class RuntimeCheck {
         expect(Builds.cannotOrder(m, full) == null, "next to Mining there is room");
         Portfolio.get().construction().npcSlots(m.getId()).merge("none", -free, Integer::sum);
 
+        // 2.3.0 area upgrades: a park in the residential area, ordered and built by a crew; every home there gets it.
+        Builds.Plan here = new Builds.Plan();
+        here.tierId = "small_house";
+        Property before0 = Builds.preview(m, here);
+        float v0 = before0.value(), dPark0 = Desirability.of(before0), air0 = before0.stats().env.get("air");
+        expect(Builds.cannotOrderArea(m, "none", "area_sound_walls", 0) != null, "no sound walls where it is quiet");
+        expect(Builds.cannotOrderArea(m, "aotd_capital_complex", "area_tram", 0) != null, "no tram in the capital");
+        landlordsector.data.BuilderDefs.Level localLevel = Builds.level("local");
+        float parkCost = 100_000f * Pricing.sizeMult(6) * (localLevel != null ? localLevel.cost : 1f);
+        expect(Math.abs(Builds.areaCost(m, "area_park", 0).total - parkCost) < 1f, "a park on a size 6 colony costs "
+                + parkCost + ", got " + Builds.areaCost(m, "area_park", 0).total);
+        int homesQueued = Builds.queued(m);
+        before = credits.get();
+        String parkOrder = Builds.orderArea(m, "none", "area_park", 0);
+        expect(parkOrder.startsWith("Ordered: Park in the residential area") && Math.abs(before - credits.get() - parkCost)
+                < CREDIT_EPS, "ordering a park pays at once: " + parkOrder);
+        expect(Builds.queued(m) == homesQueued && Builds.areaQueued(m, "none", "area_park")
+                && Builds.cannotOrderArea(m, "none", "area_park", 0) != null, "a park on order is not a home, and"
+                        + " can't be ordered twice");
+        Order park = null;
+        for (Order k : Portfolio.get().construction().orders()) if ("area_park".equals(k.areaId)) park = k;
+        expect(park != null && Math.abs(park.work - 45f) < 0.01f, "a park takes 45 days of work");
+        Portfolio.get().construction().orders().remove(park);
+        Builds.finishArea(park, m);
+        Property after0 = Builds.preview(m, here);
+        expect(Builds.areasAt(m, "none").contains("area_park") && after0.features().contains("area_park"),
+                "the park is there, and the homes there count it");
+        expect(Math.abs(after0.value() / v0 - 1.04f) < 0.001f, "the park makes homes there worth 4% more: "
+                + after0.value() / v0);
+        expect(Desirability.of(after0) > dPark0 && after0.stats().env.get("air") > air0, "and cleaner, and more wanted");
+        expect(Builds.areasAt(m, "mining").isEmpty(), "the homes by the mine get nothing from it");
+        int roomBefore = Builds.slots(m, "none");
+        Order tall = new Order();
+        tall.areaId = "area_taller";
+        tall.marketId = m.getId();
+        tall.neighbor = "none";
+        Builds.finishArea(tall, m);
+        expect(Builds.slots(m, "none") > roomBefore, "taller buildings make more room: " + roomBefore + " -> "
+                + Builds.slots(m, "none"));
+
         // Cancelling: the full price before work starts, half after.
         plan.tierId = "shack";
         plan.crew = 1;
@@ -1583,6 +1623,8 @@ public final class RuntimeCheck {
         expect(back.crews == 3 && back.orders().size() == 1 && "bc_sindria".equals(back.companyOf(1))
                 && back.families(m.getId()) == Portfolio.get().construction().families(m.getId()),
                 "crews, orders, companies and families survive a save");
+        expect(back.areas(m.getId(), "none").contains("area_park") && back.areas(m.getId(), "none").contains("area_taller"),
+                "area upgrades survive a save");
         Builds.putUpForSale(q);
         Property qBack = (Property) x.fromXML(x.toXML(q));
         expect(qBack.built && qBack.forSale && "fair".equals(qBack.salePrice), "a home for sale survives a save");
@@ -1616,6 +1658,43 @@ public final class RuntimeCheck {
         for (int i = 0; i < 9; i++) p2.furniture.add("piece" + i);
         String slots = Builds.cannotOrder(m, p2);
         expect(slots != null && slots.startsWith("An estate has room for 8"), "estate slots message: " + slots);
+
+        // 2.3.0 loyalty: the Sindrian builders after 14 homes, then their 15th makes them Trusted.
+        Construction cons = Portfolio.get().construction();
+        Builds.Plan sp = new Builds.Plan();
+        sp.tierId = "small_house";
+        sp.crew = 1;
+        cons.companyHomes().put("bc_sindria", 14);
+        expect(Math.abs(Builds.cost(m, sp).total - 70_000f * 0.95f) < 1f, "Regular (5+ homes): 5% off, got "
+                + Builds.cost(m, sp).total);
+        float slowSpeed = Builds.speed(m, "bc_sindria");
+        Order fifteenth = new Order();
+        fifteenth.tierId = "studio"; fifteenth.cost = 10_000f; fifteenth.companyId = "bc_sindria";
+        fifteenth.finish = "basic"; fifteenth.salePrice = "fair"; fifteenth.neighbor = "mining";
+        Property sindrian = Builds.finish(fifteenth, m, new Random(9));
+        expect(cons.companyHomes("bc_sindria") == 15 && Builds.level("bc_sindria") != null
+                && "Trusted".equals(Builds.level("bc_sindria").name), "the 15th home makes them Trusted");
+        expect(Math.abs(Builds.cost(m, sp).total - 70_000f * 0.9f) < 1f
+                && Math.abs(Builds.speed(m, "bc_sindria") / slowSpeed - 1.1f) < 0.001f, "Trusted: 10% off, 10% faster");
+        Portfolio.get().properties().remove(sindrian);
+        // A rival offer (forced): pay it once, then let the next one run out.
+        float chance = landlordsector.data.BuilderDefs.rivalChance;
+        landlordsector.data.BuilderDefs.rivalChance = 1f;
+        month(tick);
+        Construction.Offer offer = cons.offers().get("bc_sindria");
+        expect(offer != null && Math.abs(offer.amount - 40_000f * 0.25f) < 1f, "a rival wants the Trusted Sindrians");
+        before = credits.get();
+        expect(Builds.payOffer("bc_sindria").contains("stays with you") && cons.offers().isEmpty()
+                && Math.abs(before - credits.get() - 10_000f) < CREDIT_EPS, "paying keeps them");
+        month(tick);
+        landlordsector.data.BuilderDefs.rivalChance = chance;
+        expect(cons.offers().containsKey("bc_sindria"), "a second offer");
+        now += DAY * 31;
+        Builds.daily(new Random(2));
+        expect(!Builders.isHired("bc_sindria") && "local".equals(cons.companyOf(1)) && cons.companyHomes("bc_sindria") == 0
+                && cons.offers().isEmpty(), "unpaid, they leave: crew 2 is back to the local builders, loyalty gone");
+        Builders.State back2 = cons.companies().get("bc_sindria");
+        expect(back2 != null && !back2.hired && sf.directory.contains(back2.person), "they wait on Sindria again");
 
         // Clean up for the checks after this one.
         Portfolio.get().properties().removeIf(p -> m.getId().equals(p.marketId));

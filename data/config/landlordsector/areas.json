@@ -1,0 +1,31 @@
+{
+	# 2.3.0 area upgrades (the author: "I would make the area upgrades, hell yea. Schools, parks, etc"): built once next
+	# to a building on your colony (or in its residential area) by a build crew, like a home. Every home next to that
+	# building gets the effects: yours, those for sale and those built later.
+	# name: the button. near: the name in the home's tooltips ("Park nearby"). cost: credits, times the colony size's
+	# price (the same size multiplier home prices use), the hazard, the company and the rules. days: days of work.
+	# price: multiplies the location of every home there (so their value and Desirability). slots: more room for homes
+	# there (0.5: 50% more). only: "loud" where the building makes homes louder, "dirty" where it dirties the air,
+	# "far" anywhere but the city center. Effects: the house trait words (comfort, happiness, health, security, env,
+	# kids, tags, events) and desire (quality points for Desirability, for what the stats don't show).
+	"areas":[
+		{"id":"area_park", "name":"Park", "near":"Park nearby", "cost":100000, "days":45, "price":1.04,
+			"env":{"air":10, "noise":10}, "happiness":3, "desire":3, "tags":["garden", "plants"]},
+		{"id":"area_school", "name":"School", "near":"School nearby", "cost":200000, "days":90, "price":1.05,
+			"kids":{"happiness":6, "health":2}, "desire":6, "tags":["history"]},
+		{"id":"area_clinic", "name":"Clinic", "near":"Clinic nearby", "cost":250000, "days":90, "price":1.04,
+			"health":6, "happiness":2, "desire":5, "events":{"hospital":0.7}},
+		{"id":"area_shops", "name":"Shops", "near":"Shops nearby", "cost":150000, "days":60, "price":1.04,
+			"env":{"commute":10}, "happiness":3, "desire":3, "tags":["busy"]},
+		{"id":"area_police", "name":"Police post", "near":"Police post nearby", "cost":150000, "days":60, "price":1.03,
+			"security":10, "tags":["police"], "events":{"burglary":0.8, "mugged":0.8}},
+		{"id":"area_tram", "name":"Tram line", "near":"Tram stop nearby", "cost":300000, "days":120, "price":1.05,
+			"env":{"commute":20}, "only":"far"},
+		{"id":"area_sound_walls", "name":"Sound walls", "near":"Sound walls", "cost":100000, "days":45, "price":1.03,
+			"env":{"noise":20}, "only":"loud"},
+		{"id":"area_air_scrubbers", "name":"Air scrubbers", "near":"Air scrubbers", "cost":200000, "days":60,
+			"price":1.03, "env":{"air":20}, "only":"dirty"},
+		{"id":"area_taller", "name":"Taller buildings", "near":"Taller buildings", "cost":250000, "days":120,
+			"price":0.98, "slots":0.5, "env":{"noise":-5}}
+	]
+}

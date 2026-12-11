@@ -11,6 +11,17 @@
 	# 2.2.0 (the author: the local builders are "shitty, but you have them on by default", "a penalty of 50% to time of
 	# building and quality"): building takes 50% longer and flaws are 50% more common. Den Salvage Builders are gone
 	# ("pirates are not builders").
+	# 2.3.0 loyalty (the author liked "building companies that grow with you"): after this many homes built for you, a
+	# company (the local builders too) reaches the level: cost, speed and flaw chance multiply its own.
+	"loyalty":[
+		{"homes":5, "name":"Regular", "cost":0.95, "speed":1.0, "badTraits":1.0},
+		{"homes":15, "name":"Trusted", "cost":0.9, "speed":1.1, "badTraits":0.85},
+		{"homes":30, "name":"Loyal", "cost":0.85, "speed":1.15, "badTraits":0.7}
+	],
+	# 2.3.0 rivals: from this level, each month a hired company may get an offer from a rival. Pay share of its hire
+	# price within days to keep it; otherwise it leaves (its crews go back to the local builders, its loyalty is lost,
+	# and you can hire it again on its world).
+	"rival":{"fromLevel":2, "chance":0.04, "share":0.25, "days":30},
 	"local":{"name":"Local builders", "cost":1.0, "speed":0.6667, "badTraits":1.5,
 		"perk":"Builders from the colony itself: the plain price, but building takes 50% longer and flaws are 50% more common."},
 	"builders":[

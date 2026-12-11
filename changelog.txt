@@ -1,3 +1,11 @@
+Version 2.3.0 (2026-12-11)
+- New Areas tab on the Construction page (key A): build a Park, School, Clinic, Shops, Police post, Tram line, Sound walls, Air scrubbers or Taller buildings next to a building on your colony. A crew builds it like a home, and every home there gets its effects: yours, those for sale and those you build later
+- Area upgrades raise the location (value) of the homes there and change their stats: cleaner air, quieter streets, shorter commutes, more security, happier and healthier tenants, happier kids. Schools and clinics also make the homes more wanted. Taller buildings make room for 50% more homes but make them a little louder
+- Sound walls only go where a building makes homes louder, Air scrubbers where it dirties the air, and there is no Tram line in the city center
+- Building companies get better the more homes they build for you: Regular after 5 homes (5% cheaper), Trusted after 15 (10% cheaper, 10% faster, fewer flaws), Loyal after 30 (15% cheaper, 15% faster, far fewer flaws). The local builders too
+- A rival may try to hire away a company that is Trusted or better: pay a quarter of its hire price within 30 days on the Crews tab, or it leaves and you have to hire it again
+- The Location icon is gone from home sheets that show Desirability: the location is a line in the Desirability tooltip, and what sets it is now in the Value tooltip
+
 Version 2.2.0 (2026-12-11)
 - Housing slots: each building on your colony has room for a number of homes next to it, shown in the Next to tooltips. The city center has few (1 at size 3, 2 at size 4, 4 at size 5 and up from there), the spaceport twice as many, the megaport three times, industries one and a half times, the residential area half. This replaces the single room number per colony
 - How many families want a home still follows the colony's size, so housing them all for the growth bonus means building in plainer spots too

@@ -38,6 +38,7 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         landlordsector.data.BuildTable.load(Global.getSettings().getMergedJSON(landlordsector.data.BuildTable.PATH));
         landlordsector.data.BuilderDefs.load(
                 Global.getSettings().getMergedJSON(landlordsector.data.BuilderDefs.PATH));
+        landlordsector.data.Areas.load(Global.getSettings().getMergedJSON(landlordsector.data.Areas.PATH));
         Art.loadFurnitureIcons();
         Manage.addPage(Settings.MOD_ID, "Real estate", new Color(200, 170, 80), new RealEstatePage());
         // 1.16.0 (LLS-46, from Landlordsector Renewed): the family has its own page next to Real estate.

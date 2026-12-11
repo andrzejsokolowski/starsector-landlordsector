@@ -288,6 +288,14 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   colonies (`Builds.appeal`, in `MarketRules.mult`): workplaces and shortages. `Plan.reroll` (new picture and home id
   per size click; `Order.artPath` / `homeId` make the finished home match). Local builders have numbers in
   builders.json "local"; Den Salvage Builders removed (`Builders.place` drops them from saves).
+  2.3.0 (the author's picks from the idea list): area upgrades (`data/Areas`, areas.json; `Construction.areas` by market
+  and building; `Builds.areasAt` / `areaChoices` / `areaCost` / `orderArea` / `finishArea`; an `Order` with `areaId`
+  takes a crew like a home but no slot). An area's effects are a `HouseTraits.Def` (`HouseTraits.get` falls back to
+  `Areas.effects`, `Property.features` adds the areas at the home's building), its value bonus goes into
+  `Surroundings.homeMult` (the location), "slots" adds room. Company loyalty (builders.json "loyalty" levels,
+  `Construction.companyHomes`, `Builds.level`; cost, speed and flaws) and rival offers ("rival",
+  `Construction.offers`, `Builds.payOffer` / `companyLeaves`). Sheets with Desirability drop the Location icon; the Value
+  tooltip lists the location's parts (`PropertyView.valueWithLocation`).
   Checks: `checkConstruction200` in both files.
 
 ## Known limits

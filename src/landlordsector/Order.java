@@ -41,6 +41,21 @@ public class Order {
      */
     public String artPath;
     public String homeId;
+    /** 2.3.0: an area upgrade (areas.json id) built next to {@link #neighbor} instead of a home; null for a home. */
+    public String areaId;
+
+    public boolean isArea() {
+        return areaId != null;
+    }
+
+    /** "Small house" or "Park": what is being built. */
+    public String label() {
+        if (areaId != null) {
+            landlordsector.data.Areas.Def d = landlordsector.data.Areas.get(areaId);
+            return d != null ? d.name : areaId;
+        }
+        return tier().name;
+    }
 
     public List<String> upgrades() {
         if (upgrades == null) upgrades = new ArrayList<>();

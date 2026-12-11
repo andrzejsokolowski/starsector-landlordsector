@@ -97,10 +97,14 @@ public final class Surroundings {
         return n.isEmpty() ? n : Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }
 
-    /** The location multiplier of one home: the market's, times its neighbour's price, within the limits. */
+    /**
+     * The location multiplier of one home: the market's, times its neighbour's price and (2.3.0) the area upgrades
+     * built there, within the limits.
+     */
     public static float homeMult(MarketAPI m, String neighborId) {
         float base = MarketRules.mult(m);
-        return Pricing.clamp(base * neighbor(m, neighborId).price, Pricing.MULT_MIN, Pricing.MULT_MAX);
+        float areas = landlordsector.data.Areas.price(Builds.areasAt(m, neighborId));
+        return Pricing.clamp(base * neighbor(m, neighborId).price * areas, Pricing.MULT_MIN, Pricing.MULT_MAX);
     }
 
     /** Tags tenants like or hate on the whole colony (police, spying). */

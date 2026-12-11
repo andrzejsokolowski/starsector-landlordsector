@@ -36,14 +36,49 @@ public final class BuilderDefs {
         }
     }
 
+    /** 2.3.0 a loyalty level: reached after {@link #homes} homes built for you. */
+    public static final class Level {
+        public int homes;
+        public String name;
+        public float cost = 1f, speed = 1f, badTraits = 1f;
+    }
+
     private static Map<String, Def> defs = Collections.emptyMap();
     private static Def local = localDef(null);
+    private static List<Level> levels = Collections.emptyList();
+    /** 2.3.0 rival offers: from this level (1 is the first), the monthly chance, the share of the hire price, the days. */
+    public static int rivalFromLevel = 2;
+    public static float rivalChance = 0.04f, rivalShare = 0.25f, rivalDays = 30f;
 
     private BuilderDefs() {
     }
 
     public static void load(JSONObject json) {
         local = localDef(json.optJSONObject("local"));
+        List<Level> lv = new ArrayList<>();
+        JSONArray la = json.optJSONArray("loyalty");
+        if (la != null) {
+            for (int i = 0; i < la.length(); i++) {
+                JSONObject o = la.optJSONObject(i);
+                if (o == null) continue;
+                Level l = new Level();
+                l.homes = Math.max(1, o.optInt("homes", 5));
+                l.name = o.optString("name", "Level " + (i + 1));
+                l.cost = (float) Math.max(0.05, o.optDouble("cost", 1));
+                l.speed = (float) Math.max(0.05, o.optDouble("speed", 1));
+                l.badTraits = (float) Math.max(0, o.optDouble("badTraits", 1));
+                lv.add(l);
+            }
+        }
+        lv.sort((a, b) -> Integer.compare(a.homes, b.homes));
+        levels = lv;
+        JSONObject r = json.optJSONObject("rival");
+        if (r != null) {
+            rivalFromLevel = Math.max(1, r.optInt("fromLevel", rivalFromLevel));
+            rivalChance = (float) r.optDouble("chance", rivalChance);
+            rivalShare = (float) r.optDouble("share", rivalShare);
+            rivalDays = (float) Math.max(1, r.optDouble("days", rivalDays));
+        }
         Map<String, Def> map = new LinkedHashMap<>();
         JSONArray arr = json.optJSONArray("builders");
         if (arr != null) {
@@ -110,5 +145,29 @@ public final class BuilderDefs {
     /** The companies you can hire (not the local builders). */
     public static Collection<Def> all() {
         return defs.values();
+    }
+
+    /** 2.3.0 the loyalty levels, fewest homes first. */
+    public static List<Level> levels() {
+        return Collections.unmodifiableList(levels);
+    }
+
+    /** The level index (1 is the first) a company with this many homes built has reached; 0 before the first. */
+    public static int levelIndex(int homes) {
+        int n = 0;
+        for (Level l : levels) if (homes >= l.homes) n++;
+        return n;
+    }
+
+    /** The level reached with this many homes, or null before the first. */
+    public static Level level(int homes) {
+        int i = levelIndex(homes);
+        return i == 0 ? null : levels.get(i - 1);
+    }
+
+    /** The next level after this many homes, or null at the top. */
+    public static Level nextLevel(int homes) {
+        int i = levelIndex(homes);
+        return i >= levels.size() ? null : levels.get(i);
     }
 }
