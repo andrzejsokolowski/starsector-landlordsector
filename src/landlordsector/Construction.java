@@ -33,10 +33,13 @@ public class Construction {
     public Map<String, Map<String, List<String>>> areas;
     /** 2.3.0: homes each company (builders.json id, "local") has built for you, for its loyalty level. */
     public Map<String, Integer> companyHomes;
-    /** 2.3.0: rival offers for your companies, by company id: pay before the deadline or the company leaves. */
+    /**
+     * 2.3.0 rival offers, removed in 2.4.0 (the author: "Once a group is your contractor, they never leave"). Unused; the
+     * field and class stay only so a 2.3.0 save that has one still loads.
+     */
     public Map<String, Offer> offers;
 
-    /** 2.3.0: a rival trying to hire away one of your companies. */
+    /** 2.3.0 rival offer (unused since 2.4.0, kept for loading). */
     public static class Offer {
         public String companyId;
         /** What keeping the company costs. */
@@ -111,11 +114,6 @@ public class Construction {
     public int companyHomes(String companyId) {
         Integer n = companyHomes().get(companyId);
         return n == null ? 0 : n;
-    }
-
-    public Map<String, Offer> offers() {
-        if (offers == null) offers = new HashMap<>();
-        return offers;
     }
 
     /** The company on this crew: its builders.json id, "local" for the local builders. */

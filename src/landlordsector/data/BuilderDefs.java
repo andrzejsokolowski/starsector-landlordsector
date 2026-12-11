@@ -46,9 +46,6 @@ public final class BuilderDefs {
     private static Map<String, Def> defs = Collections.emptyMap();
     private static Def local = localDef(null);
     private static List<Level> levels = Collections.emptyList();
-    /** 2.3.0 rival offers: from this level (1 is the first), the monthly chance, the share of the hire price, the days. */
-    public static int rivalFromLevel = 2;
-    public static float rivalChance = 0.04f, rivalShare = 0.25f, rivalDays = 30f;
 
     private BuilderDefs() {
     }
@@ -72,13 +69,6 @@ public final class BuilderDefs {
         }
         lv.sort((a, b) -> Integer.compare(a.homes, b.homes));
         levels = lv;
-        JSONObject r = json.optJSONObject("rival");
-        if (r != null) {
-            rivalFromLevel = Math.max(1, r.optInt("fromLevel", rivalFromLevel));
-            rivalChance = (float) r.optDouble("chance", rivalChance);
-            rivalShare = (float) r.optDouble("share", rivalShare);
-            rivalDays = (float) Math.max(1, r.optDouble("days", rivalDays));
-        }
         Map<String, Def> map = new LinkedHashMap<>();
         JSONArray arr = json.optJSONArray("builders");
         if (arr != null) {

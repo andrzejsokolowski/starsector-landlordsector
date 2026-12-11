@@ -42,6 +42,8 @@ dependencies {
     compileOnly fileTree(dir: "${starsectorPath}/mods", include: '**/ExerelinCore.jar')
     // 1.2.2: AoTD Vaults of Knowledge is optional (Sophia Anderson). Only AotdScience names its classes.
     compileOnly fileTree(dir: "${starsectorPath}/mods", include: '**/Vok.jar')
+    // 2.4.0: AoTD Seats of Power (optional): the Rapid Industrialization policy speeds up building (AotdPolicies).
+    compileOnly fileTree(dir: "${starsectorPath}/mods", include: '**/AodCapitals.jar')
     checkImplementation gameJars
     checkImplementation files(sourceSets.main.output)
     checkImplementation commonsJar

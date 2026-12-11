@@ -1359,10 +1359,11 @@ public final class RuntimeCheck {
         Agents.update(new Random(1), false);
         expect(Builds.canBuildOn(m) && Builds.wanted(m) == 17, "17 families want a home on a size 6 colony of yours");
         expect(MarketRules.listings(m).list().isEmpty() && !Agents.hasAgent(m), "your colony lists nothing, no agent");
-        // 2.2.0 housing slots by building: the residential area 0.5 x 7, mining and heavy industry 1.5 x 7, the capital 7.
-        expect(Builds.slots(m, "none") == 4 && Builds.slots(m, "mining") == 11 && Builds.slots(m, "heavyindustry") == 11
-                && Builds.slots(m, "aotd_capital_complex") == 7 && Builds.totalSlots(m) == 33,
-                "slots: residential 4, mining 11, heavy industry 11, capital 7, all 33: " + Builds.slots(m, "none") + " "
+        // Housing slots by building (2.4.0: size 6 is 4): the residential area 0.5 x 4, mining and heavy industry 1.5 x 4,
+        // the capital 4.
+        expect(Builds.slots(m, "none") == 2 && Builds.slots(m, "mining") == 6 && Builds.slots(m, "heavyindustry") == 6
+                && Builds.slots(m, "aotd_capital_complex") == 4 && Builds.totalSlots(m) == 18,
+                "slots: residential 2, mining 6, heavy industry 6, capital 4, all 18: " + Builds.slots(m, "none") + " "
                         + Builds.slots(m, "mining") + " " + Builds.totalSlots(m));
 
         Builds.Plan plan = new Builds.Plan();
@@ -1576,7 +1577,7 @@ public final class RuntimeCheck {
                         + " can't be ordered twice");
         Order park = null;
         for (Order k : Portfolio.get().construction().orders()) if ("area_park".equals(k.areaId)) park = k;
-        expect(park != null && Math.abs(park.work - 45f) < 0.01f, "a park takes 45 days of work");
+        expect(park != null && Math.abs(park.work - 23f) < 0.01f, "a park takes 23 days of work (2.4.0)");
         Portfolio.get().construction().orders().remove(park);
         Builds.finishArea(park, m);
         Property after0 = Builds.preview(m, here);
@@ -1677,24 +1678,14 @@ public final class RuntimeCheck {
         expect(Math.abs(Builds.cost(m, sp).total - 70_000f * 0.9f) < 1f
                 && Math.abs(Builds.speed(m, "bc_sindria") / slowSpeed - 1.1f) < 0.001f, "Trusted: 10% off, 10% faster");
         Portfolio.get().properties().remove(sindrian);
-        // A rival offer (forced): pay it once, then let the next one run out.
-        float chance = landlordsector.data.BuilderDefs.rivalChance;
-        landlordsector.data.BuilderDefs.rivalChance = 1f;
-        month(tick);
-        Construction.Offer offer = cons.offers().get("bc_sindria");
-        expect(offer != null && Math.abs(offer.amount - 40_000f * 0.25f) < 1f, "a rival wants the Trusted Sindrians");
-        before = credits.get();
-        expect(Builds.payOffer("bc_sindria").contains("stays with you") && cons.offers().isEmpty()
-                && Math.abs(before - credits.get() - 10_000f) < CREDIT_EPS, "paying keeps them");
-        month(tick);
-        landlordsector.data.BuilderDefs.rivalChance = chance;
-        expect(cons.offers().containsKey("bc_sindria"), "a second offer");
-        now += DAY * 31;
-        Builds.daily(new Random(2));
-        expect(!Builders.isHired("bc_sindria") && "local".equals(cons.companyOf(1)) && cons.companyHomes("bc_sindria") == 0
-                && cons.offers().isEmpty(), "unpaid, they leave: crew 2 is back to the local builders, loyalty gone");
-        Builders.State back2 = cons.companies().get("bc_sindria");
-        expect(back2 != null && !back2.hired && sf.directory.contains(back2.person), "they wait on Sindria again");
+        // 2.4.0 (the author: "Once a group is your contractor, they never leave"): a year on, they still work for you.
+        for (int i = 0; i < 12; i++) month(tick);
+        expect(Builders.isHired("bc_sindria") && "bc_sindria".equals(cons.companyOf(1)), "contractors never leave");
+        // 2.4.0: Industrial Evolution's Mandated Overtime doubles the building speed on that colony.
+        float plain = Builds.speed(m, "local");
+        bf.conditions.add(Builds.INDEVO_FAST_BUILD);
+        expect(Math.abs(Builds.speed(m, "local") / plain - 2f) < 0.001f, "Mandated Overtime builds homes twice as fast");
+        bf.conditions.remove(Builds.INDEVO_FAST_BUILD);
 
         // Clean up for the checks after this one.
         Portfolio.get().properties().removeIf(p -> m.getId().equals(p.marketId));

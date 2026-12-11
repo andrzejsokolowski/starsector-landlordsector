@@ -1,3 +1,11 @@
+Version 2.4.0 (2026-12-11)
+- Area upgrades take half as long to build: 23 to 60 days instead of 45 to 120
+- The Areas tab shows each building as a picture card with its homes and upgrades; click one to see only its upgrades
+- Fewer homes fit next to each building: the room per colony size is a third lower (the city center holds 1, 1, 2, 4, 6, 9 homes at sizes 3 to 8), with at least one per building
+- Building companies never leave once they work for you: rival offers are gone
+- Industrial Evolution's Mandated Overtime edict doubles home and area building speed on that colony, and AoTD Seats of Power's Rapid Industrialization speeds it up by 50%
+- Shorter area upgrade tooltips and messages
+
 Version 2.3.0 (2026-12-11)
 - New Areas tab on the Construction page (key A): build a Park, School, Clinic, Shops, Police post, Tram line, Sound walls, Air scrubbers or Taller buildings next to a building on your colony. A crew builds it like a home, and every home there gets its effects: yours, those for sale and those you build later
 - Area upgrades raise the location (value) of the homes there and change their stats: cleaner air, quieter streets, shorter commutes, more security, happier and healthier tenants, happier kids. Schools and clinics also make the homes more wanted. Taller buildings make room for 50% more homes but make them a little louder

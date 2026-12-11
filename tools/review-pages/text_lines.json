@@ -5277,24 +5277,10 @@
 			"area": "Area upgrades (2.3.0)"
 		},
 		{
-			"id": "c230_area_head",
-			"version": "2.3.0",
-			"line": "City center: 5 of 7 homes",
-			"when": "Title over each building's area upgrades (its tooltip is the Next to tooltip from the Build tab).",
-			"area": "Area upgrades (2.3.0)"
-		},
-		{
 			"id": "c230_area_btn",
 			"version": "2.3.0",
 			"line": "Park: built / Park: ordered",
 			"when": "An area upgrade button once it is built or on order (grayed out).",
-			"area": "Area upgrades (2.3.0)"
-		},
-		{
-			"id": "c230_area_tip",
-			"version": "2.3.0",
-			"line": "Quieter (+10) / Cleaner air (+10) / +3 tenant happiness / Liked by Gardener / Location of homes here: x1.04 / Room for 50% more homes here / +3 quality for Desirability / Costs about 105,000 and 45 days of work. / Every home next to it gets this: yours, those for sale and those you build later.",
-			"when": "Tooltip on an area upgrade button (lines that don't apply are left out).",
 			"area": "Area upgrades (2.3.0)"
 		},
 		{
@@ -5316,13 +5302,6 @@
 			"version": "2.3.0",
 			"line": "Ordered: Park in the residential area on Newhaven for 105,000. Crew 1 starts on it at once.",
 			"when": "After ordering (or \"It is number 2 in crew 1's queue.\").",
-			"area": "Area upgrades (2.3.0)"
-		},
-		{
-			"id": "c230_area_done",
-			"version": "2.3.0",
-			"line": "Done: Park next to the city center on Newhaven. Every home there gets it, and so do the homes you build there later.",
-			"when": "Message when an area upgrade is finished.",
 			"area": "Area upgrades (2.3.0)"
 		},
 		{
@@ -5354,13 +5333,6 @@
 			"area": "Building companies grow with you (2.3.0)"
 		},
 		{
-			"id": "c230_loyalty_tip",
-			"version": "2.3.0",
-			"line": "Working together / Every company, the local builders too, gets better the more homes it builds for you. Regular after 5 homes: 5% cheaper. Trusted after 15 homes: 10% cheaper, 10% faster, 15% fewer flaws. Loyal after 30 homes: 15% cheaper, 15% faster, 30% fewer flaws. / A rival may try to hire away a company that is Trusted or better.",
-			"when": "Tooltip on that line.",
-			"area": "Building companies grow with you (2.3.0)"
-		},
-		{
 			"id": "c230_level_up",
 			"version": "2.3.0",
 			"line": "Halcyon Habitats reached Trusted: 15 homes built for you. Now 10% cheaper, 10% faster, 15% fewer flaws.",
@@ -5372,34 +5344,6 @@
 			"version": "2.3.0",
 			"line": "Halcyon Habitats (Trusted): x0.90 / Halcyon Habitats (Trusted): x1.10 speed",
 			"when": "New lines in the Build cost and Work tooltips.",
-			"area": "Building companies grow with you (2.3.0)"
-		},
-		{
-			"id": "c230_rival_news",
-			"version": "2.3.0",
-			"line": "A rival is trying to hire away Kazeron Civic Works. Pay them 62,500 within 30 days on the Crews tab of the Construction page, or they leave.",
-			"when": "Message when a rival makes an offer (a company that is Trusted or better, 4% a month).",
-			"area": "Building companies grow with you (2.3.0)"
-		},
-		{
-			"id": "c230_rival_row",
-			"version": "2.3.0",
-			"line": "A rival is trying to hire away Kazeron Civic Works: pay 62,500 within 23 days or they leave. / Pay 62,500 / Keep Kazeron Civic Works / If they leave, their crews go back to the local builders, and what they learned working for you is lost. You can hire them again on their world.",
-			"when": "Red row at the top of the Crews tab, its button and the button's tooltip.",
-			"area": "Building companies grow with you (2.3.0)"
-		},
-		{
-			"id": "c230_rival_paid",
-			"version": "2.3.0",
-			"line": "You paid 62,500. Kazeron Civic Works stays with you. / Not enough credits: keeping them costs 62,500.",
-			"when": "After the Pay button.",
-			"area": "Building companies grow with you (2.3.0)"
-		},
-		{
-			"id": "c230_rival_left",
-			"version": "2.3.0",
-			"line": "Kazeron Civic Works left to work for a rival. The local builders take over their homes. You can hire them again on Kazeron.",
-			"when": "Message when nobody paid in time.",
 			"area": "Building companies grow with you (2.3.0)"
 		},
 		{
@@ -5415,6 +5359,48 @@
 			"line": "Quality is the average of the home's stats, location counted three times and comfort 1.5 times, and decor 60 counts as 100. Upgrades, furniture and house traits count through the stats they change. The Value tooltip shows what sets the location.",
 			"when": "Near the end of the Desirability tooltip (the last sentence is new).",
 			"area": "Location in the Value tooltip (2.3.0)"
+		},
+		{
+			"id": "c240_area_card",
+			"version": "2.4.0",
+			"line": "City center / 4 of 7 homes / 2 upgrades",
+			"when": "A building's card on the Areas tab: its picture, name, homes (red when full) and the area upgrades built there (left out when none). Its tooltip is the Next to tooltip. Click it to see its upgrades below.",
+			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c240_area_title",
+			"version": "2.4.0",
+			"line": "City center",
+			"when": "Title over the chosen building's upgrade buttons on the Areas tab.",
+			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c240_area_tip",
+			"version": "2.4.0",
+			"line": "Quieter (+10) / Cleaner air (+10) / +3 tenant happiness / Liked by Gardener / Location of homes here: x1.04 / Room for 50% more homes here / +3 quality for Desirability / Costs about 105,000 and 23 days of work.",
+			"when": "Tooltip on an area upgrade button (reworded: the line \"Every home next to it gets this...\" is gone, the tab's top line says it).",
+			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c240_area_done",
+			"version": "2.4.0",
+			"line": "Done: Park next to the city center on Newhaven.",
+			"when": "Message when an area upgrade is finished (reworded: shorter).",
+			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c240_loyalty_tip",
+			"version": "2.4.0",
+			"line": "Working together / Every company, the local builders too, gets better the more homes it builds for you. Regular after 5 homes: 5% cheaper. Trusted after 15 homes: 10% cheaper, 10% faster, 15% fewer flaws. Loyal after 30 homes: 15% cheaper, 15% faster, 30% fewer flaws.",
+			"when": "Tooltip on a company's loyalty line on the Crews tab (reworded: no rivals).",
+			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c240_speed",
+			"version": "2.4.0",
+			"line": "Edict: Mandated Overtime: x2.00 speed / Rapid Industrialization: x1.50 speed",
+			"when": "New lines in the Work tooltip (and so the days) on a colony with Industrial Evolution's Mandated Overtime edict, and with AoTD Seats of Power's Rapid Industrialization policy. The edict line uses the condition's own name.",
+			"area": "Balance pass (2.4.0)"
 		}
 	]
 }

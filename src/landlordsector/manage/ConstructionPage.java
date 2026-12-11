@@ -654,29 +654,67 @@ public class ConstructionPage implements ManagePage {
             } else {
                 text("Pick an area upgrade below.", Misc.getGrayColor(), ox, TOP + 28f, 300f);
             }
-            float cw = cellW(w);
+            // 2.4.0 (the author: "clickable industry images to select it"): one picture card per building; only the
+            // chosen building's upgrades show under the cards.
+            List<String> places = Builds.neighbors(colony);
+            if (areaPlace == null || !places.contains(Surroundings.current(colony, areaPlace))) {
+                areaPlace = places.get(0);
+                areaPick = null;
+            }
+            final String place = Surroundings.current(colony, areaPlace);
+            int perRow = Math.max(1, (int) ((w + CARD_GAP) / (CARD_W + CARD_GAP)));
             List<Block> out = new ArrayList<>();
-            for (String nb : Builds.neighbors(colony)) {
-                List<landlordsector.data.Areas.Def> choices = Builds.areaChoices(colony, nb);
-                out.add(new Block(22f + grid(choices.size()), 10f, y -> {
-                    float px = scrollX0;
-                    int used = Builds.slotsUsed(colony, nb), slots = Builds.slots(colony, nb);
-                    text(Surroundings.area(colony, nb) + ": " + used + " of " + slots + " homes", Misc.getHighlightColor(),
-                            px, y, w);
-                    tipColored(px, y, 300f, 20f, Surroundings.nextTo(colony, nb), neighborLines(colony, nb));
-                    for (int i = 0; i < choices.size(); i++) {
-                        landlordsector.data.Areas.Def d = choices.get(i);
-                        boolean built = Builds.areasAt(colony, nb).contains(d.id);
-                        boolean ordered = !built && Builds.areaQueued(colony, nb, d.id);
-                        float bx = cellX(px, w, i), by = cellY(y + 22f, i);
-                        String caption = d.name + (built ? ": built" : (ordered ? ": ordered" : ""));
-                        Btn b = button("apick:" + d.id + ":" + nb, caption, bx, by, cw, BH, !built && !ordered);
-                        b.selected = built || (d.id.equals(areaPick) && nb.equals(areaPlace));
-                        tipColored(bx, by, cw, BH, d.name + " " + Builds.placeName(colony, nb), areaLines(colony, d));
+            for (int start = 0; start < places.size(); start += perRow) {
+                final List<String> row = places.subList(start, Math.min(places.size(), start + perRow));
+                out.add(new Block(CARD_H, CARD_GAP, y -> {
+                    for (int i = 0; i < row.size(); i++) {
+                        areaCard(colony, row.get(i), scrollX0 + i * (CARD_W + CARD_GAP), y, row.get(i).equals(place));
                     }
                 }));
             }
+            float cw = cellW(w);
+            List<landlordsector.data.Areas.Def> choices = Builds.areaChoices(colony, place);
+            out.add(new Block(24f + grid(choices.size()), 10f, y -> {
+                float px = scrollX0;
+                title(Surroundings.area(colony, place), px, y, w);
+                for (int i = 0; i < choices.size(); i++) {
+                    landlordsector.data.Areas.Def d = choices.get(i);
+                    boolean built = Builds.areasAt(colony, place).contains(d.id);
+                    boolean ordered = !built && Builds.areaQueued(colony, place, d.id);
+                    float bx = cellX(px, w, i), by = cellY(y + 24f, i);
+                    String caption = d.name + (built ? ": built" : (ordered ? ": ordered" : ""));
+                    Btn b = button("apick:" + d.id + ":" + place, caption, bx, by, cw, BH, !built && !ordered);
+                    b.selected = built || d.id.equals(areaPick);
+                    tipColored(bx, by, cw, BH, d.name + " " + Builds.placeName(colony, place), areaLines(colony, d));
+                }
+            }));
             layOut(out, x0, w, TOP + 62f, height - 10f);
+        }
+
+        private static final float CARD_W = 150f, CARD_H = 128f, CARD_GAP = 8f;
+
+        /** One building's card on the Areas tab: its picture, name, homes and the upgrades built there. */
+        private void areaCard(MarketAPI m, String nb, float x, float y, boolean chosen) {
+            area("acard:" + nb, x, y, CARD_W, CARD_H, chosen);
+            String pic = areaPicture(m, nb);
+            if (pic != null) {
+                icon(pic, x + 4f, y + 4f, CARD_W - 8f, (CARD_W - 8f) / 2f, 2f);
+            } else {
+                float s = (CARD_W - 8f) / 2f;
+                icon(landlordsector.Art.ICONS + "area_residential.png", x + (CARD_W - s) / 2f, y + 4f, s, s, 1f);
+            }
+            float ty = y + 8f + (CARD_W - 8f) / 2f;
+            text(Surroundings.area(m, nb), chosen ? Misc.getHighlightColor() : Misc.getTextColor(), x + 6f, ty,
+                    CARD_W - 12f);
+            int used = Builds.slotsUsed(m, nb), slots = Builds.slots(m, nb);
+            text(used + " of " + slots + " homes", used >= slots ? Misc.getNegativeHighlightColor() : Misc.getGrayColor(),
+                    x + 6f, ty + 18f, CARD_W - 12f);
+            int built = Builds.areasAt(m, nb).size();
+            if (built > 0) {
+                text(built + (built == 1 ? " upgrade" : " upgrades"), Misc.getPositiveHighlightColor(), x + 6f,
+                        ty + 36f, CARD_W - 12f);
+            }
+            tipColored(x, y, CARD_W, CARD_H, Surroundings.nextTo(m, nb), neighborLines(m, nb));
         }
 
         /** What an area upgrade does, for its button's tooltip. */
@@ -696,8 +734,6 @@ public class ConstructionPage implements ManagePage {
             }
             out.add(new String[] {"Costs about " + Misc.getDGSCredits(Builds.areaCost(m, d.id, plan.crew).total) + " and "
                     + Math.round(Builds.areaWork(d.id)) + " days of work.", null});
-            out.add(new String[] {"Every home next to it gets this: yours, those for sale and those you build later.",
-                    null});
             return out;
         }
 
@@ -707,10 +743,6 @@ public class ConstructionPage implements ManagePage {
             Construction c = Portfolio.get().construction();
             float x = 10f, w = Math.min(width - 30f, 1100f);
             List<Block> out = new ArrayList<>();
-            // 2.3.0: rivals trying to hire away your companies come first.
-            for (Construction.Offer offer : c.offers().values()) {
-                out.add(new Block(BH + 4f, 10f, y -> offerRow(offer, x, y, w)));
-            }
             for (int i = 0; i < c.crews; i++) {
                 final int crew = i;
                 List<Order> q = c.queue(i);
@@ -744,19 +776,6 @@ public class ConstructionPage implements ManagePage {
             layOut(out, x, w, TOP, height - 10f);
         }
 
-        /** 2.3.0: "A rival is trying to hire away X: pay 62,500 within 23 days or they leave." and a Pay button. */
-        private void offerRow(Construction.Offer offer, float x, float y, float w) {
-            BuilderDefs.Def d = BuilderDefs.get(offer.companyId);
-            if (d == null) return;
-            int days = Math.max(0, (int) Math.ceil(Builds.offerDaysLeft(offer)));
-            text("A rival is trying to hire away " + d.name + ": pay " + Misc.getDGSCredits(offer.amount) + " within "
-                    + days + (days == 1 ? " day" : " days") + " or they leave.", Misc.getNegativeHighlightColor(), x,
-                    y + 4f, w - 230f);
-            button("pay:" + offer.companyId, "Pay " + Misc.getDGSCredits(offer.amount), x + w - 220f, y, 220f, BH,
-                    Actions.credits() >= offer.amount);
-            tip(x + w - 220f, y, 220f, BH, "Keep " + d.name, "If they leave, their crews go back to the local builders,"
-                    + " and what they learned working for you is lost. You can hire them again on their world.");
-        }
 
         private void crewHeader(int crew, float x, float y, float w) {
             Construction c = Portfolio.get().construction();
@@ -805,9 +824,7 @@ public class ConstructionPage implements ManagePage {
                             .append(".");
                 }
                 tip(x, y + 38f, w - 340f, 20f, "Working together", "Every company, the local builders too, gets better"
-                        + " the more homes it builds for you. " + sb, "A rival may try to hire away a company that is "
-                        + BuilderDefs.levels().get(Math.min(BuilderDefs.levels().size(), BuilderDefs.rivalFromLevel) - 1)
-                                .name + " or better.");
+                        + " the more homes it builds for you. " + sb);
             }
         }
 
@@ -891,6 +908,12 @@ public class ConstructionPage implements ManagePage {
                     areaPick = parts[1];
                     areaPlace = parts.length > 2 ? parts[2] : Environment.NOTHING;
                     break;
+                case "acard":
+                    if (parts.length > 1 && !parts[1].equals(areaPlace)) {
+                        areaPlace = parts[1];
+                        areaPick = null;
+                    }
+                    break;
                 case "areaorder":
                     if (m != null && areaPick != null) {
                         String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.crew);
@@ -898,12 +921,6 @@ public class ConstructionPage implements ManagePage {
                         if (no == null) areaPick = null;
                     }
                     break;
-                case "pay": {
-                    int before = Portfolio.get().construction().offers().size();
-                    String r = Builds.payOffer(parts[1]);
-                    result(r, Portfolio.get().construction().offers().size() == before);
-                    break;
-                }
                 case "cprev":
                     colonyPage--;
                     break;

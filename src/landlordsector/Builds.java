@@ -417,7 +417,49 @@ public final class Builds {
         // 2.3.0: loyal companies work faster.
         BuilderDefs.Level lv = d != null ? level(d.id) : null;
         if (lv != null) s *= lv.speed;
-        return (1f + BuildTable.speedBonus(Surroundings.buildings(m))) * s * Surroundings.neighbor(m, neighbor).build;
+        return (1f + BuildTable.speedBonus(Surroundings.buildings(m))) * s * Surroundings.neighbor(m, neighbor).build
+                * colonyBuildSpeed(m);
+    }
+
+    /** 2.4.0: Industrial Evolution's edict that doubles building speed on a colony (a market condition). */
+    public static final String INDEVO_FAST_BUILD = "IndEvo_edict_fastBuild";
+    /** 2.4.0: AoTD Seats of Power, whose Rapid Industrialization policy builds industries 50% faster. */
+    public static final String AOTD_SOP = "aotd_sop";
+
+    /**
+     * 2.4.0 (the author: the IndEvo edict and the AoTD order that make industries build faster "can also build homes"
+     * that fast): Mandated Overtime on the colony doubles the speed, Rapid Industrialization adds the 50% it gives
+     * industries.
+     */
+    public static List<Factor> colonySpeed(MarketAPI m) {
+        List<Factor> out = new ArrayList<>();
+        if (m == null) return out;
+        if (Tenants.conditions(m).contains(INDEVO_FAST_BUILD)) {
+            String name = "Edict: Mandated Overtime";
+            try {
+                com.fs.starfarer.api.campaign.econ.MarketConditionAPI c = m.getCondition(INDEVO_FAST_BUILD);
+                if (c != null && c.getName() != null) name = c.getName();
+            } catch (Throwable ignored) {
+                // A stand-in market: the plain name.
+            }
+            out.add(new Factor(name, 2f));
+        }
+        try {
+            if (MarketRules.isOwn(m) && Global.getSettings().getModManager().isModEnabled(AOTD_SOP)
+                    && AotdPolicies.enabled(AotdPolicies.RAPID)) {
+                out.add(new Factor("Rapid Industrialization", 1.5f));
+            }
+        } catch (Throwable ignored) {
+            // Seats of Power missing or changed: no bonus.
+        }
+        return out;
+    }
+
+    /** The colony's own building speed multiplier (1 without the edict and the policy). */
+    public static float colonyBuildSpeed(MarketAPI m) {
+        float v = 1f;
+        for (Factor f : colonySpeed(m)) v *= f.mult;
+        return v;
     }
 
     // ---- 2.3.0 company loyalty ----
@@ -480,6 +522,10 @@ public final class Builds {
             String x = "x" + PropertyStats.two(b);
             out.add(new String[] {"Building " + placeName(m, neighbor) + ": " + x + " speed", null, x,
                     b > 1f ? "+" : "-"});
+        }
+        for (Factor f : colonySpeed(m)) {
+            String x = "x" + PropertyStats.two(f.mult);
+            out.add(new String[] {f.name + ": " + x + " speed", null, x, "+"});
         }
         if (total <= 0f) out.add(new String[] {"Mining, Refining and the industries speed up building.", null});
         return out;
@@ -713,10 +759,6 @@ public final class Builds {
             Property p = finish(o, m, random);
             Notify.news("Built: " + p.displayName() + ". " + builtLine(p), "Built:", true);
         }
-        // 2.3.0: a rival offer nobody paid ends with the company leaving.
-        for (Construction.Offer offer : new ArrayList<>(c.offers().values())) {
-            if (offerDaysLeft(offer) <= 0f) companyLeaves(offer.companyId, random);
-        }
     }
 
     // ---- 2.3.0 area upgrades ----
@@ -819,48 +861,7 @@ public final class Builds {
     public static void finishArea(Order o, MarketAPI m) {
         String place = Surroundings.current(m, o.neighbor);
         Portfolio.get().construction().addArea(m.getId(), place, o.areaId);
-        Notify.news("Done: " + o.label() + " " + placeName(m, place) + " on " + m.getName() + ". Every home there gets"
-                + " it, and so do the homes you build there later.", "Done:", true);
-    }
-
-    // ---- 2.3.0 rival offers ----
-
-    /** Days left to pay before the company leaves. */
-    public static float offerDaysLeft(Construction.Offer offer) {
-        return BuilderDefs.rivalDays - Global.getSector().getClock().getElapsedDaysSince(offer.since);
-    }
-
-    /** Pays a rival offer: the company stays. */
-    public static String payOffer(String companyId) {
-        Construction c = Portfolio.get().construction();
-        Construction.Offer offer = c.offers().get(companyId);
-        BuilderDefs.Def d = BuilderDefs.get(companyId);
-        if (offer == null || d == null) return "Nobody is trying to hire them away.";
-        if (Actions.credits() < offer.amount) {
-            return "Not enough credits: keeping them costs " + Misc.getDGSCredits(offer.amount) + ".";
-        }
-        Actions.spend(offer.amount);
-        c.offers().remove(companyId);
-        return "You paid " + Misc.getDGSCredits(offer.amount) + ". " + d.name + " stays with you.";
-    }
-
-    /** The company leaves for a rival: its crews go back to the local builders and its loyalty is lost. */
-    public static void companyLeaves(String companyId, Random random) {
-        Construction c = Portfolio.get().construction();
-        c.offers().remove(companyId);
-        BuilderDefs.Def d = BuilderDefs.get(companyId);
-        if (d == null || d.isLocal()) return;
-        for (int i = 0; i < c.crews; i++) if (companyId.equals(c.crewCompany().get(i))) c.crewCompany().set(i, null);
-        for (Order o : c.orders()) if (companyId.equals(o.companyId)) o.companyId = BuilderDefs.LOCAL;
-        c.companyHomes().remove(companyId);
-        Builders.State s = c.companies().remove(companyId);
-        if (s != null) s.hired = false;
-        // Back on their world, to be hired again.
-        Builders.place(random);
-        Builders.State back = c.companies().get(companyId);
-        MarketAPI home = back != null ? Global.getSector().getEconomy().getMarket(back.marketId) : null;
-        Notify.news(d.name + " left to work for a rival. The local builders take over their homes." + (home != null
-                ? " You can hire them again on " + home.getName() + "." : ""), d.name + " left", false);
+        Notify.news("Done: " + o.label() + " " + placeName(m, place) + " on " + m.getName() + ".", "Done:", true);
     }
 
     /** What happens to a finished home, for the message. */
@@ -1075,20 +1076,6 @@ public final class Builds {
         });
         c.families().entrySet().removeIf(e -> !canBuildOn(Global.getSector().getEconomy().getMarket(e.getKey())));
         c.npcSlots().entrySet().removeIf(e -> !Portfolio.get().npcHomes().containsKey(e.getKey()));
-        // 2.3.0: a rival may try to hire away a company that has built many homes for you.
-        for (BuilderDefs.Def d : BuilderDefs.all()) {
-            if (!Builders.isHired(d.id) || c.offers().containsKey(d.id)) continue;
-            if (BuilderDefs.levelIndex(c.companyHomes(d.id)) < BuilderDefs.rivalFromLevel) continue;
-            if (random.nextFloat() >= BuilderDefs.rivalChance) continue;
-            Construction.Offer offer = new Construction.Offer();
-            offer.companyId = d.id;
-            offer.amount = d.hire * BuilderDefs.rivalShare;
-            offer.since = Global.getSector().getClock().getTimestamp();
-            c.offers().put(d.id, offer);
-            Notify.news("A rival is trying to hire away " + d.name + ". Pay them " + Misc.getDGSCredits(offer.amount)
-                    + " within " + Math.round(BuilderDefs.rivalDays) + " days on the Crews tab of the Construction page,"
-                    + " or they leave.", "A rival", false);
-        }
         c.lastSold = sold;
         c.lastSales = sales;
         return new float[] {sales, tax};

@@ -296,6 +296,10 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   `Construction.companyHomes`, `Builds.level`; cost, speed and flaws) and rival offers ("rival",
   `Construction.offers`, `Builds.payOffer` / `companyLeaves`). Sheets with Desirability drop the Location icon; the Value
   tooltip lists the location's parts (`PropertyView.valueWithLocation`).
+  2.4.0 (balance pass): area days halved; slots table x2/3 rounded down (size 3 is 0, so every building has its minimum
+  of one); rival offers removed (`Construction.offers` / `Offer` stay unused so a 2.3.0 save loads); Areas tab picture
+  cards (`ConstructionPage.areaCard`, action `acard`); `Builds.colonySpeed`: IndEvo `IndEvo_edict_fastBuild` x2, AoTD
+  Seats of Power `aotd_rapid` x1.5 (`AotdPolicies`, compileOnly AodCapitals.jar, only named while `aotd_sop` is on).
   Checks: `checkConstruction200` in both files.
 
 ## Known limits

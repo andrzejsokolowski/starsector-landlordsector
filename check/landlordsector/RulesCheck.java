@@ -467,8 +467,10 @@ public final class RulesCheck {
         }
         // 2.2.0 housing slots (the author: "the city center can hold 1 house at size 3, 2 at 4, 4 at 5"), the spaceport
         // and megaport more, every building at least one.
-        expect(BuildTable.slots(3, 1f) == 1 && BuildTable.slots(4, 1f) == 2 && BuildTable.slots(5, 1f) == 4,
-                "the city center holds 1, 2 and 4 homes at size 3, 4 and 5");
+        // 2.4.0 (the author: "reduce them by 33% rounded down"): 1, 1, 2, 4 at size 3 to 6.
+        expect(BuildTable.slots(3, 1f) == 1 && BuildTable.slots(4, 1f) == 1 && BuildTable.slots(5, 1f) == 2
+                && BuildTable.slots(6, 1f) == 4 && BuildTable.slots(10, 1f) == 26,
+                "the city center holds 1, 1, 2, 4 and 26 homes at size 3, 4, 5, 6 and 10");
         expect(BuildTable.slots(3, 0.5f) == 1 && BuildTable.slots(2, 1f) == 0, "at least one from size 3, none below");
         for (int s = 4; s <= 13; s++) expect(BuildTable.slots(s, 1f) >= BuildTable.slots(s - 1, 1f), "slots grow with size");
         landlordsector.data.Environment.Neighbor center = landlordsector.data.Environment.of("population", null);
@@ -631,8 +633,8 @@ public final class RulesCheck {
         for (landlordsector.data.BuilderDefs.Level l : lv) {
             expect(!l.name.toLowerCase().contains("partner"), "no \"partner\" in level names (the author's family rule)");
         }
-        expect(landlordsector.data.BuilderDefs.rivalFromLevel == 2 && landlordsector.data.BuilderDefs.rivalChance > 0f
-                && landlordsector.data.BuilderDefs.rivalDays == 30f, "rivals from Trusted, 30 days to pay");
+        // 2.4.0: area upgrades take half the days they took in 2.3.0 (45 to 120 became 23 to 60).
+        for (landlordsector.data.Areas.Def a : areas) expect(a.days <= 60f, a.id + " takes at most 60 days: " + a.days);
     }
 
     /** 1.8.0: every kid skill a trait names is in skill_data.csv, and every .skill script class exists. */
