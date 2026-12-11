@@ -201,7 +201,8 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
         Agents.update(random, false);
         // 1.2.0: what grown kids send home, child support (1.16.0, was alimony), and closer officers.
         Family.monthly(report, root);
-        float[] npc = runOwnColonies(portfolio, report, root, news);
+        // 2.0.0: families on your colonies buy the homes you built and put up for sale; NPC homes pay property tax.
+        float[] npc = Builds.month(report, root, TIP, news, random);
 
         portfolio.lastRent = rentTotal;
         // 1.15.0 (LLS-42): achievements.
@@ -260,51 +261,6 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
             if (Math.abs(points) < 0.001f) continue;
             Global.getSector().getPlayerFaction().adjustRelationship(e.getKey(), points / 100f);
         }
-    }
-
-    /** NPC buyers and property tax on the player's colonies. Returns {sales, tax}. */
-    private float[] runOwnColonies(Portfolio portfolio, MonthlyReport report, FDNode root, List<String> news) {
-        Economy eco = TierTable.economy();
-        float sales = 0f;
-        float tax = 0f;
-        for (MarketAPI m : Global.getSector().getEconomy().getMarketsCopy()) {
-            if (!MarketRules.isOwn(m) || !MarketRules.isEligible(m)) continue;
-            List<Float> homes = portfolio.npcHomes(m.getId());
-            int cap = (int) (m.getSize() * eco.homesPerSize);
-            MarketListings ml = MarketRules.listings(m);
-            float sold = 0f;
-            Iterator<Listing> li = ml.list().iterator();
-            while (li.hasNext() && homes.size() < cap) {
-                Listing l = li.next();
-                if (random.nextFloat() >= eco.npcBuyChance) continue;
-                float price = MarketRules.listingValue(m, l);
-                li.remove();
-                homes.add(price);
-                sold += price * eco.npcSaleShare;
-            }
-            float t = 0f;
-            for (Float v : homes) t += v * eco.propertyTax;
-            if (sold > 0f) {
-                FDNode n = report.getNode(root, "sales_" + m.getId());
-                n.name = "Home sales on " + m.getName();
-                n.income += sold;
-                n.tooltipCreator = TIP;
-            }
-            if (t > 0f) {
-                FDNode n = report.getNode(root, "tax_" + m.getId());
-                n.name = "Property tax on " + m.getName();
-                n.income += t;
-                n.tooltipCreator = TIP;
-            }
-            sales += sold;
-            tax += t;
-        }
-        // Colonies the player lost keep no NPC homes for them.
-        portfolio.npcHomes().entrySet().removeIf(e -> {
-            MarketAPI m = Global.getSector().getEconomy().getMarket(e.getKey());
-            return m == null || !MarketRules.isOwn(m) || e.getValue().isEmpty();
-        });
-        return new float[] {sales, tax};
     }
 
     // ---- The player's own hostile acts on a market where they own homes ----

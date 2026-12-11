@@ -124,14 +124,16 @@ public final class RuntimeCheck {
             }
         };
         Agents.update(yes, true);
-        expect(heg.directory.size() == 1 && col.directory.size() == 1, "eligible markets get a property agent");
+        expect(heg.directory.size() == 1, "eligible markets get a property agent");
+        expect(col.directory.isEmpty(), "your own colony gets no property agent: you build there (2.0.0)");
         expect(pir.directory.size() == 1, "pirate markets get a property agent (0.7.2)");
         expect(path.directory.isEmpty(), "Luddic Path markets get no property agent");
         Object agentPerson = heg.directory.isEmpty() ? null : heg.directory.get(0);
         now += 24 * 30 * DAY;
         Agents.update(no, false);
         expect(heg.directory.size() == 1 && heg.directory.get(0) == agentPerson, "an agent stays for good (0.3.2)");
-        expect(col.directory.size() == 1 && Agents.hasAgent(a) && Agents.hasAgent(b), "every eligible market keeps its agent");
+        expect(col.directory.isEmpty() && Agents.hasAgent(a) && !Agents.hasAgent(b),
+                "every eligible market keeps its agent, your colony has none (2.0.0)");
 
         MarketListings la = MarketRules.listings(a);
         expect(la.list().size() >= 7 && la.list().size() <= 13, "a size 6 market lists 7 to 13 homes (0.8.0), got "
@@ -165,12 +167,11 @@ public final class RuntimeCheck {
         expect(Actions.buy(a, cheap).startsWith("That home"), "a home cannot be bought twice");
         Property home = Portfolio.get().properties().get(0);
 
-        // On the player's colony: 1.12.3, full price, no tariff.
-        Listing own = MarketRules.listings(b).list().get(0);
-        before = credits.get();
-        float ownPrice = MarketRules.listingWorth(b, own);
-        Actions.buy(b, own);
-        expect(Math.abs(before - credits.get() - ownPrice) < CREDIT_EPS, "own colony homes cost full price with no tariff");
+        // On the player's colony: 2.0.0, nothing is listed (you build there). The colony home here comes the console's
+        // way (MarketRules.make + Actions.own), so the checks below still have a rented home on a colony of yours.
+        expect(MarketRules.listings(b).list().isEmpty(), "your own colony lists no homes for sale (2.0.0)");
+        Listing own = MarketRules.make(b, TierTable.get("small_house"), null, false, new Random(5));
+        Actions.own(b, own, MarketRules.listingWorth(b, own));
         Property colonyHome = Portfolio.get().properties().get(1);
 
         // 0.3.0: a new home starts empty and advertised, applicants turn up, screening shows every trait.
@@ -280,22 +281,30 @@ public final class RuntimeCheck {
                 "a rebuild costs repairFullCost of the value (1.12.3: 10%)");
         expect(Actions.repair(home).startsWith("It needs no"), "a new home needs no repairs");
 
-        // NPC buyers on the colony over a few years.
+        // 2.0.0: no free money. Years go by and no NPC buys a home you never built; families arrive looking for one.
         for (int i = 0; i < 36; i++) month(tick);
         List<Float> npc = Portfolio.get().npcHomes().get(b.getId());
-        expect(npc != null && !npc.isEmpty(), "NPC buyers buy homes on the player colony");
-        expect(npc == null || npc.size() <= 5 * 3, "NPC homes stay under size x homesPerSize");
-        expect(Portfolio.get().lastTax > 0f, "NPC homes pay property tax");
+        expect(npc == null || npc.isEmpty(), "nobody buys homes on your colony that you never built (2.0.0)");
+        expect(Builds.families(b) == Builds.familyTarget(b) && Builds.families(b) >= 9,
+                "families fill up to the room minus the homes lived in: " + Builds.families(b));
+        // Homes NPC families own (from an older save) still pay property tax.
+        Portfolio.get().npcHomes(b.getId()).add(100_000f);
+        month(tick);
+        expect(Math.abs(Portfolio.get().lastTax - 100_000f * TierTable.economy().propertyTax) < 1f,
+                "NPC homes pay property tax: " + Portfolio.get().lastTax);
 
-        // The homeowner bonuses go through the ledger.
+        // The homeowner stability goes through the ledger; housing sets growth (2.0.0).
         HomeownerScript.install();
         sectorScripts.get(0).advance(0.1f);
         MutableStat.StatMod mod = col.stabilityStat.getFlatStatMod("landlordsector_homeowners");
         expect(mod != null && mod.getValue() > 0f && mod.getValue() <= 1f, "homeowners add stability, at most 1");
-        expect(col.growth.size() == 1, "homeowners add one growth modifier");
+        expect(col.growth.size() == 1, "your colony gets one growth modifier");
         PopulationComposition inc = new PopulationComposition();
         col.growth.get(0).modifyIncoming(b, inc);
-        expect(inc.getWeight().getFlatStatMod("landlordsector_homeowners") != null, "homeowners add growth");
+        MutableStat.StatMod housing = inc.getWeight().getFlatStatMod("landlordsector_housing");
+        expect(housing != null && Math.abs(housing.getValue() + 5f) < 0.01f,
+                "9 families and no homes for sale on a size 5 colony: growth -5, got "
+                        + (housing == null ? "none" : housing.getValue()));
         HomeownerScript.beforeSave();
         expect(col.stabilityStat.getFlatStatMod("landlordsector_homeowners") == null, "nothing is left in the save");
 
@@ -624,6 +633,7 @@ public final class RuntimeCheck {
         checkChoices1120();
         checkMortgage1140();
         checkInvested1180();
+        checkConstruction200();
 
         // 0.8.0: a world from worlds.json. Eochu Bres, size 6, has room for 23 homes, lists every size and prices
         // like the Tri-Tachyon capital; the same market under another id is the plain size 6 rule.
@@ -772,27 +782,28 @@ public final class RuntimeCheck {
         expect(bought.paid != null && Math.abs(bought.paid - 0.1f) < 1e-4f && cheapGain < fullGain - 0.5f,
                 "a renovation bought at 10% adds less value than at full price: " + cheapGain + " < " + fullGain);
 
-        // The whole flip on your own colony (no tariff): buy, build every renovation at 10%, sell. Never a profit.
+        // 1.17.0 checked the no-tariff flip on your own colony here. 2.0.0: your colony lists nothing and its homes sell
+        // only to its families, so that flip is gone; upgrades built with a home at 10% add 10% of their value.
         FakeMarket ownF = new FakeMarket();
         ownF.id = "fake_rules_own"; ownF.name = "Own"; ownF.factionId = "player"; ownF.size = 6;
         ownF.stability = 7f; ownF.hazard = 1f; ownF.habitable = true; ownF.own = true;
         MarketAPI own = market(ownF);
-        for (Listing fl : new ArrayList<>(MarketRules.listings(own).list())) {
-            float before = credits.get();
-            Actions.buy(own, fl);
-            Property f = homeAt(own.getId());
-            if (f == null) continue;
-            int built = 0;
-            for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(landlordsector.data.Upgrades.Kind.RENOVATION)) {
-                if (Actions.cannotBuild(f, d) == null) {
-                    Actions.build(f, d);
-                    built++;
-                }
+        expect(MarketRules.listings(own).list().isEmpty(), "your colony lists nothing to flip (2.0.0)");
+        Order flat = new Order();
+        flat.tierId = "house"; flat.cost = 1f; flat.companyId = "local"; flat.finish = "basic"; flat.salePrice = "fair";
+        flat.neighbor = "none";
+        flat.upgradePaid = RuleHooks.renovationPaid();
+        for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(landlordsector.data.Upgrades.Kind.RENOVATION)) {
+            if (!d.homeOnly && !d.oneTime && d.needs.isEmpty() && d.valueShare > 0f) {
+                flat.upgrades().add(d.id);
+                break;
             }
-            Actions.sell(f);
-            expect(homeAt(own.getId()) == null && credits.get() < before, "flipping a " + fl.tierId + " with " + built
-                    + " renovations at 10% loses money: " + (credits.get() - before));
         }
+        Property cheapBuilt = Builds.finish(flat, own, new Random(8));
+        expect(!cheapBuilt.upgrades().isEmpty() && cheapBuilt.upgrades().get(0).paid != null
+                && Math.abs(cheapBuilt.upgrades().get(0).paid - 0.1f) < 1e-4f,
+                "an upgrade built with a home at 10% counts 10% of its value");
+        Portfolio.get().properties().remove(cheapBuilt);
         sectorMem.remove(RuleHooks.RENOVATION);
 
         // A month: no wear, value up 50% (Rising Prices pushed hard), up to twice the base.
@@ -1328,6 +1339,193 @@ public final class RuntimeCheck {
     private static Property homeAt(String marketId) {
         for (Property q : Portfolio.get().properties()) if (marketId.equals(q.marketId)) return q;
         return null;
+    }
+
+    /**
+     * 2.0.0 construction: building on your colony, the cost and its parts, crews, a hired company, the days of work,
+     * the traits only built homes get, Desirability, a family buying, keeping, cancelling, a lost colony, a save.
+     */
+    private static void checkConstruction200() {
+        MonthlyTick tick = new MonthlyTick();
+        FakeMarket bf = new FakeMarket();
+        bf.id = "fake_build"; bf.name = "Newhaven"; bf.factionId = "player"; bf.size = 6;
+        bf.stability = 7f; bf.hazard = 1f; bf.habitable = true; bf.own = true;
+        bf.industries.put("mining", new java.util.HashSet<>(List.of("mining")));
+        bf.industries.put("heavyindustry", new java.util.HashSet<>(List.of("heavyindustry")));
+        bf.industries.put("aotd_capital_complex", new java.util.HashSet<>());
+        MarketAPI m = market(bf);
+        Agents.update(new Random(1), false);
+        expect(Builds.canBuildOn(m) && Builds.room(m) == 17, "a size 6 colony of yours has room for 17 homes");
+        expect(MarketRules.listings(m).list().isEmpty() && !Agents.hasAgent(m), "your colony lists nothing, no agent");
+
+        Builds.Plan plan = new Builds.Plan();
+        plan.tierId = "small_house";
+        Builds.Cost cost = Builds.cost(m, plan);
+        expect(Math.abs(cost.total - 100_000f) < 1f, "a small house costs half its middle price (100,000), got "
+                + cost.total);
+        plan.finish = "fine";
+        expect(Math.abs(Builds.cost(m, plan).total - 140_000f) < 1f, "a Fine finish costs 40% more");
+        plan.finish = "basic";
+        FakeMarket hf = new FakeMarket();
+        hf.id = "fake_build_hot"; hf.name = "Cinder"; hf.factionId = "player"; hf.size = 6;
+        hf.stability = 7f; hf.hazard = 3f; hf.own = true;
+        MarketAPI hot = market(hf);
+        expect(Math.abs(Builds.cost(hot, plan).total - 250_000f) < 1f, "300% hazard makes it 2.5 times dearer");
+        expect(Math.abs(Builds.speed(m, "local") - 1.3f) < 0.001f, "Mining and Heavy Industry build 30% faster");
+
+        // Order it on crew 1.
+        float before = credits.get();
+        String ordered = Builds.order(m, plan);
+        expect(ordered.startsWith("Ordered") && Math.abs(before - credits.get() - 100_000f) < CREDIT_EPS,
+                "ordering pays at once: " + ordered);
+        expect(Builds.homesOn(m) == 1 && Portfolio.get().construction().orders().size() == 1, "the order takes room");
+
+        // Crews and a company: the Sindrian one, hired on Sindria.
+        before = credits.get();
+        expect(Builds.hireCrew().startsWith("Hired") && Portfolio.get().construction().crews == 2
+                && Math.abs(before - credits.get() - 150_000f) < CREDIT_EPS, "the second crew costs 150,000");
+        expect(Builds.hireCrew().startsWith("Hired") && Portfolio.get().construction().crews == 3,
+                "a third crew (400,000)");
+        FakeMarket sf = new FakeMarket();
+        sf.id = "sindria"; sf.name = "Sindria"; sf.factionId = "sindrian_diktat"; sf.size = 6;
+        sf.stability = 7f; sf.hazard = 1f;
+        market(sf);
+        Builders.place(new Random(3));
+        Builders.State sindria = Portfolio.get().construction().companies().get("bc_sindria");
+        expect(sindria != null && sf.directory.contains(sindria.person), "the Sindrian builders wait on Sindria");
+        expect(Builds.assign(1, "bc_sindria").startsWith("That company"), "a company you did not hire can't work a crew");
+        expect(Builders.hire(sindria) == null && sindria.hired && !sf.directory.contains(sindria.person),
+                "hiring the company takes it out of the directory");
+        expect(Builds.cannotAssign(0, "bc_sindria") != null, "a crew with homes in its queue keeps its company");
+        expect(Builds.assign(1, "bc_sindria").contains("works crew 2"), "the company works crew 2");
+        expect(Builds.cannotAssign(2, "bc_sindria") != null, "one company works one crew");
+        plan.crew = 1;
+        expect(Math.abs(Builds.cost(m, plan).total - 70_000f) < 1f, "the Sindrian builders are 30% cheaper");
+        plan.crew = 0;
+
+        // The days of work: 60 at 1.3 a day.
+        int days = 0;
+        Property built = null;
+        Random day = new Random(17);
+        while (built == null && days < 200) {
+            now += DAY;
+            days++;
+            TenantDaily.runDay(day);
+            built = homeAt(m.getId());
+        }
+        expect(days == 47, "a small house takes 47 days with Mining and Heavy Industry, took " + days);
+        expect(built != null && built.forSale && built.built && built.tenant == null && !built.advertising
+                && Math.abs(built.paidPrice - 100_000f) < 1f && "small_house".equals(built.tierId),
+                "a finished home is yours, empty and up for sale");
+        expect(built == null || Portfolio.get().keptCount() == Portfolio.get().properties().size() - 1,
+                "homes for sale don't count against the home limit");
+        expect(built == null || Actions.cannotSell(built) != null, "a home on your colony sells to families, not brokers");
+
+        // Traits only built homes get (AoTD's Capital Complex), never on homes for sale; a Fine finish has no flaws.
+        Set<String> conds = new java.util.HashSet<>(List.of("aotd_capital"));
+        Set<String> inds = new java.util.HashSet<>(List.of("aotd_capital_complex"));
+        int capitals = 0, listed = 0, flaws = 0;
+        Random tr = new Random(23);
+        for (int i = 0; i < 400; i++) {
+            if (landlordsector.data.HouseTraits.rollBuilt(conds, inds, "temperate", false, 2, null, null, 1f, 0, tr)
+                    .contains("capital")) capitals++;
+            if (landlordsector.data.HouseTraits.roll(conds, "temperate", false, 2, tr).contains("capital")) listed++;
+            for (String id : landlordsector.data.HouseTraits.rollBuilt(conds, inds, "temperate", false, 2, null, null,
+                    0f, 1, tr)) {
+                landlordsector.data.HouseTraits.Def d = landlordsector.data.HouseTraits.get(id);
+                if (d != null && !d.good) flaws++;
+            }
+        }
+        expect(capitals > 40 && listed == 0, "Capital comes only with built homes on your capital: " + capitals + ", "
+                + listed);
+        expect(flaws == 0, "no bad traits with no flaw chance: " + flaws);
+
+        // Desirability.
+        if (built != null) {
+            float d = Desirability.of(built);
+            expect(d > 0f && d <= 100f, "Desirability is between 0 and 100: " + d);
+            built.condemned = true;
+            expect(Desirability.of(built) == 0f, "a condemned home is wanted by nobody");
+            built.condemned = false;
+            // A family buys it at Bargain.
+            built.salePrice = "bargain";
+            Portfolio.get().construction().families().put(m.getId(), 2);
+            float paid = 0f;
+            int months = 0;
+            while (Portfolio.get().properties().contains(built) && months < 80) {
+                months++;
+                month(tick);
+                paid = Portfolio.get().construction().lastSales;
+            }
+            expect(!Portfolio.get().properties().contains(built), "a family buys the home in time");
+            expect(Portfolio.get().npcHomes(m.getId()).size() == 1, "the sold home is the family's now");
+            expect(Math.abs(paid - built.askingPrice()) < 2f && Math.abs(built.askingPrice() - (built.value()
+                    + built.furnitureValue()) * 0.8f) < 2f, "the family pays the Bargain price: " + paid);
+        }
+
+        // Keep it, put it up for sale again, no sale with a tenant.
+        Order o = new Order();
+        o.tierId = "studio"; o.cost = 10_000f; o.companyId = "local"; o.finish = "basic"; o.salePrice = "fair";
+        o.neighbor = "none";
+        Property q = Builds.finish(o, m, new Random(4));
+        // The earlier checks left homes behind: no home limit for this part.
+        sectorMem.put(RuleHooks.NO_HOME_LIMIT, true);
+        expect(Builds.keep(q).contains("off the market") && !q.forSale && q.advertising, "keeping a home rents it out");
+        sectorMem.remove(RuleHooks.NO_HOME_LIMIT);
+        expect(Builds.putUpForSale(q).contains("up for sale") && q.forSale && !q.advertising, "and it can go back up");
+        Builds.keep(q);
+        q.tenant = Tenants.create("independent", m, 1f, true, "advert", new Random(2));
+        expect(Builds.cannotPutUp(q) != null, "a home with a tenant can't go up for sale");
+        q.tenant = null;
+
+        // Cancelling: the full price before work starts, half after.
+        plan.tierId = "shack";
+        plan.crew = 1;
+        before = credits.get();
+        Builds.order(m, plan);
+        Order shack = Portfolio.get().construction().queue(1).get(0);
+        expect(Builds.cancel(shack).startsWith("Cancelled") && Math.abs(credits.get() - before) < CREDIT_EPS,
+                "cancelling before the work starts gives the full price back");
+        Builds.order(m, plan);
+        shack = Portfolio.get().construction().queue(1).get(0);
+        now += DAY;
+        Builds.daily(new Random(1));
+        before = credits.get();
+        Builds.cancel(shack);
+        expect(Math.abs(credits.get() - before - shack.cost * 0.5f) < CREDIT_EPS, "once started, half comes back");
+
+        // Save round trip (the companies' people are stand-ins, which cannot be saved).
+        Builds.order(m, plan);
+        com.thoughtworks.xstream.XStream x = new com.thoughtworks.xstream.XStream(new com.thoughtworks.xstream.io.xml.DomDriver());
+        com.thoughtworks.xstream.XStream.setupDefaultSecurity(x);
+        x.allowTypesByWildcard(new String[] {"landlordsector.**", "java.util.**", "java.lang.**"});
+        Map<String, Builders.State> companies = new HashMap<>(Portfolio.get().construction().companies());
+        Portfolio.get().construction().companies().clear();
+        Construction back = (Construction) x.fromXML(x.toXML(Portfolio.get().construction()));
+        Portfolio.get().construction().companies().putAll(companies);
+        expect(back.crews == 3 && back.orders().size() == 1 && "bc_sindria".equals(back.companyOf(1))
+                && back.families(m.getId()) == Portfolio.get().construction().families(m.getId()),
+                "crews, orders, companies and families survive a save");
+        Builds.putUpForSale(q);
+        Property qBack = (Property) x.fromXML(x.toXML(q));
+        expect(qBack.built && qBack.forSale && "fair".equals(qBack.salePrice), "a home for sale survives a save");
+
+        // A colony you lose stops its building: half the price back.
+        bf.own = false;
+        bf.factionId = "hegemony";
+        before = credits.get();
+        float lost = Portfolio.get().construction().orders().get(0).cost;
+        Builds.daily(new Random(1));
+        expect(Portfolio.get().construction().orders().isEmpty() && Math.abs(credits.get() - before - lost * 0.5f)
+                < CREDIT_EPS, "building on a lost colony stops and half comes back");
+
+        // Clean up for the checks after this one.
+        Portfolio.get().properties().removeIf(p -> m.getId().equals(p.marketId));
+        Portfolio.get().npcHomes().remove(m.getId());
+        Portfolio.get().construction = null;
+        markets.remove(bf.id);
+        markets.remove(hf.id);
+        markets.remove(sf.id);
     }
 
     /** 1.18.0: "Invested thus far" and the rent at the setting you ask. */

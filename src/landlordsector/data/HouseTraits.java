@@ -61,6 +61,18 @@ public final class HouseTraits {
          */
         public boolean mark;
 
+        // ---- 2.0.0 construction ----
+
+        /**
+         * Colony buildings (industry ids) the trait needs one of. With anyCondition too, either one is enough. Homes for
+         * sale never roll these: only homes you build, where the colony's buildings are known.
+         */
+        public Set<String> anyIndustry = Collections.emptySet();
+        /** Only on homes you build on your colonies (the author: traits from "player-only created stuff"). */
+        public boolean builtOnly;
+        /** Desirability points it adds on top of being a good or bad trait (upgrades may carry it too). */
+        public float desire;
+
         public float kidsHappiness() {
             Float f = kids.get("happiness");
             return f == null ? 0f : f;
@@ -94,6 +106,8 @@ public final class HouseTraits {
                 d.station = t.has("station") && !t.isNull("station") ? t.optBoolean("station") : null;
                 d.minTier = t.optInt("minTier", 0);
                 d.maxTier = t.optInt("maxTier", 99);
+                d.anyIndustry = strings(t.optJSONArray("anyIndustry"));
+                d.builtOnly = t.optBoolean("builtOnly", false);
                 effects(t, d);
                 d.conflicts = strings(t.optJSONArray("conflicts"));
                 map.put(d.id, d);
@@ -118,6 +132,7 @@ public final class HouseTraits {
         d.events = numbers(t.optJSONObject("events"), 1f);
         d.env = numbers(t.optJSONObject("env"), 0f);
         d.mark = t.optBoolean("mark", false);
+        d.desire = (float) t.optDouble("desire", 0);
     }
 
     /** A JSON object of numbers, in order. */
@@ -166,15 +181,80 @@ public final class HouseTraits {
 
     /** True when the trait can appear on a home of this tier on a market like this. */
     public static boolean fits(Def d, Set<String> conditions, String climateId, boolean station, int tier) {
+        // 2.0.0: traits that need a colony building, or only come with homes you build, are never on homes for sale.
+        if (d.builtOnly || !d.anyIndustry.isEmpty()) return false;
+        return fits(d, conditions, null, climateId, station, tier);
+    }
+
+    /**
+     * 2.0.0: the same for a home built on a colony with these buildings ({@code industries}; null for a home for
+     * sale). A trait naming conditions and buildings fits when the colony has any one of them.
+     */
+    public static boolean fits(Def d, Set<String> conditions, Set<String> industries, String climateId,
+            boolean station, int tier) {
         if (tier < d.minTier || tier > d.maxTier) return false;
         if (d.station != null && d.station != station) return false;
         if (!d.climates.isEmpty() && !d.climates.contains(climateId)) return false;
-        if (!d.anyCondition.isEmpty()) {
+        if (!d.anyCondition.isEmpty() || !d.anyIndustry.isEmpty()) {
             boolean any = false;
             for (String c : d.anyCondition) if (conditions.contains(c)) any = true;
+            if (industries != null) for (String c : d.anyIndustry) if (industries.contains(c)) any = true;
             if (!any) return false;
         }
         return true;
+    }
+
+    /**
+     * 2.0.0: the house traits of a home you built. Rolled like a home for sale (0 to 3), with the traits only built
+     * homes get, never a mark (Graffiti, Dirty). {@code boost} multiplies named traits (the builder's), {@code badMult}
+     * multiplies bad traits (0: none), and {@code goodRolls} adds that many good traits on top.
+     */
+    public static List<String> rollBuilt(Set<String> conditions, Set<String> industries, String climateId,
+            boolean station, int tier, Map<String, Float> worldMult, Map<String, Float> boost, float badMult,
+            int goodRolls, Random random) {
+        float r0 = random.nextFloat();
+        int count = r0 < 0.2f ? 0 : (r0 < 0.55f ? 1 : (r0 < 0.85f ? 2 : 3));
+        List<String> out = new ArrayList<>();
+        for (int n = 0; n < count + goodRolls; n++) {
+            boolean goodOnly = n >= count;
+            Def pick = pickBuilt(out, conditions, industries, climateId, station, tier, worldMult, boost,
+                    goodOnly ? 0f : badMult, goodOnly, random);
+            if (pick != null) out.add(pick.id);
+        }
+        return out;
+    }
+
+    private static Def pickBuilt(List<String> have, Set<String> conditions, Set<String> industries, String climateId,
+            boolean station, int tier, Map<String, Float> worldMult, Map<String, Float> boost, float badMult,
+            boolean goodOnly, Random random) {
+        float total = 0f;
+        List<Def> pool = new ArrayList<>();
+        List<Float> weights = new ArrayList<>();
+        for (Def d : defs.values()) {
+            if (d.mark || have.contains(d.id) || (goodOnly && !d.good)) continue;
+            Float wm = worldMult != null ? worldMult.get(d.id) : null;
+            Float bm = boost != null ? boost.get(d.id) : null;
+            float w = d.weight * (wm != null ? wm : 1f) * (bm != null ? bm : 1f) * (d.good ? 1f : badMult);
+            boolean lore = wm != null && wm >= 1f;
+            boolean ok = lore ? fitsLore(d, station, tier) : fits(d, conditions, industries, climateId, station, tier);
+            if (w <= 0f || !ok) continue;
+            boolean clash = false;
+            for (String o : have) {
+                Def od = defs.get(o);
+                if (d.conflicts.contains(o) || (od != null && od.conflicts.contains(d.id))) clash = true;
+            }
+            if (clash) continue;
+            pool.add(d);
+            weights.add(w);
+            total += w;
+        }
+        if (pool.isEmpty() || total <= 0f) return null;
+        float r = random.nextFloat() * total;
+        for (int k = 0; k < pool.size(); k++) {
+            r -= weights.get(k);
+            if (r <= 0f) return pool.get(k);
+        }
+        return pool.get(pool.size() - 1);
     }
 
     /** A world trait boosted this much is on every home of that world (0.8.1). */

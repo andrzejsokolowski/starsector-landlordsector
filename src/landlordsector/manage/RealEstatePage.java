@@ -40,8 +40,36 @@ public class RealEstatePage implements ManagePage {
     private String selectedPool;
     private String selectedFinder;
 
+    /** 2.0.0: set by the Construction page, the home to show when this page opens. */
+    private static String showHome;
+
+    /** Opens this page on one home's details. False when the Manage screen could not switch to it right now. */
+    public static boolean open(String homeId) {
+        showHome = homeId;
+        boolean ok = false;
+        try {
+            ok = oddiszcommons.manage.Manage.openPage(landlordsector.Settings.MOD_ID);
+        } catch (Throwable ignored) {
+            // The Manage screen can't switch now; the queued tab below may still do it.
+        }
+        if (!ok) {
+            try {
+                oddiszcommons.manage.ManageBar.requestTabSelect(landlordsector.Settings.MOD_ID);
+            } catch (Throwable ignored) {
+                showHome = null;
+            }
+        }
+        return ok;
+    }
+
     @Override
     public CustomPanelAPI createPanel(float width, float height) {
+        if (showHome != null) {
+            selectedHome = showHome;
+            mode = Mode.HOMES;
+            sub = Sub.DETAILS;
+            showHome = null;
+        }
         Portfolio.get().news = false;
         View view = new View(width, height);
         CustomPanelAPI panel = Global.getSettings().createCustom(width, height, view);
@@ -192,8 +220,8 @@ public class RealEstatePage implements ManagePage {
                 float y = rowY(i, range[0]);
                 area("home:" + pr.id, 8f, y, LIST_W, ROW_H, pr == chosen);
                 // Rented homes grey, vacant ones orange: the ones that need you stand out (0.3.8).
-                text(pr.displayName(), pr.playerHome ? Misc.getTextColor() : (pr.tenant != null && !pr.condemned
-                        ? Misc.getGrayColor() : Misc.getHighlightColor()), 18f, y + 5f, LIST_W - 20f);
+                text(pr.displayName(), pr.playerHome ? Misc.getTextColor() : ((pr.tenant != null || pr.forSale)
+                        && !pr.condemned ? Misc.getGrayColor() : Misc.getHighlightColor()), 18f, y + 5f, LIST_W - 20f);
                 text(homeStatus(pr), homeStatusColor(pr), 18f, y + 25f, LIST_W - 20f);
             }
 
@@ -247,6 +275,11 @@ public class RealEstatePage implements ManagePage {
         private String homeStatus(Property pr) {
             MarketAPI m = pr.market();
             if (pr.condemned) return "Condemned";
+            // 2.0.0: up for sale to the colony's families.
+            if (pr.forSale) {
+                return "For sale: " + Misc.getDGSCredits(pr.askingPrice()) + " ("
+                        + landlordsector.data.BuildTable.price(pr.salePrice).name + ")";
+            }
             if (pr.playerHome) {
                 landlordsector.Tenant t = pr.partner();
                 return t != null ? "Your home, with " + t.firstName() + " (" + landlordsector.Family.noun(t) + ")"
@@ -261,6 +294,7 @@ public class RealEstatePage implements ManagePage {
 
         private Color homeStatusColor(Property pr) {
             if (pr.condemned) return Misc.getNegativeHighlightColor();
+            if (pr.forSale) return Misc.getGrayColor();
             if (pr.playerHome) return Misc.getPositiveHighlightColor();
             if (pr.tenant == null) return Misc.getHighlightColor();
             return Misc.getGrayColor();
@@ -287,6 +321,8 @@ public class RealEstatePage implements ManagePage {
             float atAsking = chosen.rentAt(asking);
             if (chosen.playerHome || chosen.condemned || m == null) {
                 s.rentLine = "none";
+            } else if (chosen.forSale) {
+                s.rentLine = "none while it is for sale";
             } else if (chosen.tenant == null) {
                 s.rentLine = Misc.getDGSCredits(atAsking) + " a month at " + asking.label + ", once rented";
             } else if (next <= 0f && chosen.setting() != asking) {
@@ -309,6 +345,13 @@ public class RealEstatePage implements ManagePage {
                 s.occupancy = pt != null ? "You live here with " + pt.name + ", your " + landlordsector.Family.noun(pt)
                         : "You live here";
                 s.occupancyColor = Misc.getPositiveHighlightColor();
+            } else if (chosen.forSale) {
+                // 2.0.0: up for sale to the colony's families.
+                float chance = landlordsector.Builds.saleChance(chosen);
+                s.occupancy = "For sale at " + landlordsector.data.BuildTable.price(chosen.salePrice).name + ", "
+                        + Misc.getDGSCredits(chosen.askingPrice()) + (chance > 0.0001f ? ", " + percent(chance)
+                        + " a month" : ", nobody wants it at this price");
+                s.occupancyColor = Misc.getHighlightColor();
             } else if (chosen.tenant == null) {
                 s.occupancy = chosen.advertising ? "Vacant, advertising" : "Vacant";
                 s.occupancyColor = Misc.getHighlightColor();
@@ -319,6 +362,10 @@ public class RealEstatePage implements ManagePage {
                 s.occupancy = "Rented to " + chosen.tenant.name;
             }
             s.stats = st;
+            // 2.0.0: how much a colony's families want it.
+            landlordsector.Desirability.Result desire = landlordsector.Desirability.explain(chosen);
+            s.desirability = desire.score;
+            s.desirabilityLines = desire.lines;
             s.traits.addAll(houseTraits(chosen.traits()));
             s.traitIds.addAll(chosen.traits());
             s.tierId = chosen.tier().id;
@@ -331,7 +378,7 @@ public class RealEstatePage implements ManagePage {
             s.tenant = chosen.tenant == null ? "" : (chosen.tenant.isPartner() ? chosen.tenant.name + ", your "
                     + landlordsector.Family.noun(chosen.tenant) : nameAndFaction(chosen.tenant));
             s.tenantRef = chosen.tenant;
-            s.extra.add(new String[] {"Bought for", Misc.getDGSCredits(chosen.paidPrice)});
+            s.extra.add(new String[] {chosen.built ? "Built for" : "Bought for", Misc.getDGSCredits(chosen.paidPrice)});
             s.extra.add(new String[] {"Rent so far", Misc.getDGSCredits(chosen.totalRent)
                     + " (last month " + Misc.getDGSCredits(chosen.lastRent) + ")"});
             // 1.18.0 (Andrzej): "Invested thus far", the money in and out of this home, with the details on hover.
@@ -352,9 +399,19 @@ public class RealEstatePage implements ManagePage {
                 tip(rx, cy + 34f, 300f, 28f, "Pay off", "Pays the rest of the loan now, with no fee. No more monthly"
                         + " payments.");
             }
+            // 2.0.0: homes on your colonies sell to the colony's families at the price you set.
+            boolean colony = landlordsector.Builds.canBuildOn(m);
             // 1.12.0: the arrows set the rent you ask; a running lease keeps its own rent until it ends.
             RentSetting set = chosen.askingRent();
-            if (!chosen.playerHome) {
+            if (chosen.forSale) {
+                landlordsector.data.BuildTable.Option price = landlordsector.data.BuildTable.price(chosen.salePrice);
+                java.util.List<landlordsector.data.BuildTable.Option> all = landlordsector.data.BuildTable.prices();
+                label("Price", Misc.getGrayColor(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
+                button("pricedown:" + chosen.id, "<", rx + 50f, cy, 30f, 28f, all.indexOf(price) > 0);
+                label(price.name, Misc.getHighlightColor(), rx + 84f, cy, 90f, 28f, Alignment.MID, Fonts.DEFAULT_SMALL);
+                button("priceup:" + chosen.id, ">", rx + 178f, cy, 30f, 28f, all.indexOf(price) < all.size() - 1);
+                tip(rx, cy, 210f, 28f, "Price", priceTip());
+            } else if (!chosen.playerHome) {
                 label("Rent", Misc.getGrayColor(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
                 button("lower:" + chosen.id, "<", rx + 50f, cy, 30f, 28f, set != RentSetting.FREE);
                 label(set.label, Misc.getHighlightColor(), rx + 84f, cy, 90f, 28f, Alignment.MID, Fonts.DEFAULT_SMALL);
@@ -366,28 +423,41 @@ public class RealEstatePage implements ManagePage {
             if (chosen.hasMarks()) {
                 tip(rx + 220f, cy, 200f, 28f, "Repair", "Brings the home back to 100% and cleans off graffiti and dirt.");
             }
-            boolean confirm = chosen.id.equals(pendingSell);
-            button("sell:" + chosen.id, (confirm ? "Confirm: sell for " : "Sell for ")
-                    + Misc.getDGSCredits(chosen.saleValue(false)), rx + 430f, cy, 220f, 28f,
-                    Actions.cannotSell(chosen) == null);
-            String noSale = Actions.cannotSell(chosen);
-            boolean furnished = chosen.furnitureCount() > 0;
-            tip(rx + 430f, cy, 220f, 28f, "Selling", "You can sell a home in any condition, rented or not. You get"
-                    + " its value minus a " + Math.round(landlordsector.TierTable.economy().brokerFee * 100f)
-                    + "% broker fee." + (furnished ? " The furniture goes back into your"
-                    + " furniture storage." : "") + (loan ? " The rest of the mortgage ("
-                    + Misc.getDGSCredits(chosen.loanLeft) + ") comes out of the price first." : ""), noSale);
-            // Only as wide as the sheet, so it never runs into the event log.
-            float fw = Math.min(230f, contentWidth(rw) - 660f);
-            if (furnished && fw >= 150f) {
-                boolean confirmF = ("furnished:" + chosen.id).equals(pendingSell);
-                button("sellfurnished:" + chosen.id, (confirmF ? "Confirm: " : "Sell furnished: ")
-                        + Misc.getDGSCredits(chosen.saleValue(true)), rx + 660f, cy, fw, 28f,
+            if (colony && chosen.forSale) {
+                String noKeep = landlordsector.Builds.cannotKeep(chosen);
+                button("keep:" + chosen.id, "Keep it", rx + 430f, cy, 220f, 28f, noKeep == null);
+                tip(rx + 430f, cy, 220f, 28f, "Keep it", "Takes the home off the market so you can rent it out. Kept"
+                        + " homes count against your home limit, homes for sale don't.", noKeep);
+            } else if (colony) {
+                String noPut = landlordsector.Builds.cannotPutUp(chosen);
+                button("forsale:" + chosen.id, "Put up for sale", rx + 430f, cy, 220f, 28f, noPut == null);
+                tip(rx + 430f, cy, 220f, 28f, "Put up for sale", "On your colonies, homes sell to the colony's"
+                        + " families, not to a broker. The more they want a home (its Desirability) and the lower your"
+                        + " price, the sooner one of them buys it. The furniture goes with the home.", noPut);
+            } else {
+                boolean confirm = chosen.id.equals(pendingSell);
+                button("sell:" + chosen.id, (confirm ? "Confirm: sell for " : "Sell for ")
+                        + Misc.getDGSCredits(chosen.saleValue(false)), rx + 430f, cy, 220f, 28f,
                         Actions.cannotSell(chosen) == null);
-                tip(rx + 660f, cy, fw, 28f, "Selling furnished", "The furniture stays in the home and the buyer pays"
-                        + " its full price on top: " + Misc.getDGSCredits(chosen.furnitureValue()) + ".", noSale);
+                String noSale = Actions.cannotSell(chosen);
+                boolean furnished = chosen.furnitureCount() > 0;
+                tip(rx + 430f, cy, 220f, 28f, "Selling", "You can sell a home in any condition, rented or not. You get"
+                        + " its value minus a " + Math.round(landlordsector.TierTable.economy().brokerFee * 100f)
+                        + "% broker fee." + (furnished ? " The furniture goes back into your"
+                        + " furniture storage." : "") + (loan ? " The rest of the mortgage ("
+                        + Misc.getDGSCredits(chosen.loanLeft) + ") comes out of the price first." : ""), noSale);
+                // Only as wide as the sheet, so it never runs into the event log.
+                float fw = Math.min(230f, contentWidth(rw) - 660f);
+                if (furnished && fw >= 150f) {
+                    boolean confirmF = ("furnished:" + chosen.id).equals(pendingSell);
+                    button("sellfurnished:" + chosen.id, (confirmF ? "Confirm: " : "Sell furnished: ")
+                            + Misc.getDGSCredits(chosen.saleValue(true)), rx + 660f, cy, fw, 28f,
+                            Actions.cannotSell(chosen) == null);
+                    tip(rx + 660f, cy, fw, 28f, "Selling furnished", "The furniture stays in the home and the buyer pays"
+                            + " its full price on top: " + Misc.getDGSCredits(chosen.furnitureValue()) + ".", noSale);
+                }
             }
-            if (!chosen.playerHome) {
+            if (!chosen.playerHome && !chosen.forSale) {
                 String leaseNote = landlordsector.Leases.has(chosen.tenant) && chosen.tenant.leaseRent != null
                         && chosen.tenant.leaseRent != set ? chosen.tenant.firstName() + " pays "
                         + chosen.tenant.leaseRent.label + " rent until the lease ends." : null;
@@ -399,12 +469,35 @@ public class RealEstatePage implements ManagePage {
             }
         }
 
+        /** "Bargain 80% of the value ... Greedy 150%": the sale prices for the Price tooltip. */
+        private String priceTip() {
+            StringBuilder sb = new StringBuilder();
+            for (landlordsector.data.BuildTable.Option o : landlordsector.data.BuildTable.prices()) {
+                if (sb.length() > 0) sb.append(", ");
+                sb.append(o.name).append(" ").append(Math.round(o.mult * 100f)).append("%");
+            }
+            return "What you ask, as a share of the home's value: " + sb + ". A lower price makes families buy sooner."
+                    + " Families who want a home a lot still buy it at a high price.";
+        }
+
+        private String percent(float chance) {
+            return Math.max(1, Math.round(chance * 100f)) + "% chance";
+        }
         private void buildTenantTab(Property p, float rx, float y0) {
             float cw = contentWidth(rightW());
             if (p.playerHome) {
                 // 1.16.0 (LLS-46): the family has its own page next to this one.
                 text("Your family is on the Family page of the Manage screen.", Misc.getGrayColor(), rx, y0 + 5f, cw);
                 button("familypage:" + p.id, "Go to Family page", rx, y0 + 34f, 200f, 28f, true);
+                return;
+            }
+            if (p.forSale) {
+                // 2.0.0: a home for sale takes no tenants.
+                text("This home is up for sale, so no tenants move in. Keep it to rent it out.", Misc.getGrayColor(), rx,
+                        y0 + 5f, cw);
+                String noKeep = landlordsector.Builds.cannotKeep(p);
+                button("keep:" + p.id, "Keep it", rx, y0 + 34f, 200f, 28f, noKeep == null);
+                if (noKeep != null) tip(rx, y0 + 34f, 200f, 28f, "Keep it", noKeep);
                 return;
             }
             if (p.tenant != null) {
@@ -1111,6 +1204,21 @@ public class RealEstatePage implements ManagePage {
                 case "repair":
                     result(Actions.repair(pr));
                     break;
+                // 2.0.0: homes up for sale to the colony's families.
+                case "pricedown":
+                    landlordsector.Builds.stepPrice(pr, -1);
+                    message = "";
+                    break;
+                case "priceup":
+                    landlordsector.Builds.stepPrice(pr, 1);
+                    message = "";
+                    break;
+                case "forsale":
+                    saleResult(landlordsector.Builds.cannotPutUp(pr), landlordsector.Builds.putUpForSale(pr));
+                    break;
+                case "keep":
+                    saleResult(landlordsector.Builds.cannotKeep(pr), landlordsector.Builds.keep(pr));
+                    break;
                 case "payoff":
                     result(Actions.payOff(pr));
                     break;
@@ -1173,6 +1281,12 @@ public class RealEstatePage implements ManagePage {
                     break;
             }
             return null;
+        }
+
+        /** A put-up-for-sale or keep: {@code no} is why it could not (worked out before the action ran). */
+        private void saleResult(String no, String said) {
+            if (no != null) bad(no);
+            else good(said);
         }
 
         private void note(String text) {

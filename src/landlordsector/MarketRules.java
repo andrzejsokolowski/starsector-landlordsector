@@ -163,9 +163,18 @@ public final class MarketRules {
         return out;
     }
 
-    /** This market's listings, rolled again when missing or older than the refresh time. */
+    /**
+     * This market's listings, rolled again when missing or older than the refresh time. 2.0.0 (the author: building
+     * replaces the free sales): your own colonies list nothing, every home there is one you build.
+     */
     public static MarketListings listings(MarketAPI market) {
         Portfolio p = Portfolio.get();
+        if (isOwn(market)) {
+            p.listings().remove(market.getId());
+            MarketListings none = new MarketListings();
+            none.size = market.getSize();
+            return none;
+        }
         MarketListings ml = p.listings().get(market.getId());
         long now = Global.getSector().getClock().getTimestamp();
         if (ml == null || Global.getSector().getClock().getElapsedDaysSince(ml.rolledAt)

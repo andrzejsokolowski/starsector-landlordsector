@@ -1,0 +1,44 @@
+{
+	# 2.0.0 building companies (the author: hired like headhunters, "a rich building company on Hybrasil ... premium
+	# quality", and a cheap one on Sindria "that has cheap execution"). Each waits in the comm
+	# directory of its market until hired, then works one of your build crews at a time. Local builders need no hiring
+	# and can work any number of crews.
+	# markets: market ids to look for, names: market names when no id matches. A company whose market is not in the
+	# game does not appear.
+	# hire: paid once. cost: multiplies the price of every home it builds (its profit). speed: work done per day.
+	# badTraits: multiplies the chance of bad house traits, goodRolls: extra good trait rolls.
+	# traitBoost: multiplies the chance of these house traits. perk: one plain line for the tooltip.
+	"local":{"name":"Local builders", "perk":"Builders from the colony itself: plain work at the plain price."},
+	"builders":[
+		{"id":"bc_eochu_bres", "name":"Halcyon Habitats", "first":"Selene", "last":"Achterberg", "gender":"female",
+		 "markets":["eochu_bres"], "names":["Eochu Bres"], "hire":600000, "cost":1.4, "speed":1.0, "badTraits":0.2,
+		 "goodRolls":1, "traitBoost":{"spacious":3, "clean":3, "sunny":2},
+		 "perk":"Premium homes: almost never a flaw, often roomy and spotless. Their profit makes every home 40% dearer.",
+		 "pitch":"We build homes people dream about. Our margins reflect that."},
+		{"id":"bc_sindria", "name":"Sindrian Housing Directorate", "first":"Pavel", "last":"Kosta", "gender":"male",
+		 "markets":["sindria"], "names":["Sindria"], "hire":40000, "cost":0.7, "speed":1.2, "badTraits":2.0,
+		 "goodRolls":0, "traitBoost":{"cramped":2, "thin_walls":2},
+		 "perk":"Cheap and quick: homes cost 30% less, but flaws are twice as common.",
+		 "pitch":"The Directorate builds to the Supreme Executor's standard. Fast, and cheap."},
+		{"id":"bc_chicomoztoc", "name":"Chicomoztoc Prefab Combine", "first":"Dario", "last":"Mendel", "gender":"male",
+		 "markets":["chicomoztoc"], "names":["Chicomoztoc"], "hire":200000, "cost":1.0, "speed":1.6, "badTraits":1.1,
+		 "goodRolls":0,
+		 "perk":"Factory-made homes: built 60% faster at the plain price.",
+		 "pitch":"Our homes come off the line in sections. Bolt them together and move in."},
+		{"id":"bc_kazeron", "name":"Kazeron Civic Works", "first":"Imogen", "last":"Rask", "gender":"female",
+		 "markets":["kazeron"], "names":["Kazeron"], "hire":250000, "cost":1.1, "speed":1.15, "badTraits":0.6,
+		 "goodRolls":0, "traitBoost":{"quiet_street":2, "market_nearby":2},
+		 "perk":"Solid work, a little faster: fewer flaws for 10% more.",
+		 "pitch":"Civic Works has housed the League for two cycles. We know what lasts."},
+		{"id":"bc_gilead", "name":"Gilead Stonewrights", "first":"Brother", "last":"Amos", "gender":"male",
+		 "markets":["gilead"], "names":["Gilead"], "hire":150000, "cost":1.2, "speed":0.7, "badTraits":0.4,
+		 "goodRolls":1, "traitBoost":{"garden":3, "flowers":3, "sunny":2, "quiet_street":2},
+		 "perk":"Built by hand: slow, 20% dearer, few flaws, and often gardens and flowers.",
+		 "pitch":"We build slowly, with our hands, as a home should be built."},
+		{"id":"bc_kantas_den", "name":"Den Salvage Builders", "first":"Mags", "last":"Corrigan", "gender":"female",
+		 "markets":["kantas_den"], "names":["Kanta's Den"], "hire":20000, "cost":0.55, "speed":1.3, "badTraits":3.0,
+		 "goodRolls":0, "traitBoost":{"leaky_roof":2, "thin_walls":2, "infested":2, "asbestos":2},
+		 "perk":"Salvaged parts: homes cost almost half, but flaws are three times as common.",
+		 "pitch":"Hull plating makes fine walls. Mostly airtight. Cash up front."}
+	]
+}

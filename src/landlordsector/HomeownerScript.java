@@ -15,7 +15,7 @@ import com.fs.starfarer.api.impl.campaign.population.PopulationComposition;
 import oddiszcommons.ledger.Ledger;
 
 /**
- * Stability and growth on the player's colonies from the homes NPC buyers bought there. Uses the
+ * Stability on the player's colonies from the homes NPC buyers bought there, and (2.0.0) growth from housing. Uses the
  * OddiszCommons ledger, so no change is left in the save. Transient, made again on every load.
  */
 public class HomeownerScript implements EveryFrameScript, MarketImmigrationModifier {
@@ -69,8 +69,9 @@ public class HomeownerScript implements EveryFrameScript, MarketImmigrationModif
             if (m == null || !MarketRules.isOwn(m) || e.getValue().isEmpty()) continue;
             float stability = Math.min(eco.stabilityMax, e.getValue().size() * eco.stabilityPerHome);
             ledger.flat(m.getStability(), MOD_ID, stability, "Homeowners", m);
-            if (withGrowth.add(m)) m.addTransientImmigrationModifier(this);
         }
+        // 2.0.0: growth from housing on every colony of yours (a shortage lowers it, homes to spare raise it).
+        for (MarketAPI m : Builds.colonies()) if (withGrowth.add(m)) m.addTransientImmigrationModifier(this);
         // Growth where your kids inspire people. 1.16.0 (LLS-46, Landlordsector Renewed's way): the 1.2.0 "no tariff
         // where your wife or husband lives" is gone; the ledger's sweep takes it off markets that still carry it.
         for (Child c : Portfolio.get().adultKids()) {
@@ -89,10 +90,13 @@ public class HomeownerScript implements EveryFrameScript, MarketImmigrationModif
         if (!MarketRules.isOwn(market)) return;
         float kids = Family.growthAt(market.getId());
         if (kids > 0f) incoming.getWeight().modifyFlat(KIDS_ID, kids, "Your kids");
-        List<Float> homes = Portfolio.get().npcHomes().get(market.getId());
-        if (homes == null || homes.isEmpty()) return;
-        Economy eco = TierTable.economy();
-        float growth = Math.min(eco.growthMax, homes.size() * eco.growthPerHome);
-        incoming.getWeight().modifyFlat(MOD_ID, growth, "Homeowners");
+        // 2.0.0 (the author: "not enough housing for demand should lower popgrowth, while too much housing for demand
+        // should increase popgrowth"): replaces the homeowners' growth of 1.x.
+        float growth = Builds.growth(market);
+        if (Math.abs(growth) >= 0.01f) {
+            incoming.getWeight().modifyFlat(HOUSING_ID, growth, growth > 0f ? "Homes to spare" : "Housing shortage");
+        }
     }
+
+    private static final String HOUSING_ID = "landlordsector_housing";
 }

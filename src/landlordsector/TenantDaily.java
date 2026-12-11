@@ -67,6 +67,12 @@ public class TenantDaily implements EveryFrameScript {
             MarketAPI m = p.market();
             if (m == null) continue;
             finishWork(p);
+            // 2.0.0: a home up for sale takes no tenants and no tenant manager.
+            if (p.forSale) {
+                p.advertising = false;
+                p.applicants().clear();
+                continue;
+            }
             if (p.tenant != null) {
                 p.tenant.mood = settle(p.tenant.mood);
                 // 1.16.0 (LLS-46): warnings as your home falls apart, and 30 days to repair a condemned one.
@@ -98,6 +104,8 @@ public class TenantDaily implements EveryFrameScript {
             Manager.day(p);
         }
         Finders.deliver(random);
+        // 2.0.0: your build crews work, finished homes go up for sale.
+        Builds.daily(random);
         expirePool();
         // 1.2.0: pregnancies, births and the kids growing up.
         Family.daily(random);

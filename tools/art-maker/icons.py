@@ -91,6 +91,13 @@ def gemini_icons():
         "fresh_air": "light curtains blowing in a fresh breeze at an open window with green hills outside",
         "graffiti": "a metal wall covered in colorful spray-paint shapes and drips, without any letters",
         "blossoms": "a branch of pink blossoms right in front of a habitat window",
+        # 2.0.0 construction: traits only homes you build get (AoTD's capital, Grand Wonders, megaprojects).
+        "capital": "a stately government tower with tall plain banners (no emblems) over a floodlit plaza at night, "
+                   "seen from a home's front step",
+        "landmark": "a colossal space elevator cable rising from the colony into the clouds, seen past a home's "
+                    "balcony railing at dusk",
+        "futuristic": "a sleek high-tech home interior wall with chrome panels and soft cyan light strips, a clean "
+                      "retro-futurist console",
     }
     out = []
     for t in traits:

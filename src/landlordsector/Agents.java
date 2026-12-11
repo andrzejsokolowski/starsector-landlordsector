@@ -53,7 +53,7 @@ public final class Agents {
         while (it.hasNext()) {
             Agent a = it.next().getValue();
             MarketAPI m = Global.getSector().getEconomy().getMarket(a.marketId);
-            if (m != null && MarketRules.isEligible(m) && a.person != null) {
+            if (m != null && sells(m) && a.person != null) {
                 a.stayDays = 0f;
                 continue;
             }
@@ -61,10 +61,18 @@ public final class Agents {
             it.remove();
         }
         for (MarketAPI m : Global.getSector().getEconomy().getMarketsCopy()) {
-            if (agents.containsKey(m.getId()) || !MarketRules.isEligible(m)) continue;
+            if (agents.containsKey(m.getId()) || !sells(m)) continue;
             Agent a = arrive(m, random, 0f);
             if (a != null) agents.put(m.getId(), a);
         }
+    }
+
+    /**
+     * Markets with a property agent: every market that sells homes but your own colonies (2.0.0: you build there,
+     * from the Construction page).
+     */
+    public static boolean sells(MarketAPI m) {
+        return MarketRules.isEligible(m) && !MarketRules.isOwn(m);
     }
 
     /** True when this market has a property agent right now. */

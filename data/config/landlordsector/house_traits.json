@@ -16,7 +16,12 @@
 	# cancels: market conditions this trait takes away for its one home, with the hazard each adds
 	#   (0.25 is 25%). Comfort and the home's price then use the hazard without them.
 	# tags: what tenants can like or dislike (see tenant_traits.json). conflicts: traits it never rolls with.
+	# 2.0.0 construction: builtOnly traits only come with homes you build on your colonies. anyIndustry: the colony
+	#   has one of these buildings (with anyCondition too, either one is enough). desire: extra Desirability points.
 	"traits":[
+		{"id":"capital", "name":"Capital", "good":true, "weight":15, "builtOnly":true, "anyCondition":["aotd_capital"], "anyIndustry":["aotd_capital_complex"], "price":1.08, "happiness":3, "desire":10, "tags":["busy"]},
+		{"id":"landmark", "name":"Landmark", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_daedalus_array","aotd_garden_of_elysium","aotd_persean_university","aotd_charon_ferry"], "price":1.1, "comfort":3, "happiness":4, "desire":10, "tags":["view","history"]},
+		{"id":"futuristic", "name":"Futuristic", "good":true, "weight":12, "builtOnly":true, "anyIndustry":["nidavelir_complex","pluto_station","aotd_coronal_control","aotd_coronal_wormhole_ind","aotd_coronal_collector_ind","aotd_bfc_ind"], "price":1.06, "comfort":5, "decor":5, "desire":6, "tags":["tech"]},
 		{"id":"flowers", "name":"Blooming", "good":true, "weight":3, "anyCondition":["habitable","US_sakura","rat_bionic_plantlife"], "comfort":5, "happiness":3, "tags":["flowers"]},
 		{"id":"garden", "name":"Leafy", "good":true, "weight":3, "anyCondition":["habitable"], "minTier":2, "comfort":4, "tags":["garden","plants"]},
 		{"id":"ocean_view", "name":"Seaside", "good":true, "weight":4, "climates":["ocean"], "price":1.06, "comfort":5, "tags":["view","water"]},

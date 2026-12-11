@@ -872,7 +872,7 @@ public final class PropertyStats {
         s.gradeLines.add(new String[] {what + ": " + x, null, x, sign});
     }
 
-    private static String two(float v) {
+    static String two(float v) {
         return String.valueOf(Math.round(v * 100f) / 100f);
     }
 

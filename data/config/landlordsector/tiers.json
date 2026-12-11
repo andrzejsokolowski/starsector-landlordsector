@@ -41,16 +41,17 @@
 		"mortgageMissLimit":3,
 		# Days until a market rolls its listings again.
 		"listingRefreshDays":90,
-		# Monthly chance that NPC buyers buy one unsold listing on a player colony.
+		# 1.x only, unused since 2.0.0 (you build on your colonies, construction.json): the monthly chance NPC buyers
+		# bought an unsold listing on a player colony, the share of its price the colony got, NPC homes per size.
 		"npcBuyChance":0.15,
-		# Share of the price the colony earns when NPC buyers buy a home there.
 		"npcSaleShare":0.5,
 		# Monthly property tax on NPC homes in player colonies, as a share of their value.
 		"propertyTax":0.005,
-		# NPC homes a player colony can hold per point of market size.
 		"homesPerSize":3,
+		# Stability from NPC homes on your colonies, per home and at most.
 		"stabilityPerHome":0.05,
 		"stabilityMax":1.0,
+		# 1.x only: growth per NPC home and at most (2.0.0: growth comes from housing, construction.json).
 		"growthPerHome":0.25,
 		"growthMax":5.0,
 		# Monthly random price wobble (one standard deviation) and its limits.

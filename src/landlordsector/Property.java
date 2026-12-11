@@ -91,6 +91,22 @@ public class Property {
     /** 1.3.0: money your grown kids sent home and nobody has spent yet (repairs, furniture, upgrades). */
     public float homeFund;
 
+    // ---- 2.0.0 construction. False, null and 0 on older saves. ----
+
+    /** Up for sale to the families of your colony: no tenants, and it does not count against the home limit. */
+    public boolean forSale;
+    /** Built by your crews (only sold through the colony's families, never to a broker). */
+    public boolean built;
+    /** The sale price id (construction.json "prices"), null for Fair. */
+    public String salePrice;
+    /** When it went up for sale. */
+    public long listedAt;
+
+    /** The asking price for the colony's families: the value and furniture, times the sale price. */
+    public float askingPrice() {
+        return (value() + furnitureValue()) * landlordsector.data.BuildTable.price(salePrice).mult;
+    }
+
     public List<Installed> upgrades() {
         if (upgrades == null) upgrades = new ArrayList<>();
         return upgrades;

@@ -24,7 +24,8 @@ public final class Actions {
         if (!MarketRules.isEligible(market)) return "Nobody here sells homes.";
         if (MarketRules.hostile(market)) return "Nobody here will sell to you.";
         int cap = Settings.maxProperties();
-        if (cap > 0 && Portfolio.get().properties().size() >= cap) {
+        // 2.0.0: homes you built and put up for sale don't count.
+        if (cap > 0 && Portfolio.get().keptCount() >= cap) {
             return "You already own " + cap + " properties, the most your settings allow.";
         }
         int slots = MarketRules.housingSlots(market);
@@ -154,6 +155,8 @@ public final class Actions {
         if (p.playerHome && (p.partner() != null || !p.children().isEmpty())) return "Your family lives here.";
         MarketAPI m = p.market();
         if (m != null && MarketRules.hostile(m)) return "No broker there will deal with you while you are hostile.";
+        // 2.0.0: on your colonies homes sell to the colony's families, never to a broker.
+        if (Builds.canBuildOn(m)) return "On your colonies, homes sell to the colony's families. Put it up for sale.";
         return null;
     }
 

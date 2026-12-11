@@ -149,7 +149,8 @@ public class BuyScreen extends PropertyView implements CustomVisualDialogDelegat
         }
         text("You own " + ownedHere + (ownedHere == 1 ? " home" : " homes") + " here,", Misc.getGrayColor(),
                 MARGIN, oy, LIST_W);
-        text(Portfolio.get().properties().size() + " in all" + (cap > 0 ? " (most allowed " + cap + ")." : "."),
+        // 2.0.0: homes up for sale on your colonies don't count against the limit.
+        text(Portfolio.get().keptCount() + " in all" + (cap > 0 ? " (most allowed " + cap + ")." : "."),
                 Misc.getGrayColor(), MARGIN, oy + 18f, LIST_W);
 
         // The chosen home.

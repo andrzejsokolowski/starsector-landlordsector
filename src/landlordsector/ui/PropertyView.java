@@ -56,6 +56,15 @@ public abstract class PropertyView extends Canvas {
          */
         public String tenant;
         public landlordsector.Tenant tenantRef;
+        /** 2.0.0: Desirability (how much a colony's families want the home), null hides it, and its tooltip. */
+        public Float desirability;
+        public List<String[]> desirabilityLines;
+    }
+
+    /** 2.0.0: the color of a Desirability bar: green when families want it, gold in between, red when they don't. */
+    public static Color desireColor(float d) {
+        return d >= 60f ? Misc.getPositiveHighlightColor() : (d >= 30f ? Misc.getHighlightColor()
+                : Misc.getNegativeHighlightColor());
     }
 
     /** Upgrade names for a sheet: {name, good, tooltip title, tooltip lines} (0.4.0). */
@@ -591,6 +600,14 @@ public abstract class PropertyView extends Canvas {
             tipColored(rx, r + ROW, 280f, ROW, "Decor " + Math.round(st.decor), st.decorLines);
             stat("Security", st.security, SECURITY, rx, r + 2 * ROW);
             tipColored(rx, r + 2 * ROW, 280f, ROW, "Security " + Math.round(st.security), st.securityLines);
+            if (s.desirability != null) {
+                stat("Desirability", s.desirability, desireColor(s.desirability), rx, r + 3 * ROW);
+                if (s.desirabilityLines != null) {
+                    tipColored(rx, r + 3 * ROW, 280f, ROW, "Desirability " + Math.round(s.desirability),
+                            s.desirabilityLines);
+                }
+                rightEnd = Math.max(rightEnd, r + 4 * ROW);
+            }
 
             // The tenant's own bars (Andrzej, 0.6.0): only with a tenant; health first, happiness last.
             if (s.tenant != null) {

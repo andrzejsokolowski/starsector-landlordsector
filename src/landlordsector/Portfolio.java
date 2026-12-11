@@ -163,4 +163,26 @@ public class Portfolio {
         for (Property p : properties()) if (marketId.equals(p.marketId)) n++;
         return n;
     }
+
+    // ---- 2.0.0 construction ----
+
+    /** Crews, their queues, the companies you hired and the families on your colonies. Null on older saves. */
+    public Construction construction;
+    /** 2.0.0: true once the save moved to construction (homes for sale on your colonies taken off the agent lists). */
+    public boolean upgraded200;
+
+    public Construction construction() {
+        if (construction == null) construction = new Construction();
+        return construction;
+    }
+
+    /**
+     * The homes that count against the home limit (2.0.0, the author: what you build on your colonies is "infinite"):
+     * every home but those up for sale.
+     */
+    public int keptCount() {
+        int n = 0;
+        for (Property p : properties()) if (!p.forSale) n++;
+        return n;
+    }
 }

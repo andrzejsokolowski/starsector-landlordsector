@@ -8,6 +8,8 @@ import java.util.List;
 
 import org.json.JSONObject;
 
+import landlordsector.data.BuildTable;
+
 /** Checks the shipped tier table and the price and rent rules without the game. Run by Gradle check. */
 public final class RulesCheck {
 
@@ -16,6 +18,7 @@ public final class RulesCheck {
     public static void main(String[] args) throws Exception {
         loadAll(args[0]);
         checkKidSkills180(args[0]);
+        checkConstruction200();
 
         List<Tier> tiers = TierTable.all();
         expect(tiers.size() == 6, "six tiers, found " + tiers.size());
@@ -445,6 +448,69 @@ public final class RulesCheck {
         landlordsector.data.Services.load(json(dir.resolve("services.json")));
         landlordsector.data.Worlds.load(json(dir.resolve("worlds.json")));
         landlordsector.Kids.load(json(dir.resolve("kid_events.json")));
+        landlordsector.data.BuildTable.load(json(dir.resolve("construction.json")));
+        landlordsector.data.BuilderDefs.load(json(dir.resolve("builders.json")));
+    }
+
+    /** 2.0.0 construction numbers (author, 2026-12-11). */
+    static void checkConstruction200() {
+        // the author's room table: 3 = 2, 5 = 10, 8 = 35, 10 = 100, 11 = 150, 12 = 200, 13+ = 500.
+        int[][] room = {{2, 0}, {3, 2}, {5, 10}, {8, 35}, {10, 100}, {11, 150}, {12, 200}, {13, 500}, {20, 500}};
+        for (int[] r : room) {
+            expect(BuildTable.room(r[0]) == r[1], "size " + r[0] + " has room for " + r[1] + " homes, got "
+                    + BuildTable.room(r[0]));
+        }
+        for (int s = 4; s <= 13; s++) expect(BuildTable.room(s) >= BuildTable.room(s - 1), "room never falls with size");
+        // Crews: one, then 150k, 400k, 1 million, 4 million.
+        expect(BuildTable.maxCrews() == 5 && BuildTable.crewPrice(1) == 150_000f && BuildTable.crewPrice(2) == 400_000f
+                && BuildTable.crewPrice(3) == 1_000_000f && BuildTable.crewPrice(4) == 4_000_000f
+                && BuildTable.crewPrice(5) < 0f, "crews cost 150k, 400k, 1 million, 4 million, five at most");
+        // Desirability: the size families want most moves with the colony (the author: "pivot it with size").
+        int[][] peaks = {{3, 1}, {4, 1}, {5, 2}, {6, 2}, {7, 3}, {8, 3}, {9, 4}, {12, 4}};
+        for (int[] p : peaks) {
+            int best = 0;
+            for (int t = 1; t < 6; t++) {
+                if (BuildTable.sizeDesire(t, p[0]) > BuildTable.sizeDesire(best, p[0])) best = t;
+            }
+            expect(best == p[1], "a size " + p[0] + " colony wants tier " + p[1] + " most, got " + best);
+        }
+        expect(BuildTable.sizeDesire(2, 5) == 92f && BuildTable.sizeDesire(0, 5) == 15f
+                && BuildTable.sizeDesire(5, 5) == 7f, "the author's curve on a size 5 colony: 15 ... 92 ... 7");
+        // Selling: Fair at 92 in about 3 months; Greedy still sells a wanted home, never an unwanted one.
+        float fair = BuildTable.saleChance(92f, 0f);
+        expect(fair > 0.28f && fair < 0.36f, "a Small house at 92, Fair, sells in about 3 months: " + fair);
+        expect(BuildTable.saleChance(92f, -30f) > 0.1f, "a wanted home still sells at Greedy");
+        expect(BuildTable.saleChance(25f, -30f) == 0f, "an unwanted home never sells at Greedy");
+        expect(BuildTable.saleChance(25f, 15f) > BuildTable.saleChance(25f, 0f), "a Bargain sells sooner");
+        // Growth: a shortage lowers it (not below size 4, not with the setting off), homes to spare raise it.
+        expect(BuildTable.growth(0, 9, 10, 5, true) == -5f, "9 families and no homes on size 5: growth -5");
+        expect(BuildTable.growth(0, 2, 2, 3, true) == 0f, "no shortage penalty on a size 3 colony");
+        expect(BuildTable.growth(0, 9, 10, 5, false) == 0f, "no shortage penalty with the setting off");
+        expect(BuildTable.growth(3, 0, 10, 5, true) > 0f && BuildTable.growth(3, 0, 10, 5, false) > 0f,
+                "homes to spare raise growth");
+        expect(BuildTable.growth(4, 4, 10, 5, true) == 0f, "as many homes as families: no change");
+        // Cost: hazard and hostile markets.
+        expect(Math.abs(BuildTable.hazardMult(3f) - 2.5f) < 0.001f && BuildTable.hazardMult(0.5f) == 0.75f
+                && BuildTable.hazardMult(1f) == 1f, "300% hazard x2.5, 50% at the floor x0.75");
+        expect(Math.abs(BuildTable.hostileMult(3) - 1.15f) < 0.001f && Math.abs(BuildTable.hostileMult(40) - 1.5f) < 0.001f,
+                "hostiles +5% each, +50% at most");
+        expect(BuildTable.locationDesire(2f) == 15f && BuildTable.locationDesire(0.25f) == -30f
+                && BuildTable.locationDesire(4f) == 30f, "location: 15 points a doubling, 30 at most");
+        // Companies: the local builders plus six, each on its own world.
+        expect(landlordsector.data.BuilderDefs.local() != null && landlordsector.data.BuilderDefs.all().size() == 6,
+                "the local builders and six companies");
+        for (landlordsector.data.BuilderDefs.Def d : landlordsector.data.BuilderDefs.all()) {
+            expect(!d.markets.isEmpty() && d.hire > 0f && d.cost > 0f && d.speed > 0f && !d.perk.isEmpty()
+                    && !d.first.isEmpty(), d.id + ": a market, a price, a perk and a person");
+            for (String id : d.traitBoost.keySet()) {
+                expect(landlordsector.data.HouseTraits.isTrait(id), d.id + " boosts a house trait that exists: " + id);
+            }
+        }
+        // The traits only built homes get.
+        for (String id : new String[] {"capital", "landmark", "futuristic"}) {
+            landlordsector.data.HouseTraits.Def d = landlordsector.data.HouseTraits.get(id);
+            expect(d != null && d.builtOnly && d.good && d.desire > 0f, id + ": a good trait only built homes get");
+        }
     }
 
     /** 1.8.0: every kid skill a trait names is in skill_data.csv, and every .skill script class exists. */

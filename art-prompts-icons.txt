@@ -5,6 +5,57 @@ One prompt per icon. New Gemini chat for each. Save as the name on the last line
 art-source/icons/. Claude crops the middle square and shrinks it to 128x128.
 
 ####################################################################################################
+### trait_capital.png  (Capital)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Capital. Show a stately government tower with tall plain banners (no emblems) over a floodlit plaza at night, seen from a home's front step.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_capital.png
+
+####################################################################################################
+### trait_landmark.png  (Landmark)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Landmark. Show a colossal space elevator cable rising from the colony into the clouds, seen past a home's balcony railing at dusk.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_landmark.png
+
+####################################################################################################
+### trait_futuristic.png  (Futuristic)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Futuristic. Show a sleek high-tech home interior wall with chrome panels and soft cyan light strips, a clean retro-futurist console.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_futuristic.png
+
+####################################################################################################
 ### trait_flowers.png  (Blooming)
 
 ICON STYLE (the same for every icon of this set):
@@ -748,7 +799,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Pollen allergy. Show a box of tissues and an inhaler next to a vase of flowers shedding yellow pollen. No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_pollen_allergy.png
 
@@ -765,7 +816,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Sensitive lungs. Show a breathing mask hanging on a hook beside a small humming air purifier. No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_sensitive_lungs.png
 
@@ -1105,7 +1156,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Sickly. Show a bedside table crowded with pill bottles, a thermometer and a glass of water. No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_sickly.png
 
@@ -1275,7 +1326,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Asthma. Show a child's inhaler and a small breathing mask on a nightstand by a dim window (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_asthma.png
 
@@ -1292,7 +1343,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Allergies. Show a box of tissues and a half-eaten sandwich pushed away on a child's lunch tray, a warning sticker (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_allergies.png
 
@@ -1309,7 +1360,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Weak lungs. Show a small oxygen bottle with a clear tube beside a child's bed, a soft monitor light (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_weak_lungs.png
 
@@ -1326,7 +1377,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Hard of hearing. Show a small hearing aid lying on a child's desk next to a school tablet (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_hard_of_hearing.png
 
@@ -1377,7 +1428,7 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: ADHD. Show a messy kid's desk with half-done homework, scattered toys and three things started at once (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_adhd.png
 
@@ -1394,12 +1445,12 @@ ICON STYLE (the same for every icon of this set):
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
 THE ICON: Loner. Show a single chair at the end of a long empty school canteen table, one lunch tray (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_loner.png
 
 ####################################################################################################
-### tenant_neet.png  (NEET)
+### tenant_neet.png  (Homebody)
 
 ICON STYLE (the same for every icon of this set):
 - One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
@@ -1410,8 +1461,8 @@ ICON STYLE (the same for every icon of this set):
 
 WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
 
-THE ICON: NEET. Show a dark bedroom lit only by a glowing game screen, snack wrappers and a closed curtain (a child's trait; show a child's things, never the child). No people in the picture, only their things.
-Mood: grim and unpleasant, a bad trait.
+THE ICON: Homebody. Show a dark bedroom lit only by a glowing game screen, snack wrappers and a closed curtain (a child's trait; show a child's things, never the child). No people in the picture, only their things.
+Mood: neutral and everyday, just how this person lives.
 
 Save it as tenant_neet.png
 

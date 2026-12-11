@@ -1,3 +1,16 @@
+Version 2.0.0 (2026-12-11)
+- New Construction page on the Manage screen: build homes on your own colonies. Pick the size, the building it goes next to, the finish, the sale price, upgrades and furniture from your storage
+- Building costs about half of what the home will be worth. Hazard, hostile markets within 10 light years, the land and the builder change the price. Mining, Refining and the industries speed the work up
+- Build crews: you start with one and can hire four more (150,000, 400,000, 1,000,000 and 4,000,000). Each crew builds one home at a time from its queue
+- Six building companies wait on Eochu Bres, Sindria, Chicomoztoc, Kazeron, Gilead and Kanta's Den. Hire one to work a crew: premium and flawless, cheap and shoddy, fast, or slow and handmade
+- New Desirability bar on every home: how much a colony's families want it, from its size, the place, its traits, Commute, Air and Noise, heat, cold and radiation, upgrades, furniture, comfort, decor and condition. Small colonies want studios most, big ones houses and villas
+- Finished homes go up for sale to the colony's families at the price you set, Bargain to Greedy. Families buy by Desirability and price, and more arrive each month until every family has a home
+- Room for homes by colony size: 2 at size 3, 10 at size 5, 35 at size 8, 100 at size 10, up to 500 with Colonial Hypergrowth
+- Homes for sale don't count against your home limit. Keep one to rent it out instead, or put an empty home on your colony up for sale
+- Too few homes for sale on a colony of size 4 or more lowers its growth, homes to spare raise it, up to 5 either way. This replaces the old homeowner growth bonus. A new LunaLib setting turns the shortage penalty off
+- New house traits only on homes you build: Capital (your AoTD capital), Landmark (a Grand Wonder) and Futuristic (a Vaults of Knowledge megaproject)
+- Removed: NPCs no longer buy homes on your colonies for free, and your colonies no longer have a property agent. Homes NPC families already own there keep paying property tax
+
 Version 1.18.2 (2026-12-10)
 - Fixed: setting a rented home to Free during a lease kept it free until the lease ended. During a lease the rent can now go back up to Normal at once (or up to the rent the tenant signed for, if that was higher); only higher rents wait for the next lease
 

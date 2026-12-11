@@ -2,6 +2,7 @@
 	"ranks":{
 		"lls_property_agent":{"name":"Property Agent"},
 		"lls_tenant_finder":{"name":"Headhunter"},
+		"lls_builder":{"name":"Building Contractor"},
 		"lls_girlfriend":{"name":"Girlfriend"},
 		"lls_boyfriend":{"name":"Boyfriend"},
 		"lls_partner":{"name":"Partner"},
@@ -12,6 +13,7 @@
 		"lls_daughter":{"name":"Daughter"}
 	},
 	"posts":{
+		"lls_builder":{"name":"Building Contractor"},
 		"lls_property_agent":{"name":"Property Agent"},
 		"lls_tenant_finder":{"name":"Headhunter"},
 		"lls_girlfriend":{"name":"Girlfriend"},

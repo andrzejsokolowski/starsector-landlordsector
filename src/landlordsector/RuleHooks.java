@@ -50,6 +50,11 @@ public final class RuleHooks {
     public static final String HOMES_CAP = PREFIX + "homesCap";
     /** True: no limit on homes. */
     public static final String NO_HOME_LIMIT = PREFIX + "noHomeLimit";
+    /** 2.0.0 construction (the author: rules "to improve or detriment built housing time, cost, trait rolls"). */
+    public static final String BUILD_COST = PREFIX + "buildCostMult";
+    public static final String BUILD_TIME = PREFIX + "buildTimeMult";
+    /** Multiplies the chance of bad house traits on homes you build. */
+    public static final String BUILD_FLAWS = PREFIX + "buildFlawMult";
 
     private RuleHooks() {}
 
@@ -149,6 +154,18 @@ public final class RuleHooks {
 
     public static float interestMult() {
         return mult(INTEREST);
+    }
+
+    public static float buildCostMult() {
+        return mult(BUILD_COST);
+    }
+
+    public static float buildTimeMult() {
+        return mult(BUILD_TIME);
+    }
+
+    public static float buildFlawMult() {
+        return mult(BUILD_FLAWS);
     }
 
     /** The most homes the player may own, 0 for no limit, from the LunaLib limit {@code own} (0: no limit). */

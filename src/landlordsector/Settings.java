@@ -77,6 +77,19 @@ public final class Settings {
         }
     }
 
+    /**
+     * 2.0.0 (the author: "not enough housing for demand should lower popgrowth"): on by default; off, a housing shortage
+     * on your colonies costs no growth (homes to spare still add it).
+     */
+    public static boolean housingShortage() {
+        try {
+            Boolean b = LunaSettings.getBoolean(MOD_ID, "lls_housingShortage");
+            return b == null || b;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
     /** 1.7.0: "From your character", "Male" or "Female". */
     public static String playerSex() {
         try {

@@ -4309,6 +4309,783 @@
 			"line": "none now, 1,240 a month at Greedy from the next lease",
 			"when": "The Rent row when the tenant pays nothing now (a Free lease) and you asked for more than the lease allows.",
 			"area": "Rent during a lease (1.18.2)"
+		},
+		{
+			"id": "c2_tab",
+			"version": "2.0.0",
+			"line": "Construction",
+			"when": "The new tab's name on the Manage screen, next to Real estate and Family.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_summary",
+			"version": "2.0.0",
+			"line": "Crews: 2 of 5, 3 homes ordered. Homes for sale: 4. Credits: 1,200,000.",
+			"when": "Top line of the Construction page.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_last",
+			"version": "2.0.0",
+			"line": "Last month: 2 homes sold to families for 640,000, property tax 3,100.",
+			"when": "Second line of the Construction page, in gray.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_modes",
+			"version": "2.0.0",
+			"line": "Build (B) / Crews: 2 (C) / For sale: 4 (S)",
+			"when": "The three tab buttons at the top right of the page, with their keys.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_nocolony",
+			"version": "2.0.0",
+			"line": "You have no colony of size 3 or more to build on. Homes are built on your own colonies.",
+			"when": "Build tab when you have no colony that can have homes.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_row",
+			"version": "2.0.0",
+			"line": "Size 6: 9 of 17 homes, 5 families",
+			"when": "Second line of a colony in the list on the left: homes there (yours, the families' and those being built) out of its room, and families looking.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_head1",
+			"version": "2.0.0",
+			"line": "Newhaven, size 6: room for 17 homes. Families own 6, you own 3, 2 being built.",
+			"when": "First line over the plan for the chosen colony.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_head2",
+			"version": "2.0.0",
+			"line": "5 families are looking for a home, 1 home is for sale. Housing shortage: growth -3.",
+			"when": "Second line over the plan. The last part is red; with homes to spare it reads \"Homes to spare: growth +2.\" in green, and nothing when they match.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_head_tip",
+			"version": "2.0.0",
+			"line": "Each month about 2 families arrive looking for a home, until every family here has one. Each family buys one home up for sale on this colony. / Too few homes for sale lowers growth, homes to spare raise it, up to 5 either way.",
+			"when": "Tooltip on that second line (title: Families and growth). On a size 3 colony it adds \"from size 4\" after \"lowers growth\".",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_labels",
+			"version": "2.0.0",
+			"line": "Size / Next to / Finish / Crew / Price",
+			"when": "Headings of the plan's parts, in gray.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_size_tip",
+			"version": "2.0.0",
+			"line": "How much this colony's families want a small house: 92 of 100, before the rest.",
+			"when": "Tooltip on a size button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_size_no",
+			"version": "2.0.0",
+			"line": "Needs a colony of size 5.",
+			"when": "Tooltip on a size the colony is too small for (the button is grayed out).",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_nb_lines",
+			"version": "2.0.0",
+			"line": "Land and value: x1.12 / Commute: +25 / Security: +5 / Tenant happiness: +3",
+			"when": "Tooltip on a Next to button: what the building does to a home next to it. Its title is \"Mining nearby\" or \"Residential area\".",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_nb_plain",
+			"version": "2.0.0",
+			"line": "A plain residential area.",
+			"when": "Tooltip on the Residential button when it changes nothing.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_finish_basic",
+			"version": "2.0.0",
+			"line": "The plain price. Bad house traits as usual.",
+			"when": "Tooltip on the Basic finish button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_finish_careful",
+			"version": "2.0.0",
+			"line": "Costs 15% more. Bad house traits are half as likely.",
+			"when": "Tooltip on the Careful finish button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_finish_fine",
+			"version": "2.0.0",
+			"line": "Costs 40% more. No bad house traits. One more good trait.",
+			"when": "Tooltip on the Fine finish button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_crew_btn",
+			"version": "2.0.0",
+			"line": "Crew 1 (2 queued)",
+			"when": "A crew button in the plan.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_crew_tip",
+			"version": "2.0.0",
+			"line": "Crew 1: Local builders / Builders from the colony itself: plain work at the plain price. / 2 homes in the queue, free in about 80 days.",
+			"when": "Tooltip on a crew button: its company, the company's perk, and its queue (\"Free now.\" when empty).",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_price_row",
+			"version": "2.0.0",
+			"line": "100% of the value",
+			"when": "Next to the plan's Price arrows (Bargain, Fair, Pricey, Greedy).",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_price_tip",
+			"version": "2.0.0",
+			"line": "What you ask families for the home, as a share of its value. A lower price makes them buy sooner. Families who want a home a lot still buy it at a high price. / You can change it any time on the For sale tab.",
+			"when": "Tooltip on the plan's Price arrows.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_up_head",
+			"version": "2.0.0",
+			"line": "Upgrades, built with the home at 50% of the price",
+			"when": "Heading over the upgrade buttons of the plan.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_up_none",
+			"version": "2.0.0",
+			"line": "None fit this size.",
+			"when": "Under that heading when no upgrade fits the size.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_up_clash",
+			"version": "2.0.0",
+			"line": "Does not go with Toasty.",
+			"when": "Last line of an upgrade button's tooltip when it clashes with one already picked (the button is grayed out).",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_fur_head",
+			"version": "2.0.0",
+			"line": "Furniture from your storage: 1 of 3",
+			"when": "Heading over the furniture buttons: pieces picked out of the home's slots.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_fur_empty",
+			"version": "2.0.0",
+			"line": "Your furniture storage is empty.",
+			"when": "Under that heading when your storage has nothing.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_fur_btn",
+			"version": "2.0.0",
+			"line": "Bookshelf (2)",
+			"when": "A furniture button: the piece and how many you have stored.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_fur_nofit",
+			"version": "2.0.0",
+			"line": "Does not fit a shack.",
+			"when": "Last line of a furniture button's tooltip when the piece doesn't fit the size.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_sheet_title",
+			"version": "2.0.0",
+			"line": "New small house",
+			"when": "Title of the planned home's sheet.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_sheet_value",
+			"version": "2.0.0",
+			"line": "about 210,000",
+			"when": "Its Value row.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_sheet_value_tip",
+			"version": "2.0.0",
+			"line": "What the finished home is worth before its house traits. They roll when it is done and move the value up or down.",
+			"when": "Tooltip on that Value row.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_sheet_rent",
+			"version": "2.0.0",
+			"line": "6,300 a month, if you keep it and rent it out",
+			"when": "Its Rent row.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_sheet_occ",
+			"version": "2.0.0",
+			"line": "Not built yet",
+			"when": "Its Occupancy row.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_ask",
+			"version": "2.0.0",
+			"line": "Asking price: 210,000 (Fair)",
+			"when": "Row under the planned home's sheet.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_ask_tip",
+			"version": "2.0.0",
+			"line": "Bargain price: +15 Desirability for buyers / While families are looking, a 31% chance a month that one buys it. / 5 families look for a home here now.",
+			"when": "Tooltip on the Asking price row. At a price nobody pays, the second line reads \"Nobody buys it at this price.\" in red.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_cost",
+			"version": "2.0.0",
+			"line": "Build cost: 100,000",
+			"when": "Row under the planned home's sheet.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_cost_tip",
+			"version": "2.0.0",
+			"line": "Small house: 100,000 / Hazard 150%: x1.38 / 2 hostile markets within 10 light years: x1.10 / Land: Mining nearby: x0.90 / Fine finish: x1.40 / Halcyon Habitats: x1.40 / Rules: x0.90 / Air-conditioned: +12,000 / Upgrades built with the home cost 50% of their usual price.",
+			"when": "Tooltip on the Build cost row. Lines that change nothing are left out. \"Rules\" is Rule Book's build cost rule.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_work",
+			"version": "2.0.0",
+			"line": "Work: 47 days, after 30 days of crew 1's queue",
+			"when": "Row under the planned home's sheet (the second part only when the crew is busy).",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_work_tip",
+			"version": "2.0.0",
+			"line": "Small house: 60 days of work / Mining: +10% / Heavy Industry: +20% / Industries speed it up by 60% at most. / Chicomoztoc Prefab Combine: x1.60",
+			"when": "Tooltip on the Work row. With no industries it reads \"Mining, Refining and the industries speed up building.\"",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_order",
+			"version": "2.0.0",
+			"line": "Order for 100,000",
+			"when": "The order button under the sheet.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_order_tip",
+			"version": "2.0.0",
+			"line": "Pays now. Crew 1 builds it after the homes already in its queue. Its house traits roll when it is done, and it goes up for sale.",
+			"when": "Tooltip on the order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_own",
+			"version": "2.0.0",
+			"line": "You can only build on your own colonies, size 3 and up.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_size",
+			"version": "2.0.0",
+			"line": "A size 4 colony is too small for a villa. It needs size 5.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_room",
+			"version": "2.0.0",
+			"line": "No room left: a size 6 colony has room for 17 homes.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_clash",
+			"version": "2.0.0",
+			"line": "Air-conditioned does not go with Toasty.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_slots",
+			"version": "2.0.0",
+			"line": "A studio has room for 2 pieces of furniture.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_dupe",
+			"version": "2.0.0",
+			"line": "A home holds one of each piece of furniture.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_stored",
+			"version": "2.0.0",
+			"line": "You have no Bookshelf in your furniture storage.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_fit",
+			"version": "2.0.0",
+			"line": "Bookshelf does not fit a shack.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_no_credits",
+			"version": "2.0.0",
+			"line": "Not enough credits: it costs 100,000.",
+			"when": "Red, next to the grayed-out order button.",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_ordered",
+			"version": "2.0.0",
+			"line": "Ordered: Small house on Newhaven for 100,000. Crew 1 starts on it at once.",
+			"when": "After ordering. With homes already queued: \"It is number 3 in crew 1's queue.\"",
+			"area": "Construction page: Build (2.0.0)"
+		},
+		{
+			"id": "c2_crew_title",
+			"version": "2.0.0",
+			"line": "Crew 1",
+			"when": "Heading of a crew on the Crews tab, with its company between < > arrows.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_crew_idle",
+			"version": "2.0.0",
+			"line": "Idle. Order a home on the Build tab.",
+			"when": "Under a crew with nothing to build.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_crew_arrows_tip",
+			"version": "2.0.0",
+			"line": "Change the company once this crew's queue is empty.",
+			"when": "Tooltip on the company arrows while the crew is building (with the company's name and perk above). When it's free: \"Hire more companies on their worlds: see the list below.\"",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_order_row",
+			"version": "2.0.0",
+			"line": "Small house on Newhaven: 12 of 60 days of work, done in about 37 days.",
+			"when": "A home being built. Homes waiting in the queue: \"Villa on Newhaven: waiting, done in about 160 days.\"",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_cancel",
+			"version": "2.0.0",
+			"line": "Cancel: 100,000 back",
+			"when": "Button on each order.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_cancel_tip",
+			"version": "2.0.0",
+			"line": "Nothing is built yet: you get the full price back. / Its furniture goes back into your storage.",
+			"when": "Tooltip on Cancel. Once started: \"The work has started: you get half the price back.\"",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_cancelled",
+			"version": "2.0.0",
+			"line": "Cancelled: Villa on Newhaven. 1,000,000 back.",
+			"when": "After cancelling. Once started it ends \"back (half: the work had started).\"",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_hire_crew",
+			"version": "2.0.0",
+			"line": "Hire crew 2 for 150,000",
+			"when": "Button under the crews.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_hire_crew_tip",
+			"version": "2.0.0",
+			"line": "Each crew builds one home at a time, so more crews build more homes at once. Each crew can have its own building company.",
+			"when": "Tooltip on that button.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_max_crews",
+			"version": "2.0.0",
+			"line": "You have the most crews there are: 5.",
+			"when": "Instead of the button with five crews.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_hired_crew",
+			"version": "2.0.0",
+			"line": "Hired crew 2 for 150,000. The local builders work it until you pick a company.",
+			"when": "After hiring a crew. Without the money: \"Not enough credits: a new crew costs 400,000.\"",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_companies",
+			"version": "2.0.0",
+			"line": "Building companies",
+			"when": "Heading of the company list on the Crews tab.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_where",
+			"version": "2.0.0",
+			"line": "Works for you / Hire on Sindria for 40,000 / Not in this sector",
+			"when": "Right side of a company row.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_assigned",
+			"version": "2.0.0",
+			"line": "Sindrian Housing Directorate works crew 2 now.",
+			"when": "After switching a crew's company.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_assign_no",
+			"version": "2.0.0",
+			"line": "That company does not work for you. / Crew 1 is still building. Change its company when its queue is empty. / Halcyon Habitats already works crew 1.",
+			"when": "Why a company can't take a crew.",
+			"area": "Construction page: Crews (2.0.0)"
+		},
+		{
+			"id": "c2_sale_none",
+			"version": "2.0.0",
+			"line": "Nothing is for sale. Homes you build go up for sale when they are done, and you can put an empty home on your colony up for sale from the Real estate page.",
+			"when": "For sale tab with nothing for sale.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_sale_row",
+			"version": "2.0.0",
+			"line": "Asks 210,000. 31% chance a month while families are looking.",
+			"when": "Second line of a home for sale. At a price nobody pays: \"Nobody buys it at this price.\" in red.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_sale_price_tip",
+			"version": "2.0.0",
+			"line": "100% of the value. A lower price makes families buy sooner.",
+			"when": "Tooltip on a home's price arrows.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_details_tip",
+			"version": "2.0.0",
+			"line": "Opens the home on the Real estate page: its upgrades, furniture and repairs.",
+			"when": "Tooltip on Details.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_keep_tip",
+			"version": "2.0.0",
+			"line": "Takes it off the market so you can rent it out. Kept homes count against your home limit.",
+			"when": "Tooltip on Keep it.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_open_failed",
+			"version": "2.0.0",
+			"line": "If the Real estate page didn't open, its tab is at the top of the Manage screen.",
+			"when": "If Details can't switch pages.",
+			"area": "Construction page: For sale (2.0.0)"
+		},
+		{
+			"id": "c2_status",
+			"version": "2.0.0",
+			"line": "For sale: 210,000 (Fair)",
+			"when": "Second line of a home for sale in the Real estate list.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_rent_none",
+			"version": "2.0.0",
+			"line": "none while it is for sale",
+			"when": "Rent row of a home for sale.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_occ",
+			"version": "2.0.0",
+			"line": "For sale at Fair, 210,000, 31% chance a month",
+			"when": "Occupancy row of a home for sale (\", nobody wants it at this price\" when nobody buys at that price).",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_built_for",
+			"version": "2.0.0",
+			"line": "Built for 100,000",
+			"when": "The row that says \"Bought for\" on homes you bought.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_price_tip_re",
+			"version": "2.0.0",
+			"line": "What you ask, as a share of the home's value: Bargain 80%, Fair 100%, Pricey 125%, Greedy 150%. A lower price makes families buy sooner. Families who want a home a lot still buy it at a high price.",
+			"when": "Tooltip on the Price arrows that replace the Rent arrows on a home for sale.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_keep_tip_re",
+			"version": "2.0.0",
+			"line": "Takes the home off the market so you can rent it out. Kept homes count against your home limit, homes for sale don't.",
+			"when": "Tooltip on Keep it (replaces Sell on a home for sale).",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_putup_tip",
+			"version": "2.0.0",
+			"line": "On your colonies, homes sell to the colony's families, not to a broker. The more they want a home (its Desirability) and the lower your price, the sooner one of them buys it. The furniture goes with the home.",
+			"when": "Tooltip on Put up for sale (replaces Sell on homes on your colonies).",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_tenants_tab",
+			"version": "2.0.0",
+			"line": "This home is up for sale, so no tenants move in. Keep it to rent it out.",
+			"when": "Tenants tab of a home for sale.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_putup_done",
+			"version": "2.0.0",
+			"line": "Leafy Cottage on Newhaven is up for sale. The colony's families buy by its Desirability and your price.",
+			"when": "After Put up for sale.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_putup_no",
+			"version": "2.0.0",
+			"line": "It is already up for sale. / The colony is gone. / Only homes on your own colonies can be sold to their families. / You live there. / Jana Okoye lives there. Wait until the home is empty. / Pay off the mortgage first.",
+			"when": "Why a home can't go up for sale (tooltip and message).",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_keep_done",
+			"version": "2.0.0",
+			"line": "Leafy Cottage on Newhaven is off the market. You are advertising for tenants.",
+			"when": "After Keep it.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_keep_no",
+			"version": "2.0.0",
+			"line": "You already keep 5 homes, the most your settings allow. Homes for sale don't count.",
+			"when": "Why a home can't come off the market.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_sell_no",
+			"version": "2.0.0",
+			"line": "On your colonies, homes sell to the colony's families. Put it up for sale.",
+			"when": "Why the broker sale is gone on your colonies.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_news_built",
+			"version": "2.0.0",
+			"line": "Built: Leafy Cottage on Newhaven. It is up for sale at Fair.",
+			"when": "Intel message when a home is done.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_news_stopped",
+			"version": "2.0.0",
+			"line": "Building stopped: Newhaven is no longer your colony. 50,000 of the small house's price came back.",
+			"when": "Intel message when you lose a colony with homes being built there.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_sold",
+			"version": "2.0.0",
+			"line": "Sold: Leafy Cottage on Newhaven to a family for 210,000.",
+			"when": "Line in the monthly Real estate message when a family buys a home.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_log_built",
+			"version": "2.0.0",
+			"line": "Built by Local builders for 100,000. Up for sale at Fair.",
+			"when": "First line in a built home's log.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_log_putup",
+			"version": "2.0.0",
+			"line": "Up for sale at Fair. / Taken off the market. Advertising for tenants.",
+			"when": "Home log lines for Put up for sale and Keep it.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_growth",
+			"version": "2.0.0",
+			"line": "Housing shortage / Homes to spare",
+			"when": "The source names on a colony's growth tooltip.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_luna",
+			"version": "2.0.0",
+			"line": "Housing shortage slows growth: On your colonies, too few homes for the families looking for one lowers growth. Homes to spare raise it either way.",
+			"when": "New LunaLib setting (Construction section), on by default.",
+			"area": "Real estate page and messages (2.0.0)"
+		},
+		{
+			"id": "c2_d_row",
+			"version": "2.0.0",
+			"line": "Desirability",
+			"when": "New bar on every home sheet, under Security.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_d_size",
+			"version": "2.0.0",
+			"line": "Small house: 92 (families on a size 6 colony want small houses most)",
+			"when": "First line of its tooltip.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_d_parts",
+			"version": "2.0.0",
+			"line": "Location A: +11 / Capital: +15 / Leaky: -8 / Dirty (a repair cleans it off): -3 / Commute B: +2 / Hot: -4 / 2 upgrades: +6 / 1 piece of furniture: +2 / Comfort 62: +2 / Decor 30: +3 / Condition 80%: -4",
+			"when": "The parts in the tooltip, each shown only when it changes the score.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_d_clamp",
+			"version": "2.0.0",
+			"line": "Desirability stays between 0 and 100.",
+			"when": "In the tooltip when the parts add up past either end.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_d_end",
+			"version": "2.0.0",
+			"line": "How much the families of this colony want the home. On your colonies, the more they want it, the sooner one of them buys it. The price you ask changes that too.",
+			"when": "Last line of the tooltip.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_d_gone",
+			"version": "2.0.0",
+			"line": "The colony is gone. / Condemned: nobody wants it until it is repaired.",
+			"when": "The tooltip for a home on a lost colony or a condemned one.",
+			"area": "Desirability (2.0.0)"
+		},
+		{
+			"id": "c2_t_names",
+			"version": "2.0.0",
+			"line": "Capital / Landmark / Futuristic",
+			"when": "New house traits, only on homes you build: on your capital (AoTD Seats of Power), next to a Grand Wonder, or on a colony with a megaproject (AoTD Vaults of Knowledge).",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_t_words",
+			"version": "2.0.0",
+			"line": "Capitol, Crown, Regent, Senate / Wonder, Monument, Vista, Grand / Chrome, Neon, Future, Quantum",
+			"when": "Words those traits give home names (\"Crown Cottage\").",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_post",
+			"version": "2.0.0",
+			"line": "Building Contractor",
+			"when": "The company person's post in the comm directory.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_greet",
+			"version": "2.0.0",
+			"line": "Selene Achterberg, Halcyon Habitats. We build homes people dream about. Our margins reflect that.",
+			"when": "Greeting when you open a company person's comm link (each has a pitch).",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_hire_opt",
+			"version": "2.0.0",
+			"line": "Hire Halcyon Habitats for 600,000",
+			"when": "Dialog option (its tooltip is the company's perk).",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_hired",
+			"version": "2.0.0",
+			"line": "You paid 600,000. Halcyon Habitats works for you now. Put them on a build crew from the Construction page of the Manage screen.",
+			"when": "After hiring a company.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_local",
+			"version": "2.0.0",
+			"line": "Local builders: Builders from the colony itself: plain work at the plain price.",
+			"when": "The company every crew starts with.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_halcyon",
+			"version": "2.0.0",
+			"line": "Halcyon Habitats (Eochu Bres): Premium homes: almost never a flaw, often roomy and spotless. Their profit makes every home 40% dearer. / We build homes people dream about. Our margins reflect that.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_sindria",
+			"version": "2.0.0",
+			"line": "Sindrian Housing Directorate (Sindria): Cheap and quick: homes cost 30% less, but flaws are twice as common. / The Directorate builds to the Supreme Executor's standard. Fast, and cheap.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_chico",
+			"version": "2.0.0",
+			"line": "Chicomoztoc Prefab Combine (Chicomoztoc): Factory-made homes: built 60% faster at the plain price. / Our homes come off the line in sections. Bolt them together and move in.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_kazeron",
+			"version": "2.0.0",
+			"line": "Kazeron Civic Works (Kazeron): Solid work, a little faster: fewer flaws for 10% more. / Civic Works has housed the League for two cycles. We know what lasts.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_gilead",
+			"version": "2.0.0",
+			"line": "Gilead Stonewrights (Gilead, Brother Amos): Built by hand: slow, 20% dearer, few flaws, and often gardens and flowers. / We build slowly, with our hands, as a home should be built.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c2_co_den",
+			"version": "2.0.0",
+			"line": "Den Salvage Builders (Kanta's Den): Salvaged parts: homes cost almost half, but flaws are three times as common. / Hull plating makes fine walls. Mostly airtight. Cash up front.",
+			"when": "Company perk / pitch.",
+			"area": "New house traits and building companies (2.0.0)"
 		}
 	]
 }

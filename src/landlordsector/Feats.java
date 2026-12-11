@@ -71,8 +71,11 @@ public final class Feats {
         Set<String> worlds = new HashSet<>();
         int homes = 0;
         for (Property p : pf.properties()) {
-            homes++;
-            worlds.add(p.marketId);
+            // 2.0.0: homes up for sale on your colonies are stock, not homes you keep (no limit on how many you build).
+            if (!p.forSale) {
+                homes++;
+                worlds.add(p.marketId);
+            }
             if ("estate".equals(p.tierId)) mark("estate");
             if (p.condemned) mark("condemned");
             atLeast("furniture", p.furnitureCount());

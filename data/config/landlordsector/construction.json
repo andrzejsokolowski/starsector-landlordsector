@@ -1,0 +1,102 @@
+{
+	# 2.0.0 construction (author, 2026-12-11): you build homes on your own colonies from the Construction page of
+	# the Manage screen, then sell them to the colony's families or keep them to rent out.
+
+	# Homes a colony has room for, by colony size (the author's table; 4, 6, 7 and 9 filled in between). Sizes above
+	# the last one use the last number, sizes below the first have no room.
+	"room":{"3":2, "4":5, "5":10, "6":17, "7":25, "8":35, "9":60, "10":100, "11":150, "12":200, "13":500},
+
+	# Cost of a home: the size's middle price (tiers.json) times buildShare, then times the colony's hazard, the
+	# hostile markets nearby, the land next to the chosen building, the finish and the builder.
+	"buildShare":0.5,
+	# Each 100% hazard above 100% adds this much to the cost (300% hazard: x2.5). Below 100% it lowers it, to at most
+	# hazardFloor.
+	"hazardCost":0.75,
+	"hazardFloor":0.75,
+	# Every market hostile to you within hostileRange light years adds hostileCost, up to hostileMax.
+	"hostileRange":10,
+	"hostileCost":0.05,
+	"hostileMax":0.5,
+	# Upgrades built with the home cost this share of their usual price.
+	"upgradeShare":0.5,
+
+	# Days of work per home size, before the colony's industries and the builder's speed.
+	"days":{"shack":30, "studio":45, "small_house":60, "house":90, "villa":120, "estate":180},
+	# Colony buildings that speed up the work (the author: "refining, heavy industry, light industry and mining should
+	# all count somewhat"): each adds its share to the speed, up to speedMax. Ids first, then the industry tags.
+	"speedIds":{
+		"mining":0.1, "refining":0.15, "lightindustry":0.1, "heavyindustry":0.2, "orbitalworks":0.3,
+		"aotd_extractive_operation":0.1, "aotd_mining_megaplex":0.15, "aotd_plasma_harvester":0.1,
+		"aotd_smelting":0.15, "aotd_crystalizator":0.15, "aotd_enrichment_facility":0.15,
+		"aotd_light_production":0.1, "aotd_hightech_industry":0.1, "aotd_commercial_manu":0.1,
+		"aotd_civilian_heavy_prod":0.2, "triheavy":0.3, "hegeheavy":0.3, "aotd_macro_industrial_complex":0.35,
+		"yunru_heavyindustry":0.2
+	},
+	"speedTags":{"heavyindustry":0.2, "lightindustry":0.1, "mining":0.1, "refining":0.15},
+	"speedMax":0.6,
+
+	# Build crews: you start with one. The next ones cost these, in order (the author: 150k, 400k, 1 million, 4 million).
+	"crewPrices":[150000, 400000, 1000000, 4000000],
+
+	# The finish you pay for when you plan a home: cost multiplier, bad trait chance and extra good trait rolls.
+	"finishes":[
+		{"id":"basic", "name":"Basic", "cost":1.0, "badTraits":1.0, "goodRolls":0},
+		{"id":"careful", "name":"Careful", "cost":1.15, "badTraits":0.5, "goodRolls":0},
+		{"id":"fine", "name":"Fine", "cost":1.4, "badTraits":0.0, "goodRolls":1}
+	],
+
+	# Sale prices: share of the home's value, and the points it adds to or takes from Desirability for buyers.
+	"prices":[
+		{"id":"bargain", "name":"Bargain", "mult":0.8, "desire":15},
+		{"id":"fair", "name":"Fair", "mult":1.0, "desire":0},
+		{"id":"pricey", "name":"Pricey", "mult":1.25, "desire":-15},
+		{"id":"greedy", "name":"Greedy", "mult":1.5, "desire":-30}
+	],
+
+	# Desirability, 0 to 100: one number for how much the colony's families want a home.
+	"desire":{
+		# By home size, shack to estate, on a colony whose families want small houses most (the author's graph).
+		"curve":[15, 61, 92, 82, 53, 7],
+		# Sizes further from the most wanted one than the curve reaches.
+		"beyond":3,
+		# The most wanted home size by colony size: small colonies want studios, big ones houses and villas.
+		"peak":{"3":1, "5":2, "7":3, "9":4},
+		# The location multiplier (price of the place): points per doubling, at most locationMax either way.
+		"location":15,
+		"locationMax":30,
+		# House traits: good, bad, and bad ones a repair cleans off (Graffiti, Dirty).
+		"goodTrait":5,
+		"badTrait":-8,
+		"markTrait":-3,
+		# Commute, Air and Noise: points per score point above or below 50 (a C), each.
+		"env":0.1,
+		# Each step of heat, cold or radiation.
+		"level":-4,
+		# Each upgrade and each piece of furniture.
+		"upgrade":3,
+		"furniture":2,
+		# Comfort above or below 50, and decor: points per point, at most 10 each.
+		"comfort":0.2,
+		"decor":0.1,
+		"statMax":10,
+		# Points lost at 0% condition (half at 50%).
+		"condition":20
+	},
+
+	# NPC buyers: the monthly chance a home sells is saleChance x (Desirability with the price, out of 100) to the
+	# power salePower. One family buys one home.
+	"saleChance":0.35,
+	"salePower":1.5,
+
+	# Families looking for a home: each month this share of the colony's room arrives (at least one), until every
+	# family has a home.
+	"arrivals":0.1,
+
+	# Growth from housing (the author: too little housing lowers growth, too much raises it): up to growthMax either way,
+	# reached when the homes for sale and the families looking differ by growthScale of the room (at least
+	# growthMinGap homes). No shortage penalty below shortageFromSize.
+	"growthMax":5,
+	"growthScale":0.5,
+	"growthMinGap":4,
+	"shortageFromSize":4
+}

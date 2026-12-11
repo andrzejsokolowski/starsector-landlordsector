@@ -13,6 +13,9 @@
 	"adjectives":["Gentle", "Humble", "Golden", "Silver", "Crooked", "Lucky", "Quiet", "Amber", "Copper", "Ivory",
 		"Hollow", "Velvet", "Lantern", "Starry", "Sunny", "Distant", "Brass", "Cobalt", "Willow", "Crimson"],
 	"byTrait":{
+		"capital":["Capitol", "Crown", "Regent", "Senate"],
+		"landmark":["Wonder", "Monument", "Vista", "Grand"],
+		"futuristic":["Chrome", "Neon", "Future", "Quantum"],
 		"flowers":["Blossom", "Floral", "Primrose", "Meadow"],
 		"garden":["Green", "Leafy", "Ivy", "Orchard"],
 		"ocean_view":["Tidal", "Azure", "Coral", "Breakwater"],

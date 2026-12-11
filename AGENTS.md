@@ -253,6 +253,26 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   it, so 90% off never makes buy-renovate-sell a money loop (`checkRuleHooks1170` flips every tier at 10% and must
   lose money). Partners at home are not tenants for the happiness rules.
 
+- 2.0.0 construction (the LLS ticket "Construction: build homes on your colonies, sell them to NPCs by Desirability";
+  the author's design answers are on it): your own colonies list nothing and have no property agent
+  (`MarketRules.listings`, `Agents.sells`); the free NPC sales of 1.x are gone. `Builds` holds the rules, `Construction`
+  (in `Portfolio.construction`, saved) the crews, `crewCompany`, `Order`s, hired companies and `families` per colony.
+  Numbers in construction.json (`data/BuildTable`: room by size, cost parts, days, speed by industry id/tag, crew
+  prices, finishes, sale prices, the Desirability curve and weights, sale chance, arrivals, growth). Companies in
+  builders.json (`data/BuilderDefs`, `Builders` places one person each in its market's comm directory, rules.csv
+  `lls_builder_*`, `LLS_BuilderOptions` / `LLS_HireBuilder`, post `lls_builder`); one company per crew, the local
+  builders on any number. `Builds.daily` (from `TenantDaily.runDay`) works the first order of each crew and
+  `finish`es it into a `Property` with `built` and `forSale` (rolled with `HouseTraits.rollBuilt`: builder boost, flaw
+  chance, extra good rolls, `builtOnly` / `anyIndustry` traits Capital, Landmark, Futuristic). `Builds.month` (from
+  `MonthlyTick`) adds families (`arrivalsFor` up to `familyTarget`), sells homes for sale by `saleChance`
+  (`Desirability` + the price's points) into `npcHomes`, and pays property tax. Homes for sale never count against the
+  home limit (`Portfolio.keptCount`), take no tenants, and on your colonies the broker sale is replaced by Put up for
+  sale / Keep it. `HomeownerScript` keeps the homeowner stability and gives growth from `Builds.growth` (the LunaLib
+  switch `lls_housingShortage`). Rule Book hooks `$lls_rb_buildCostMult`, `buildTimeMult`, `buildFlawMult`. Manage
+  page `manage/ConstructionPage` (page id `landlordsector_construction`: Build, Crews, For sale; scrolling blocks as
+  on the Family page; the plan's sheet is the normal home sheet with the new Desirability bar). The three new trait
+  icons are placeholders until painted (`icons.py` has their prompts). Checks: `checkConstruction200` in both files.
+
 ## Known limits
 
 - The portfolio classes are in the save, so removing the mod mid-game breaks that save.

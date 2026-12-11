@@ -35,11 +35,17 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         landlordsector.data.Services.load(Global.getSettings().getMergedJSON(landlordsector.data.Services.PATH));
         landlordsector.data.Worlds.load(Global.getSettings().getMergedJSON(landlordsector.data.Worlds.PATH));
         Kids.load(Global.getSettings().getMergedJSON(Kids.EVENTS_PATH));
+        landlordsector.data.BuildTable.load(Global.getSettings().getMergedJSON(landlordsector.data.BuildTable.PATH));
+        landlordsector.data.BuilderDefs.load(
+                Global.getSettings().getMergedJSON(landlordsector.data.BuilderDefs.PATH));
         Art.loadFurnitureIcons();
         Manage.addPage(Settings.MOD_ID, "Real estate", new Color(200, 170, 80), new RealEstatePage());
         // 1.16.0 (LLS-46, from Landlordsector Renewed): the family has its own page next to Real estate.
         Manage.addPage(landlordsector.manage.FamilyPage.PAGE_ID, "Family", new Color(200, 170, 80),
                 new landlordsector.manage.FamilyPage());
+        // 2.0.0 (the author: "a dedicated screen under manage that lets you pick a planet to build on").
+        Manage.addPage(landlordsector.manage.ConstructionPage.PAGE_ID, "Construction", new Color(200, 170, 80),
+                new landlordsector.manage.ConstructionPage());
     }
 
     @Override
@@ -59,6 +65,8 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         p.agentsSeeded = true;
         Finders.place(random);
         p.findersSeeded = true;
+        Builders.place(random);
+        upgradeTo200(p);
         upgradeTo030(p, random);
         upgradeTo040(p);
         upgradeTo050(p, random);
@@ -75,6 +83,20 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
                 Kids.refreshPortrait(c);
             }
         }
+    }
+
+    /**
+     * 2.0.0: your colonies no longer list homes (you build them), so their lists from older saves go, and every colony
+     * of yours starts with no families looking (they arrive month by month). Public for the headless check.
+     */
+    public static void upgradeTo200(Portfolio p) {
+        if (p.upgraded200) return;
+        p.upgraded200 = true;
+        p.listings().entrySet().removeIf(e -> {
+            com.fs.starfarer.api.campaign.econ.MarketAPI m = Global.getSector().getEconomy().getMarket(e.getKey());
+            return m != null && MarketRules.isOwn(m);
+        });
+        p.construction();
     }
 
     /**
