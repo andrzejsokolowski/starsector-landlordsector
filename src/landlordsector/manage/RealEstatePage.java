@@ -1040,66 +1040,92 @@ public class RealEstatePage implements ManagePage {
 
         // ---- Finders ----
 
+        /**
+         * 2.5.0 (the author's mock: "I want headhunters to display here like tenants do, with their own cards and tooltips
+         * for what they do. Some greyed out if not contacted yet"): every headhunter in this game as a card with a
+         * portrait, the hired ones first. One you have not hired is gray, and where to find them is in the tooltip of its
+         * button: you hire them only by talking to them on their world.
+         */
         private void buildFinders() {
-            List<Finders.State> hired = Finders.hired();
-            float rx = rightX();
-            float cw = contentWidth(rightW());
-            if (hired.isEmpty()) {
-                text("You have hired no headhunters. Each works out of one market's comm directory:", 10f, TOP + 10f,
-                        width - 20f);
-                float y = TOP + 36f;
-                for (FinderDefs.Def d : FinderDefs.all()) {
-                    com.fs.starfarer.api.campaign.econ.MarketAPI m = Finders.homeMarket(d);
-                    if (m == null) continue;
-                    String line = d.name() + " on " + m.getName() + ": " + d.perk;
-                    text(line, 20f, y, width - 40f);
-                    tipColored(20f, y, width - 40f, 18f, d.name(), landlordsector.ui.Tips.headhunter(d));
-                    y += 20f;
-                }
+            List<FinderDefs.Def> list = new ArrayList<>();
+            for (FinderDefs.Def d : FinderDefs.all()) {
+                Finders.State s = Finders.byFlag(d.id);
+                if ((s != null && s.hired) || Finders.homeMarket(d) != null) list.add(d);
+            }
+            if (list.isEmpty()) {
+                text("There are no headhunters in this sector.", Misc.getGrayColor(), 10f, TOP + 10f, width - 20f);
                 return;
             }
-            Finders.State chosen = null;
-            for (Finders.State s : hired) if (s.id.equals(selectedFinder)) chosen = s;
-            if (chosen == null) chosen = hired.get(0);
-            selectedFinder = chosen.id;
-            int[] range = pageRange(hired.size());
-            for (int i = range[0]; i < range[1]; i++) {
-                Finders.State s = hired.get(i);
-                FinderDefs.Def d = s.def();
-                float y = rowY(i, range[0]);
-                area("finder:" + s.id, 8f, y, LIST_W, ROW_H, s == chosen);
-                text(d.name(), Misc.getHighlightColor(), 18f, y + 5f, LIST_W - 20f);
-                text(s.searching ? "Searching, " + Math.max(1, Math.round(s.daysLeft())) + " days left" : "Ready",
-                        s.searching ? Misc.getGrayColor() : Misc.getPositiveHighlightColor(), 18f, y + 25f, LIST_W - 20f);
+            list.sort((a, b) -> Boolean.compare(!hiredFinder(a), !hiredFinder(b)));
+            float w = Math.min(width - 16f, 920f);
+            int perPage = Math.max(1, (int) ((height - TOP - 44f) / (FINDER_H + 6f)));
+            int pages = Math.max(1, (list.size() + perPage - 1) / perPage);
+            page = Math.max(0, Math.min(page, pages - 1));
+            if (pages > 1) {
+                float fy = height - 36f;
+                button("prev", "<", 8f, fy, 40f, 28f, page > 0);
+                label("Page " + (page + 1) + " of " + pages, Misc.getTextColor(), 52f, fy, LIST_W - 88f, 28f,
+                        Alignment.MID, Fonts.DEFAULT_SMALL);
+                button("next", ">", 8f + LIST_W - 40f, fy, 40f, 28f, page < pages - 1);
             }
-            FinderDefs.Def d = chosen.def();
-            portrait(chosen.person != null ? chosen.person.getPortraitSprite() : null, rx, TOP, 86f);
-            title(d.name(), rx + 98f, TOP, cw - 98f);
+            int first = page * perPage, last = Math.min(list.size(), first + perPage);
+            for (int i = first; i < last; i++) finderCard(list.get(i), 8f, TOP + (i - first) * (FINDER_H + 6f), w);
+        }
+
+        private static final float FINDER_H = 66f;
+
+        private boolean hiredFinder(FinderDefs.Def d) {
+            Finders.State s = Finders.byFlag(d.id);
+            return s != null && s.hired;
+        }
+
+        /** One headhunter's card: portrait, name and world, what they find, likely traits, and Search or where to hire. */
+        private void finderCard(FinderDefs.Def d, float x, float y, float w) {
+            Finders.State s = Finders.byFlag(d.id);
+            boolean hired = s != null && s.hired;
+            box(x, y, w, FINDER_H);
+            portrait(s != null && s.person != null ? s.person.getPortraitSprite() : null, x + 6f, y + 6f, 54f);
+            float tx = x + 68f, bw = 220f, hw = w - 80f - bw;
             com.fs.starfarer.api.campaign.econ.MarketAPI home = Finders.homeMarket(d);
-            text("Headhunter" + (home != null ? " from " + home.getName() : "") + ". " + d.perk, rx + 98f, TOP + 28f,
-                    cw - 98f);
-            tipColored(rx + 98f, TOP + 28f, cw - 98f, 18f, d.name(), landlordsector.ui.Tips.headhunter(d));
-            text("Brings " + d.tenants + " screened tenants in " + Math.round(d.days) + " days.", Misc.getGrayColor(),
-                    rx + 98f, TOP + 48f, cw - 98f);
-            float y = TOP + 100f;
-            if (chosen.searching) {
-                text("Searching. Back in " + Math.max(1, Math.round(chosen.daysLeft())) + " days.", rx, y, cw);
+            String head = d.name() + (home != null ? " - " + home.getName() : "");
+            com.fs.starfarer.api.ui.LabelAPI nl = text(head, hired ? Misc.getHighlightColor() : Misc.getGrayColor(), tx,
+                    y + 4f, hw);
+            float nw = Math.min(hw, nl.computeTextWidth(head) + 4f);
+            String letter = TenantRules.wealthLetter(landlordsector.data.TenantTraits.baseWealth(d.profile) + d.wealthShift);
+            String wl = PropertyStats.graded("Wealth", letter);
+            com.fs.starfarer.api.ui.LabelAPI wlab = text(wl, Misc.getGrayColor(), tx + nw + 14f, y + 4f,
+                    Math.max(40f, hw - nw - 14f));
+            if (hired) {
+                wlab.setHighlight("[" + letter + "]");
+                wlab.setHighlightColors(Misc.getHighlightColor());
+            }
+            text(d.perk, hired ? Misc.getTextColor() : Misc.getGrayColor(), tx, y + 23f, hw);
+            tipColored(tx, y + 4f, hw, 38f, d.name(), landlordsector.ui.Tips.headhunter(d));
+            // The traits they bring more often, as icons (names until every icon is in).
+            List<Object[]> traits = new ArrayList<>();
+            for (String id : d.traitBoost.keySet()) {
+                landlordsector.data.TenantTraits.Def t = landlordsector.data.TenantTraits.get(id);
+                if (t != null) traits.add(new Object[] {t.name, t.good, t.name, landlordsector.ui.Tips.tenantTrait(t),
+                        traitIcon(t.id)});
+            }
+            if (tenantIconsReady()) traitRow(traits, tx, y + 43f, 18f, hw);
+            else coloredRow(traits, tx, y + 44f, hw);
+            float bx = x + w - 8f - bw;
+            if (!hired) {
+                button("hirefinder:" + d.id, "Hire on " + (home != null ? home.getName() : "their world"), bx, y + 8f,
+                        bw, 28f, false);
+                tip(bx, y + 8f, bw, 28f, d.name(), "Talk to " + d.name() + " in the comm directory of "
+                        + (home != null ? home.getName() : "their world") + " to hire them for "
+                        + Misc.getDGSCredits(d.hire) + ".");
+            } else if (s.searching) {
+                int days = Math.max(1, Math.round(s.daysLeft()));
+                button("search:" + s.id, "Searching: " + days + (days == 1 ? " day left" : " days left"), bx, y + 8f,
+                        bw, 28f, false);
             } else {
-                button("search:" + chosen.id, "Start a search for " + Misc.getDGSCredits(d.search), rx, y, 300f, 28f,
+                button("search:" + s.id, "Search for " + Misc.getDGSCredits(d.search), bx, y + 8f, bw, 28f,
                         Actions.credits() >= d.search);
             }
-            float oy = y + 50f;
-            text("Other headhunters", Misc.getGrayColor(), rx, oy, cw);
-            oy += 22f;
-            for (FinderDefs.Def o : FinderDefs.all()) {
-                Finders.State os = Finders.byFlag(o.id);
-                if (os != null && os.hired) continue;
-                com.fs.starfarer.api.campaign.econ.MarketAPI m = Finders.homeMarket(o);
-                if (m == null || oy > height - 30f) continue;
-                text(o.name() + " on " + m.getName() + ": " + o.perk, rx, oy, cw);
-                tipColored(rx, oy, cw, 18f, o.name(), landlordsector.ui.Tips.headhunter(o));
-                oy += 20f;
-            }
+            text(d.tenants + " tenants in " + Math.round(d.days) + " days", Misc.getGrayColor(), bx, y + 42f, bw);
         }
 
         // ---- Actions ----

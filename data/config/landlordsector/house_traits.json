@@ -28,6 +28,8 @@
 		{"id":"paradise", "name":"Paradise", "good":true, "weight":20, "builtOnly":true, "anyIndustry":["aotd_garden_of_elysium"], "price":1.15, "comfort":10, "decor":6, "happiness":8, "health":6, "desire":18, "env":{"air":20,"noise":10}, "tags":["garden","flowers","plants","view"]},
 		{"id":"scholarly", "name":"Scholarly", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_persean_university"], "price":1.06, "happiness":4, "kids":{"happiness":8}, "desire":8, "tags":["quiet","history"]},
 		{"id":"otherworldly", "name":"Otherworldly", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_charon_ferry"], "price":1.08, "decor":8, "happiness":-2, "health":-2, "desire":6},
+		# 2.5.0: on every home the Sephiran builders make (builders.json "signature"), never rolled (weight 0).
+		{"id":"sephiran", "name":"Sephiran", "good":true, "weight":0, "builtOnly":true, "price":1.12, "comfort":8, "decor":6, "security":8, "wear":0.6, "desire":8, "tags":["tech"]},
 		{"id":"guarded", "name":"Guarded", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_hexagon"], "price":1.05, "security":12, "desire":6, "tags":["police"]},
 		{"id":"pioneering", "name":"Pioneering", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_nova_exploraria"], "price":1.04, "happiness":3, "desire":5, "tags":["busy","view"]},
 		{"id":"industrious", "name":"Industrious", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["nidavelir_complex"], "price":1.06, "happiness":2, "desire":5, "env":{"noise":-10}, "tags":["busy","tech"]},

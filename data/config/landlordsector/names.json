@@ -16,6 +16,7 @@
 		"capital":["Capitol", "Crown", "Regent", "Senate"],
 		"landmark":["Wonder", "Monument", "Vista", "Grand"],
 		"futuristic":["Chrome", "Neon", "Future", "Quantum"],
+		"sephiran":["Sephiran", "Conclave", "Starkeep", "Lattice"],
 		"paradise":["Paradise", "Elysian", "Eden", "Garden"],
 		"scholarly":["Scholar", "Library", "Lecture", "Ivy"],
 		"otherworldly":["Twilight", "Veil", "Hollow", "Shade"],

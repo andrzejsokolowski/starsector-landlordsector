@@ -771,7 +771,10 @@ public class ConstructionPage implements ManagePage {
             out.add(new Block(26f, 4f, y -> title("Building companies", x, y, w)));
             List<BuilderDefs.Def> all = new ArrayList<>();
             all.add(BuilderDefs.local());
-            all.addAll(BuilderDefs.all());
+            // 2.5.0: companies from mods you don't have (no world for them) are left out.
+            for (BuilderDefs.Def d : BuilderDefs.all()) {
+                if (Builders.isHired(d.id) || Builders.homeMarket(d) != null) all.add(d);
+            }
             for (BuilderDefs.Def d : all) out.add(new Block(60f, 4f, y -> companyRow(d, x, y, w)));
             layOut(out, x, w, TOP, height - 10f);
         }

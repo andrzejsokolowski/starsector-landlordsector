@@ -470,6 +470,27 @@ public final class Builds {
         return BuilderDefs.level(Portfolio.get().construction().companyHomes(id));
     }
 
+    /**
+     * 2.5.0 (the author: "override the uaf rules to make it buildable only with the crew"): true when the company that
+     * unlocks this industry works for you at its unlock level (the Auroran builders at Trusted: the Interplanetary
+     * Confectionery).
+     */
+    public static boolean unlocked(String industryId) {
+        BuilderDefs.Def d = BuilderDefs.unlocking(industryId);
+        if (d == null || !Builders.isHired(d.id)) return false;
+        return BuilderDefs.levelIndex(Portfolio.get().construction().companyHomes(d.id)) >= d.unlockLevel;
+    }
+
+    /** Why that industry can't be built yet: "Needs Auroran Civic Engineering working for you at Trusted (15 homes)." */
+    public static String unlockReason(String industryId) {
+        BuilderDefs.Def d = BuilderDefs.unlocking(industryId);
+        if (d == null) return "Needs a building company that holds the permit.";
+        List<BuilderDefs.Level> lv = BuilderDefs.levels();
+        BuilderDefs.Level need = d.unlockLevel - 1 < lv.size() ? lv.get(d.unlockLevel - 1) : null;
+        String level = need != null ? " at " + need.name + " (" + need.homes + " homes built for you)" : "";
+        return "Needs " + d.name + " working for you" + level + ".";
+    }
+
     /** "10% cheaper, 10% faster, 15% fewer flaws" for a level. */
     public static String levelPerk(BuilderDefs.Level l) {
         List<String> parts = new ArrayList<>();
@@ -903,6 +924,11 @@ public final class Builds {
         p.traits = HouseTraits.rollBuilt(Tenants.conditions(m), industries, climate.id, climate == Climate.STATION,
                 t.index, world != null ? world.traits : null, company.traitBoost, bad,
                 finish.goodRolls + company.goodRolls, random);
+        // 2.5.0: a company's own mark (every home the Sephiran builders make is Sephiran).
+        if (company.signature != null && HouseTraits.get(company.signature) != null
+                && !p.traits.contains(company.signature)) {
+            p.traits.add(company.signature);
+        }
         p.neighbor = o.neighbor;
         for (String id : o.upgrades()) {
             Installed i = Installed.done(id);

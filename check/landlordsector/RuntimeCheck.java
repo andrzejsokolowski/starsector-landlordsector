@@ -1681,6 +1681,46 @@ public final class RuntimeCheck {
         // 2.4.0 (the author: "Once a group is your contractor, they never leave"): a year on, they still work for you.
         for (int i = 0; i < 12; i++) month(tick);
         expect(Builders.isHired("bc_sindria") && "bc_sindria".equals(cons.companyOf(1)), "contractors never leave");
+        // 2.5.0 Sephira Conclave: Berrec Lamarre lends the Sephiran builders at relationship 66 and up.
+        float[] berrecRel = {0.5f};
+        com.fs.starfarer.api.characters.RelationshipAPI rel = mock(com.fs.starfarer.api.characters.RelationshipAPI.class,
+                Map.of("getRel", a -> berrecRel[0]));
+        com.fs.starfarer.api.characters.PersonAPI berrec = mock(com.fs.starfarer.api.characters.PersonAPI.class,
+                Map.of("getId", a -> "bbplus_berrec", "getRelToPlayer", a -> rel, "getNameString", a -> "Berrec Lamarre"));
+        landlordsector.data.BuilderDefs.Def seph = landlordsector.data.BuilderDefs.byVia("bbplus_berrec");
+        String notYet = Builders.cannotHireVia(seph, berrec);
+        expect(notYet != null && notYet.contains("trust you more"), "at 50 Berrec says no: " + notYet);
+        berrecRel[0] = 0.7f;
+        credits.add(2_000_000f);
+        before = credits.get();
+        expect(Builders.hireVia(seph, berrec) == null && Builders.isHired("bc_sephira")
+                && Math.abs(before - credits.get() - 1_500_000f) < CREDIT_EPS, "at 70 the Sephiran builders are hired");
+        expect(Builders.cannotHireVia(seph, berrec) != null, "and only once");
+        Order sephOrder = new Order();
+        sephOrder.tierId = "house"; sephOrder.cost = 10_000f; sephOrder.companyId = "bc_sephira";
+        sephOrder.finish = "basic"; sephOrder.salePrice = "fair"; sephOrder.neighbor = "mining";
+        Property sephHome = Builds.finish(sephOrder, m, new Random(11));
+        boolean flawless = true;
+        for (String id : sephHome.traits()) {
+            landlordsector.data.HouseTraits.Def td = landlordsector.data.HouseTraits.get(id);
+            if (td != null && !td.good) flawless = false;
+        }
+        expect(sephHome.traits().contains("sephiran") && flawless, "a Sephiran home: the Sephiran trait, no flaws: "
+                + sephHome.traits());
+        Portfolio.get().properties().remove(sephHome);
+        // 2.5.0 United Aurora Federation: the Interplanetary Confectionery only with the Auroran builders at Trusted.
+        expect(!Builds.unlocked("uaf_bakery_branch") && Builds.unlockReason("uaf_bakery_branch").contains("Trusted (15"),
+                "no bakery without the Auroran builders: " + Builds.unlockReason("uaf_bakery_branch"));
+        Builders.State auroran = new Builders.State();
+        auroran.id = "bc_uaf";
+        auroran.hired = true;
+        cons.companies().put("bc_uaf", auroran);
+        cons.companyHomes().put("bc_uaf", 14);
+        expect(!Builds.unlocked("uaf_bakery_branch"), "not at 14 homes (Regular)");
+        cons.companyHomes().put("bc_uaf", 15);
+        expect(Builds.unlocked("uaf_bakery_branch"), "at Trusted the bakery can be built");
+        cons.companies().remove("bc_uaf");
+
         // 2.4.0: Industrial Evolution's Mandated Overtime doubles the building speed on that colony.
         float plain = Builds.speed(m, "local");
         bf.conditions.add(Builds.INDEVO_FAST_BUILD);

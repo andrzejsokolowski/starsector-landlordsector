@@ -45,6 +45,33 @@
 		 "markets":["gilead"], "names":["Gilead"], "hire":150000, "cost":1.2, "speed":0.7, "badTraits":0.4,
 		 "goodRolls":1, "traitBoost":{"garden":3, "flowers":3, "sunny":2, "quiet_street":2},
 		 "perk":"Built by hand: slow and 20% more expensive, but few flaws. Their homes often have a garden and flowers.",
-		 "pitch":"We build slowly, with our hands, as a home should be built."}
+		 "pitch":"We build slowly, with our hands, as a home should be built."},
+
+		# 2.5.0 companies from other mods (the author's picks). Each appears only when its world is in the game.
+		# unlocks: at loyalty level unlockLevel (2 is Trusted) this company lets you build that industry, and nothing else
+		# does (United Aurora Federation's Interplanetary Confectionery: "override the uaf rules to make it buildable
+		# only with the crew").
+		{"id":"bc_uaf", "name":"Auroran Civic Engineering", "first":"Kaede", "last":"Morita", "gender":"female",
+		 "markets":["uaf_new_aurora", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
+		 "hire":300000, "cost":1.1, "speed":1.2, "badTraits":0.7, "goodRolls":0, "traitBoost":{"clean":2, "sunny":2},
+		 "unlocks":"uaf_bakery_branch", "unlockLevel":2,
+		 "perk":"Auroran craftsmanship: 20% faster, fewer flaws, homes cost 10% more. Once Trusted, they hold the permit to build the Interplanetary Confectionery on your colonies.",
+		 "pitch":"Clean lines, warm kitchens, on schedule. That is the Auroran way."},
+		# The author: "a straight upgrade from a normal crew with no downside, but they cost a lot initially to employ,
+		# maybe 1mil".
+		{"id":"bc_phase_lab", "name":"Phase Lab Fabrication", "first":"Ingrid", "last":"Halvorsen", "gender":"female",
+		 "markets":["dpl_research_site_v", "dpl_research_site_v_market"], "names":["Research Site V"],
+		 "hire":1000000, "cost":1.0, "speed":1.5, "badTraits":0.5, "goodRolls":1,
+		 "perk":"Lab-grade construction: the plain price, 50% faster, half the flaws and one more good trait.",
+		 "pitch":"We print structures to the micron. Your homes will be no exception."},
+		# Sephira Conclave (the author: "Asking Barrec ... at 66 or more reputation about a construction company can let
+		# you hire the sephiran construction company for super benefits ... super elite guys"; the elite numbers without
+		# the higher price). No person of their own: via is the person you ask, minRel the relationship you need with
+		# them (0.66 is 66), signature a house trait every home they build has.
+		{"id":"bc_sephira", "name":"Sephiran Construction Corps", "first":"Berrec", "last":"Lamarre", "gender":"male",
+		 "markets":["conclave_starkeep"], "names":["Conclave Starkeep", "Starkeep"], "via":"bbplus_berrec", "minRel":0.66,
+		 "hire":1500000, "cost":1.0, "speed":2.0, "badTraits":0.0, "goodRolls":2, "signature":"sephiran",
+		 "perk":"The best builders in the sector: twice as fast, never a flaw, two more good traits, and every home they build is Sephiran.",
+		 "pitch":"The Conclave does not build twice."}
 	]
 }

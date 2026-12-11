@@ -5401,6 +5401,125 @@
 			"line": "Edict: Mandated Overtime: x2.00 speed / Rapid Industrialization: x1.50 speed",
 			"when": "New lines in the Work tooltip (and so the days) on a colony with Industrial Evolution's Mandated Overtime edict, and with AoTD Seats of Power's Rapid Industrialization policy. The edict line uses the condition's own name.",
 			"area": "Balance pass (2.4.0)"
+		},
+		{
+			"id": "c250_co_uaf",
+			"version": "2.5.0",
+			"line": "Auroran Civic Engineering (New Aurora, Kaede Morita): Auroran craftsmanship: 20% faster, fewer flaws, homes cost 10% more. Once Trusted, they hold the permit to build the Interplanetary Confectionery on your colonies. / Clean lines, warm kitchens, on schedule. That is the Auroran way.",
+			"when": "Company perk / pitch. Only with United Aurora Federation.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_co_lab",
+			"version": "2.5.0",
+			"line": "Phase Lab Fabrication (Research Site V, Ingrid Halvorsen): Lab-grade construction: the plain price, 50% faster, half the flaws and one more good trait. / We print structures to the micron. Your homes will be no exception.",
+			"when": "Company perk / pitch. Only with Domain Phase Lab.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_co_seph",
+			"version": "2.5.0",
+			"line": "Sephiran Construction Corps: The best builders in the sector: twice as fast, never a flaw, two more good traits, and every home they build is Sephiran.",
+			"when": "Company perk (the option tooltip and the Crews tab). Only with Sephira Conclave.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_seph_where",
+			"version": "2.5.0",
+			"line": "Ask Berrec Lamarre on Conclave Starkeep (relationship 66+)",
+			"when": "Where to hire them, on the Crews tab's company list.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_seph_option",
+			"version": "2.5.0",
+			"line": "Ask about a construction company / Berrec Lamarre needs to trust you more first (relationship 66, now 40).",
+			"when": "New option in Berrec Lamarre's comm link, and its tooltip while it is grayed out.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_seph_speech",
+			"version": "2.5.0",
+			"line": "\"A construction company? You are asking the right man. The Conclave raised this Starkeep with its own hands, and the corps that did it answers to me. They do not cut corners, they do not run late, and they do not come cheap. For you, I can spare a crew.\" / Hire Sephiran Construction Corps for 1,500,000 / Maybe later",
+			"when": "Berrec's answer and the two options after it.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_sephiran",
+			"version": "2.5.0",
+			"line": "Sephiran",
+			"when": "New house trait on every home the Sephiran builders make (with its own painted icon). Home names may use Sephiran, Conclave, Starkeep or Lattice.",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_bakery",
+			"version": "2.5.0",
+			"line": "Needs Auroran Civic Engineering working for you at Trusted (15 homes built for you).",
+			"when": "Why the Interplanetary Confectionery can't be built yet, in the colony's build menu (it replaces UAF's own reason).",
+			"area": "Building companies from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_aurora",
+			"version": "2.5.0",
+			"line": "Elin Sato on New Aurora: Auroran technicians: tech enthusiasts and tidy tenants.",
+			"when": "An older UAF headhunter who never appeared: her world's name was wrong. Now on New Aurora (or Favonius Station).",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_lab",
+			"version": "2.5.0",
+			"line": "Corin Vasquez (Research Site V): Phase Lab researchers: rich, quiet, and almost never trouble. / Researchers keep odd hours. They pay on time.",
+			"when": "Headhunter perk / pitch. Costly and better.",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_seph",
+			"version": "2.5.0",
+			"line": "Selwyn Arkady (Conclave Starkeep): Conclave engineers and pilots: wealthy, tidy, and the best tenants in the sector. / Conclave people. Disciplined, and well paid.",
+			"when": "Headhunter perk / pitch. Costly and better.",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_imp",
+			"version": "2.5.0",
+			"line": "Livia Castellan (Byzantium): Imperial nobles: very rich, few at a time, and they want the finest homes. / My clients are of good birth. They expect to be treated so.",
+			"when": "Headhunter perk / pitch (Interstellar Imperium).",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_tahlan",
+			"version": "2.5.0",
+			"line": "Brennan Holt (Lethia): Old soldiers and shipwrights: tough veterans, often loud. / My people built warships. A house is nothing.",
+			"when": "Headhunter perk / pitch (Tahlan Shipworks).",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_hh_diable",
+			"version": "2.5.0",
+			"line": "Noemie Ravel (Eclipse): Test pilots and engineers: well paid, fit, and fond of their gadgets. / Pilots between contracts. They want somewhere quiet to land.",
+			"when": "Headhunter perk / pitch (Diable Avionics).",
+			"area": "Headhunters from other mods (2.5.0)"
+		},
+		{
+			"id": "c250_card",
+			"version": "2.5.0",
+			"line": "Otto Brask - Chicomoztoc   Wealth: [C] / Factory workers: tidy and handy, rarely rich. / (trait icons) / 5 tenants in 12 days",
+			"when": "A headhunter's card on the Real estate page's Headhunters tab: portrait, name and world, the wealth they bring, the perk, the traits they bring more often (icons with tooltips). Gray until hired.",
+			"area": "Headhunter cards (2.5.0)"
+		},
+		{
+			"id": "c250_card_btn",
+			"version": "2.5.0",
+			"line": "Hire on Chicomoztoc / Talk to Otto Brask in the comm directory of Chicomoztoc to hire them for 60,000. / Search for 10,000 / Searching: 7 days left",
+			"when": "The card's button: grayed with where to find them for one you have not hired, Search once hired, the days left while searching.",
+			"area": "Headhunter cards (2.5.0)"
+		},
+		{
+			"id": "c250_card_none",
+			"version": "2.5.0",
+			"line": "There are no headhunters in this sector.",
+			"when": "The tab when no headhunter's world is in the game.",
+			"area": "Headhunter cards (2.5.0)"
 		}
 	]
 }

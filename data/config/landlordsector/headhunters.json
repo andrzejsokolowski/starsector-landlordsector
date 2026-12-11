@@ -23,7 +23,8 @@
 		 "profile":"pirates", "hire":20000, "search":3000, "days":8, "tenants":6, "badTraits":1.2, "wealthShift":-1,
 		 "traitBoost":{"hardy":9}, "perk":"Cheap tenants used to rough living: they put up with poor homes, but bring trouble.",
 		 "pitch":"My people sleep anywhere. They pay, mostly."},
-		{"id":"hh_new_auroria", "first":"Elin", "last":"Sato", "gender":"female", "markets":["uaf_new_auroria"], "names":["New Auroria"],
+		# 2.5.0: the world is New Aurora (it said "New Auroria", so she never appeared); Favonius Station if it is missing.
+		{"id":"hh_new_auroria", "first":"Elin", "last":"Sato", "gender":"female", "markets":["uaf_new_aurora", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
 		 "profile":"uaf", "hire":120000, "search":20000, "days":12, "tenants":4, "badTraits":0.6, "wealthShift":1,
 		 "traitBoost":{"tech_fan":3,"tidy":2}, "perk":"Auroran technicians: tech enthusiasts and tidy tenants.",
 		 "pitch":"I place Auroran technicians."},
@@ -50,6 +51,30 @@
 		{"id":"hh_jangala", "first":"Tomas", "last":"Reyes", "gender":"male", "markets":["jangala"], "names":["Jangala"],
 		 "profile":"hegemony", "hire":70000, "search":10000, "days":12, "tenants":5, "badTraits":0.8, "wealthShift":0,
 		 "traitBoost":{"family":3,"gardener":2,"pet_owner":2}, "perk":"Settler families who love gardens and greenery.",
-		 "pitch":"Settler families. They like green places."}
+		 "pitch":"Settler families. They like green places."},
+
+		# 2.5.0 headhunters from other mods (the author: "make more modded headhunters ... Or just more thematic ones. You
+		# can also use the trick with phase lab for headhunters - Higher intiial cost, but better in general"). Each
+		# appears only when its world is in the game. Phase Lab and Sephira are the expensive, better ones.
+		{"id":"hh_phase_lab", "first":"Corin", "last":"Vasquez", "gender":"male", "markets":["dpl_research_site_v", "dpl_research_site_v_market"], "names":["Research Site V"],
+		 "profile":"dpl_phase_lab", "hire":900000, "search":40000, "days":8, "tenants":5, "badTraits":0.3, "wealthShift":2,
+		 "traitBoost":{"remote_worker":3,"night_owl":3,"tech_fan":2,"quiet":2}, "perk":"Phase Lab researchers: rich, quiet, and almost never trouble.",
+		 "pitch":"Researchers keep odd hours. They pay on time."},
+		{"id":"hh_sephira", "first":"Selwyn", "last":"Arkady", "gender":"male", "markets":["conclave_starkeep"], "names":["Conclave Starkeep", "Starkeep"],
+		 "profile":"sephira_conclave", "hire":1200000, "search":50000, "days":8, "tenants":5, "badTraits":0.2, "wealthShift":2,
+		 "traitBoost":{"tidy":3,"veteran":2,"long_hours":2,"prosperous":2}, "perk":"Conclave engineers and pilots: wealthy, tidy, and the best tenants in the sector.",
+		 "pitch":"Conclave people. Disciplined, and well paid."},
+		{"id":"hh_imperium", "first":"Livia", "last":"Castellan", "gender":"female", "markets":["ii_byzantium"], "names":["Byzantium"],
+		 "profile":"interstellarimperium", "hire":300000, "search":45000, "days":12, "tenants":3, "badTraits":0.7, "wealthShift":3,
+		 "traitBoost":{"prosperous":4,"social_climber":3,"history_buff":2}, "perk":"Imperial nobles: very rich, few at a time, and they want the finest homes.",
+		 "pitch":"My clients are of good birth. They expect to be treated so."},
+		{"id":"hh_tahlan", "first":"Brennan", "last":"Holt", "gender":"male", "markets":["tahlan_lethia_p05_market", "tahlan_rubicon_p01_market"], "names":[],
+		 "profile":"independent", "hire":45000, "search":7000, "days":10, "tenants":5, "badTraits":1.1, "wealthShift":0,
+		 "traitBoost":{"veteran":4,"hardy":3,"loud":2}, "perk":"Old soldiers and shipwrights: tough veterans, often loud.",
+		 "pitch":"My people built warships. A house is nothing."},
+		{"id":"hh_diable", "first":"Noemie", "last":"Ravel", "gender":"female", "markets":["eclipse_market"], "names":["Eclipse"],
+		 "profile":"diableavionics", "hire":150000, "search":22000, "days":10, "tenants":4, "badTraits":0.7, "wealthShift":1,
+		 "traitBoost":{"tech_fan":3,"night_owl":2,"athletic":2}, "perk":"Test pilots and engineers: well paid, fit, and fond of their gadgets.",
+		 "pitch":"Pilots between contracts. They want somewhere quiet to land."}
 	]
 }

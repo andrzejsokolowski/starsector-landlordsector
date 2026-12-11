@@ -59,6 +59,8 @@ public final class Builders {
         for (BuilderDefs.Def d : BuilderDefs.all()) {
             State s = states.get(d.id);
             if (s != null && s.hired) continue;
+            // 2.5.0: a company hired through another mod's person (Sephira's Berrec) has no person of its own.
+            if (d.via != null) continue;
             MarketAPI m = homeMarket(d);
             if (s != null && m != null && m.getId().equals(s.marketId) && s.person != null) continue;
             if (s != null) {
@@ -172,9 +174,55 @@ public final class Builders {
     /** "Waits on Sindria", "Works for you", or "Not in this sector". */
     public static String where(BuilderDefs.Def d) {
         if (d.isLocal() || isHired(d.id)) return "Works for you";
+        if (d.via != null) {
+            PersonAPI p = viaPerson(d);
+            MarketAPI m = homeMarket(d);
+            if (p == null || m == null) return "Not in this sector";
+            return "Ask " + p.getNameString() + " on " + m.getName() + " (relationship " + Math.round(d.minRel * 100f)
+                    + "+)";
+        }
         State s = byFlag(d.id);
         MarketAPI m = s != null ? Global.getSector().getEconomy().getMarket(s.marketId) : null;
         if (m == null) return "Not in this sector";
         return "Hire on " + m.getName() + " for " + Misc.getDGSCredits(d.hire);
+    }
+
+    // ---- 2.5.0: companies hired through another mod's person ----
+
+    /** The person you ask to hire this company (Sephira Conclave's Berrec Lamarre), or null. */
+    public static PersonAPI viaPerson(BuilderDefs.Def d) {
+        if (d == null || d.via == null) return null;
+        try {
+            return Global.getSector().getImportantPeople().getPerson(d.via);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Null when this company can be hired through this person now, or why not. */
+    public static String cannotHireVia(BuilderDefs.Def d, PersonAPI person) {
+        if (d == null || d.via == null || person == null || !d.via.equals(person.getId())) return "Nobody to hire.";
+        if (isHired(d.id)) return d.name + " already works for you.";
+        float rel = person.getRelToPlayer() != null ? person.getRelToPlayer().getRel() : 0f;
+        if (rel < d.minRel - 0.0001f) {
+            return person.getNameString() + " needs to trust you more first (relationship " + Math.round(d.minRel * 100f)
+                    + ", now " + Math.round(rel * 100f) + ").";
+        }
+        if (Actions.credits() < d.hire) return "Not enough credits.";
+        return null;
+    }
+
+    /** Hires a company through its person: pays and keeps its state as hired. Null when hired, or why not. */
+    public static String hireVia(BuilderDefs.Def d, PersonAPI person) {
+        String no = cannotHireVia(d, person);
+        if (no != null) return no;
+        Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(d.hire);
+        State s = new State();
+        s.id = d.id;
+        MarketAPI m = homeMarket(d);
+        s.marketId = m != null ? m.getId() : null;
+        s.hired = true;
+        Portfolio.get().construction().companies().put(d.id, s);
+        return null;
     }
 }

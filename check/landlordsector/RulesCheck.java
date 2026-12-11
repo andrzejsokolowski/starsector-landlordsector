@@ -197,9 +197,17 @@ public final class RulesCheck {
         expect(counts[0] > 200 && counts[3] > 100, "homes with no traits and with three both happen: " + java.util.Arrays.toString(counts));
         expect("E".equals(TenantRules.wealthLetter(1)) && "C".equals(TenantRules.wealthLetter(3))
                 && "S".equals(TenantRules.wealthLetter(6)), "wealth letters E to S");
-        String[] hhMarkets = {"chicomoztoc", "volturn", "sindria", "kantas_den", "uaf_new_auroria", "eochu_bres", "mairaath",
-            "port_tse", "kazeron", "gilead", "jangala"};
-        expect(landlordsector.data.FinderDefs.all().size() == hhMarkets.length, "one headhunter per market Andrzej named");
+        // 2.5.0: New Aurora (was misspelled "uaf_new_auroria"), and six from other mods' worlds.
+        String[] hhMarkets = {"chicomoztoc", "volturn", "sindria", "kantas_den", "uaf_new_aurora", "eochu_bres", "mairaath",
+            "port_tse", "kazeron", "gilead", "jangala", "dpl_research_site_v", "conclave_starkeep", "ii_byzantium",
+            "tahlan_lethia_p05_market", "eclipse_market"};
+        expect(landlordsector.data.FinderDefs.all().size() == hhMarkets.length, "one headhunter per market named");
+        // 2.5.0 (the author: "Higher intiial cost, but better in general"): Phase Lab and Sephira cost the most and bring
+        // the best tenants.
+        for (String id : new String[] {"hh_phase_lab", "hh_sephira"}) {
+            landlordsector.data.FinderDefs.Def d = landlordsector.data.FinderDefs.get(id);
+            expect(d != null && d.hire >= 900000f && d.badTraits <= 0.3f && d.wealthShift >= 2, id + ": costly and better");
+        }
         for (String m : hhMarkets) {
             boolean found = false;
             for (landlordsector.data.FinderDefs.Def d : landlordsector.data.FinderDefs.all()) found |= d.markets.contains(m);
@@ -245,8 +253,13 @@ public final class RulesCheck {
         houseTags.addAll(landlordsector.data.Environment.allTags());
         for (landlordsector.data.HouseTraits.Def d : landlordsector.data.HouseTraits.all()) {
             houseTags.addAll(d.tags);
-            expect((d.weight > 0f || d.mark) && d.price > 0.5f && d.price < 1.5f && d.wear > 0.5f && d.wear < 1.5f,
-                    "house trait " + d.id + " has sane numbers");
+            // 2.5.0: a building company's own mark (Sephiran) is never rolled, so its weight is 0.
+            boolean signature = false;
+            for (landlordsector.data.BuilderDefs.Def b : landlordsector.data.BuilderDefs.all()) {
+                signature |= d.id.equals(b.signature);
+            }
+            expect((d.weight > 0f || d.mark || signature) && d.price > 0.5f && d.price < 1.5f && d.wear > 0.5f
+                    && d.wear < 1.5f, "house trait " + d.id + " has sane numbers");
             for (String c : d.conflicts) expect(landlordsector.data.HouseTraits.get(c) != null, d.id + " conflicts with a real trait");
         }
         expect(landlordsector.data.HouseTraits.get("flowers") != null && landlordsector.data.HouseTraits.get("lava_lake") != null,
@@ -564,8 +577,25 @@ public final class RulesCheck {
         // Companies: the local builders plus five, each on its own world (2.2.0: no Den Salvage Builders, "pirates are
         // not builders").
         landlordsector.data.BuilderDefs.Def local = landlordsector.data.BuilderDefs.local();
-        expect(local != null && landlordsector.data.BuilderDefs.all().size() == 5
-                && landlordsector.data.BuilderDefs.get("bc_kantas_den") == null, "the local builders and five companies");
+        expect(local != null && landlordsector.data.BuilderDefs.all().size() == 8
+                && landlordsector.data.BuilderDefs.get("bc_kantas_den") == null,
+                "the local builders and eight companies (2.5.0: three from other mods)");
+        // 2.5.0 companies from other mods (the author's picks).
+        landlordsector.data.BuilderDefs.Def uaf = landlordsector.data.BuilderDefs.get("bc_uaf");
+        landlordsector.data.BuilderDefs.Def lab = landlordsector.data.BuilderDefs.get("bc_phase_lab");
+        landlordsector.data.BuilderDefs.Def seph = landlordsector.data.BuilderDefs.get("bc_sephira");
+        expect(uaf != null && "uaf_bakery_branch".equals(uaf.unlocks) && uaf.unlockLevel == 2
+                && landlordsector.data.BuilderDefs.unlocking("uaf_bakery_branch") == uaf,
+                "the Auroran builders unlock the Interplanetary Confectionery at Trusted");
+        expect(lab != null && lab.hire == 1_000_000f && lab.cost == 1f && lab.speed > 1f && lab.badTraits < 1f
+                && lab.goodRolls > 0, "Phase Lab: 1 million, then a straight upgrade (no downside)");
+        expect(seph != null && "bbplus_berrec".equals(seph.via) && seph.minRel == 0.66f && seph.cost == 1f
+                && seph.speed >= 2f && seph.badTraits == 0f && seph.goodRolls == 2 && "sephiran".equals(seph.signature)
+                && landlordsector.data.BuilderDefs.byVia("bbplus_berrec") == seph,
+                "Sephira: through Berrec at 66, plain price, twice as fast, no flaws, two good traits, Sephiran homes");
+        landlordsector.data.HouseTraits.Def sephiran = landlordsector.data.HouseTraits.get("sephiran");
+        expect(sephiran != null && sephiran.good && sephiran.builtOnly && sephiran.weight == 0f,
+                "Sephiran is a good trait nobody rolls");
         // 2.2.0 (the author): the local builders take 50% longer and make 50% more flaws.
         expect(local != null && Math.abs(1f / local.speed - 1.5f) < 0.01f && local.badTraits == 1.5f && local.cost == 1f,
                 "the local builders: 50% longer, 50% more flaws, plain price");

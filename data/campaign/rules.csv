@@ -26,6 +26,11 @@ lls_builder_options,PopulateOptions,"$isPerson
 $lls_isBuilder",LLS_BuilderOptions,,,
 lls_hire_builder_selected,DialogOptionSelected,$option == lls_hire_builder,"LLS_HireBuilder
 FireAll PopulateOptions",,,
+# 2.5.0 Sephira Conclave: Berrec Lamarre lends the Sephiran builders at relationship 66 (builders.json "via").
+lls_builder_via_options,PopulateOptions,"$isPerson
+$id == bbplus_berrec",LLS_BuilderOptions,,,
+lls_builder_ask_selected,DialogOptionSelected,$option == lls_ask_builder,LLS_HireBuilder ask,,,
+lls_builder_back_selected,DialogOptionSelected,$option == lls_builder_back,FireAll PopulateOptions,,,
 # 1.2.0 family (Family.java, LLS_Family): your partner and your kids, in their market's comm directory.
 lls_partner_greeting,PickGreeting,"$lls_partner score:5","ShowPersonVisual
 LLS_Family greet

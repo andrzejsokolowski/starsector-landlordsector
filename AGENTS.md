@@ -300,6 +300,14 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   of one); rival offers removed (`Construction.offers` / `Offer` stay unused so a 2.3.0 save loads); Areas tab picture
   cards (`ConstructionPage.areaCard`, action `acard`); `Builds.colonySpeed`: IndEvo `IndEvo_edict_fastBuild` x2, AoTD
   Seats of Power `aotd_rapid` x1.5 (`AotdPolicies`, compileOnly AodCapitals.jar, only named while `aotd_sop` is on).
+  2.5.0 (other mods): builders.json companies `bc_uaf` (New Aurora; `unlocks` uaf_bakery_branch at `unlockLevel` 2),
+  `bc_phase_lab` (Research Site V), `bc_sephira` (`via` bbplus_berrec, `minRel` 0.66, `signature` sephiran: no person of
+  its own, hired through Berrec's comm link: rules.csv `lls_builder_via_options` / `lls_builder_ask_selected` /
+  `lls_builder_back_selected`, `Builders.cannotHireVia` / `hireVia`). UAF's Interplanetary Confectionery: the mod plugin
+  sets its spec's plugin class to `UafBakery` (extends UAF's class, compileOnly UAF.jar, named by string, only with
+  `uaf` on), which asks `Builds.unlocked`. House trait `sephiran` (weight 0, never rolled; RulesCheck allows weight 0 for
+  a company's signature). Headhunters: `hh_new_auroria` fixed to New Aurora; `hh_phase_lab`, `hh_sephira` (costly,
+  better), `hh_imperium`, `hh_tahlan`, `hh_diable`. Real estate Headhunters tab: cards (`RealEstatePage.finderCard`).
   Checks: `checkConstruction200` in both files.
 
 ## Known limits

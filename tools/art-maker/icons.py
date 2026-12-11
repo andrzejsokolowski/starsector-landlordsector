@@ -115,6 +115,10 @@ def gemini_icons():
                  "window onto softly glowing wall panels",
         "gateway": "a huge glowing ring gate in the sky above the colony with a ship passing through it, seen from a "
                    "home's balcony",
+        # 2.5.0: every home the Sephiran builders (Sephira Conclave) make.
+        "sephiran": "a sleek elite home of polished white ceramic and pale blue-violet light panels, flawless clean "
+                    "geometric lines and a softly glowing crystalline lattice over the doorway, built by master "
+                    "engineers",
     }
     out = []
     for t in traits:

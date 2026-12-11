@@ -25,6 +25,15 @@ public final class BuilderDefs {
         public float hire, cost = 1f, speed = 1f, badTraits = 1f;
         public int goodRolls;
         public Map<String, Float> traitBoost = Collections.emptyMap();
+        /** 2.5.0: hired by asking this person (a person id from another mod) instead of a person of its own, or null. */
+        public String via;
+        /** 2.5.0: the relationship with {@link #via} needed to hire them (0.66 is 66). */
+        public float minRel;
+        /** 2.5.0: a house trait every home this company builds has, or null. */
+        public String signature;
+        /** 2.5.0: an industry only this company lets you build, from loyalty level {@link #unlockLevel}, or null. */
+        public String unlocks;
+        public int unlockLevel = 2;
 
         public boolean isLocal() {
             return LOCAL.equals(id);
@@ -91,6 +100,11 @@ public final class BuilderDefs {
                 d.badTraits = (float) Math.max(0, f.optDouble("badTraits", 1));
                 d.goodRolls = Math.max(0, f.optInt("goodRolls", 0));
                 d.traitBoost = TenantTraits.floats(f.optJSONObject("traitBoost"));
+                d.via = text(f, "via");
+                d.minRel = (float) f.optDouble("minRel", 0);
+                d.signature = text(f, "signature");
+                d.unlocks = text(f, "unlocks");
+                d.unlockLevel = Math.max(1, f.optInt("unlockLevel", 2));
                 map.put(d.id, d);
             }
         }
@@ -110,6 +124,27 @@ public final class BuilderDefs {
             d.goodRolls = Math.max(0, o.optInt("goodRolls", 0));
         }
         return d;
+    }
+
+    /** A string field, null when missing, empty or JSON null (org.json's optString would give "null"). */
+    private static String text(JSONObject o, String key) {
+        if (!o.has(key) || o.isNull(key)) return null;
+        String s = o.optString(key, "");
+        return s.isEmpty() ? null : s;
+    }
+
+    /** 2.5.0: the company you hire by asking this person (Sephira Conclave's Berrec), or null. */
+    public static Def byVia(String personId) {
+        if (personId == null) return null;
+        for (Def d : defs.values()) if (personId.equals(d.via)) return d;
+        return null;
+    }
+
+    /** 2.5.0: the company that unlocks this industry, or null. */
+    public static Def unlocking(String industryId) {
+        if (industryId == null) return null;
+        for (Def d : defs.values()) if (industryId.equals(d.unlocks)) return d;
+        return null;
     }
 
     private static List<String> strings(JSONArray a) {

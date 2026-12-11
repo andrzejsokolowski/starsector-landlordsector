@@ -1,3 +1,12 @@
+Version 2.5.0 (2026-12-11)
+- With United Aurora Federation: Auroran Civic Engineering on New Aurora, a building company that is 20% faster with fewer flaws for 10% more. Once they are Trusted, they are the only way to build UAF's Interplanetary Confectionery on your colonies
+- With Domain Phase Lab: Phase Lab Fabrication on Research Site V, 1,000,000 to hire, then the plain price, 50% faster, half the flaws and one more good trait
+- With Sephira Conclave: ask Berrec Lamarre on Conclave Starkeep about a construction company once your relationship with him is 66 or more. The Sephiran Construction Corps (1,500,000) build twice as fast, never with a flaw, with two more good traits, and every home they build gets the new Sephiran trait
+- New headhunters from other mods: Phase Lab researchers and Sephira Conclave engineers (costly, the best tenants), Interstellar Imperium nobles, Tahlan veterans and Diable Avionics pilots
+- The United Aurora Federation headhunter now appears on New Aurora (her world's name was wrong before)
+- The Headhunters tab shows every headhunter as a card with a portrait, what they find, the wealth they bring and the traits they bring more often. Ones you have not hired are gray, and their button tells you where to hire them
+- The Crews tab no longer lists building companies from mods you don't have
+
 Version 2.4.0 (2026-12-11)
 - Area upgrades take half as long to build: 23 to 60 days instead of 45 to 120
 - The Areas tab shows each building as a picture card with its homes and upgrades; click one to see only its upgrades

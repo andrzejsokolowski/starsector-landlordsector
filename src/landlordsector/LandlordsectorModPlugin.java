@@ -39,6 +39,17 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         landlordsector.data.BuilderDefs.load(
                 Global.getSettings().getMergedJSON(landlordsector.data.BuilderDefs.PATH));
         landlordsector.data.Areas.load(Global.getSettings().getMergedJSON(landlordsector.data.Areas.PATH));
+        // 2.5.0: with United Aurora Federation on, its Interplanetary Confectionery is built only with the Auroran builders
+        // at Trusted (UafBakery). The class is named here only, and only while UAF is on.
+        if (Global.getSettings().getModManager().isModEnabled("uaf")) {
+            try {
+                com.fs.starfarer.api.loading.IndustrySpecAPI spec = Global.getSettings().getIndustrySpec(UafBakery.INDUSTRY);
+                // By name, so this class never loads UAF's without UAF.
+                if (spec != null) spec.setPluginClass("landlordsector.UafBakery");
+            } catch (Throwable t) {
+                Global.getLogger(LandlordsectorModPlugin.class).warn("Landlordsector: UAF bakery permit not set up", t);
+            }
+        }
         Art.loadFurnitureIcons();
         Manage.addPage(Settings.MOD_ID, "Real estate", new Color(200, 170, 80), new RealEstatePage());
         // 1.16.0 (LLS-46, from Landlordsector Renewed): the family has its own page next to Real estate.
