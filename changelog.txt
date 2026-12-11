@@ -1,3 +1,7 @@
+Version 2.1.0 (2026-12-11)
+- Every AoTD building you can build has its own house trait and icon on homes you build next to it: Paradise (Garden of Elysium, the most wanted of all), Scholarly (Astral Collegium), Otherworldly (Charon's Ferry), Guarded (Hexagon), Pioneering (Nova Exploraria), Industrious (Nidavelir Complex), Solar (the hypershunt) and Gateway (Bifrost Control Center)
+- Landmark now comes only from the Daedalus Array, Futuristic from Pluto Station and the Macro-Industrial Complex
+
 Version 2.0.1 (2026-12-11)
 - Painted icons for the Capital, Landmark and Futuristic house traits, which showed placeholder icons
 

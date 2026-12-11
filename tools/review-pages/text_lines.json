@@ -5086,6 +5086,20 @@
 			"line": "Den Salvage Builders (Kanta's Den): Salvaged parts: homes cost almost half, but flaws are three times as common. / Hull plating makes fine walls. Mostly airtight. Cash up front.",
 			"when": "Company perk / pitch.",
 			"area": "New house traits and building companies (2.0.0)"
+		},
+		{
+			"id": "c21_names",
+			"version": "2.1.0",
+			"line": "Paradise / Scholarly / Otherworldly / Guarded / Pioneering / Industrious / Solar / Gateway",
+			"when": "New house traits, only on homes you build: Garden of Elysium, Astral Collegium, Charon's Ferry, Hexagon, Nova Exploraria, Nidavelir Complex, the hypershunt, Bifrost Control Center. Landmark is now only the Daedalus Array, Futuristic Pluto Station and the Macro-Industrial Complex.",
+			"area": "New house traits for AoTD buildings (2.1.0)"
+		},
+		{
+			"id": "c21_words",
+			"version": "2.1.0",
+			"line": "Paradise, Elysian, Eden, Garden / Scholar, Library, Lecture, Ivy / Twilight, Veil, Hollow, Shade / Bastion, Sentinel, Garrison, Watch / Frontier, Voyager, Compass, Trail / Forge, Anvil, Foundry, Rivet / Sunlit, Corona, Radiant, Solar / Gate, Bridge, Passage, Arch",
+			"when": "Words those traits give home names (\"Eden Cottage\", \"Bastion House\"), in the same order.",
+			"area": "New house traits for AoTD buildings (2.1.0)"
 		}
 	]
 }

@@ -56,6 +56,142 @@ Mood: inviting and pleasant, a place you would like to live.
 Save it as trait_futuristic.png
 
 ####################################################################################################
+### trait_paradise.png  (Paradise)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Paradise. Show terraced paradise gardens with blooming trees and a waterfall of crystal-clear water beneath tall graceful spires, seen through a home's open garden gate at golden dusk.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_paradise.png
+
+####################################################################################################
+### trait_scholarly.png  (Scholarly)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Scholarly. Show a grand university hall with tall arched windows glowing with warm study lamps, across a quiet courtyard at night.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_scholarly.png
+
+####################################################################################################
+### trait_otherworldly.png  (Otherworldly)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Otherworldly. Show a colossal drilling tower boring into a dark violet haze that ripples like a veil, faint purple glow, seen through a home's window.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_otherworldly.png
+
+####################################################################################################
+### trait_guarded.png  (Guarded)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Guarded. Show a hexagonal fortified command tower sweeping searchlights over the rooftops at night, seen from a home's doorstep.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_guarded.png
+
+####################################################################################################
+### trait_pioneering.png  (Pioneering)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Pioneering. Show a rugged exploration ship lifting off from a busy dock with crates and beacon lights, seen from a home's porch.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_pioneering.png
+
+####################################################################################################
+### trait_industrious.png  (Industrious)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Industrious. Show a giant orbital shipyard high in the night sky, glowing with welding sparks above a home's rooftop.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_industrious.png
+
+####################################################################################################
+### trait_solar.png  (Solar)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Solar. Show warm golden light from a huge ring-shaped power station around a star pouring through a home's window onto softly glowing wall panels.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_solar.png
+
+####################################################################################################
+### trait_gateway.png  (Gateway)
+
+ICON STYLE (the same for every icon of this set):
+- One square 1:1 picture used as a small icon in a retro sci-fi strategy game, next to the game's own planet condition icons. It is shown small, about 60 x 60 pixels, so: ONE clear subject, big simple shapes, a strong silhouette, high contrast. Nothing small may matter.
+- Painted pixel art with visible pixels, 3 to 5 flat tones per material, thin dark outlines, one light from the upper left, a soft glow where something emits light.
+- Full-bleed square scene that fills the whole picture: no frame, no border, no rounded corners, no text, no letters, no numbers, no symbols, no UI, no watermark.
+- A dark, moody background (night blues, deep browns, near-black) and the subject lit by one warm or colored light, so it pops at a tiny size.
+- Close or medium-close framing of one part of a home or what is right next to it. Not a wide landscape, not a whole house unless asked.
+
+WORLD (the same for every icon): a grounded, lived-in far-future frontier colony seen the way 1970s and 1980s science fiction imagined it: prefab metal panels, rivets, chunky pipes and vents, amber and teal indicator lights, worn paint. Semi-realistic, never fantasy: no magic, no mechs, no walking or floating buildings, no creatures with glowing eyes, no cartoon faces, no people in close-up.
+
+THE ICON: Gateway. Show a huge glowing ring gate in the sky above the colony with a ship passing through it, seen from a home's balcony.
+Mood: inviting and pleasant, a place you would like to live.
+
+Save it as trait_gateway.png
+
+####################################################################################################
 ### trait_flowers.png  (Blooming)
 
 ICON STYLE (the same for every icon of this set):

@@ -98,6 +98,23 @@ def gemini_icons():
                     "balcony railing at dusk",
         "futuristic": "a sleek high-tech home interior wall with chrome panels and soft cyan light strips, a clean "
                       "retro-futurist console",
+        # 2.1.0: one per player-built AoTD building (the author: "Especially for the gardens of elysia one").
+        "paradise": "terraced paradise gardens with blooming trees and a waterfall of crystal-clear water beneath tall "
+                    "graceful spires, seen through a home's open garden gate at golden dusk",
+        "scholarly": "a grand university hall with tall arched windows glowing with warm study lamps, across a quiet "
+                     "courtyard at night",
+        "otherworldly": "a colossal drilling tower boring into a dark violet haze that ripples like a veil, faint purple "
+                        "glow, seen through a home's window",
+        "guarded": "a hexagonal fortified command tower sweeping searchlights over the rooftops at night, seen from a "
+                   "home's doorstep",
+        "pioneering": "a rugged exploration ship lifting off from a busy dock with crates and beacon lights, seen from a "
+                      "home's porch",
+        "industrious": "a giant orbital shipyard high in the night sky, glowing with welding sparks above a home's "
+                       "rooftop",
+        "solar": "warm golden light from a huge ring-shaped power station around a star pouring through a home's "
+                 "window onto softly glowing wall panels",
+        "gateway": "a huge glowing ring gate in the sky above the colony with a ship passing through it, seen from a "
+                   "home's balcony",
     }
     out = []
     for t in traits:

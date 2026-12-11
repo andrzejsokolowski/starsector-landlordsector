@@ -507,10 +507,22 @@ public final class RulesCheck {
             }
         }
         // The traits only built homes get.
-        for (String id : new String[] {"capital", "landmark", "futuristic"}) {
+        // 2.1.0: one trait per player-built AoTD building, each with its own buildings; the Garden's is the strongest.
+        java.util.Set<String> buildings = new java.util.HashSet<>();
+        float best = 0f;
+        String bestId = null;
+        for (String id : new String[] {"capital", "landmark", "futuristic", "paradise", "scholarly", "otherworldly",
+                "guarded", "pioneering", "industrious", "solar", "gateway"}) {
             landlordsector.data.HouseTraits.Def d = landlordsector.data.HouseTraits.get(id);
             expect(d != null && d.builtOnly && d.good && d.desire > 0f, id + ": a good trait only built homes get");
+            if (d == null) continue;
+            for (String b : d.anyIndustry) expect(buildings.add(b), b + " gives only one trait");
+            if (d.desire > best) {
+                best = d.desire;
+                bestId = id;
+            }
         }
+        expect("paradise".equals(bestId), "the Garden of Elysium's Paradise is the most wanted: " + bestId);
     }
 
     /** 1.8.0: every kid skill a trait names is in skill_data.csv, and every .skill script class exists. */

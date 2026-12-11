@@ -271,7 +271,11 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   switch `lls_housingShortage`). Rule Book hooks `$lls_rb_buildCostMult`, `buildTimeMult`, `buildFlawMult`. Manage
   page `manage/ConstructionPage` (page id `landlordsector_construction`: Build, Crews, For sale; scrolling blocks as
   on the Family page; the plan's sheet is the normal home sheet with the new Desirability bar). 2.0.1: the three new trait
-  icons are painted (Gemini, Nano Banana 3; `icons.py` has their prompts, sources in `art-source/icons/`). Checks: `checkConstruction200` in both files.
+  icons are painted (Gemini, Nano Banana 3; `icons.py` has their prompts, sources in `art-source/icons/`). 2.1.0: one
+  built-only trait per player-built AoTD building, each with its own icon: Capital, Landmark (Daedalus Array), Paradise
+  (Garden of Elysium, the highest `desire`), Scholarly, Otherworldly, Guarded (Hexagon), Pioneering, Industrious,
+  Solar, Gateway, Futuristic (Pluto Station, Macro-Industrial Complex); RulesCheck pins one trait per building.
+  Checks: `checkConstruction200` in both files.
 
 ## Known limits
 

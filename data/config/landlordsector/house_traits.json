@@ -20,8 +20,19 @@
 	#   has one of these buildings (with anyCondition too, either one is enough). desire: extra Desirability points.
 	"traits":[
 		{"id":"capital", "name":"Capital", "good":true, "weight":15, "builtOnly":true, "anyCondition":["aotd_capital"], "anyIndustry":["aotd_capital_complex"], "price":1.08, "happiness":3, "desire":10, "tags":["busy"]},
-		{"id":"landmark", "name":"Landmark", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_daedalus_array","aotd_garden_of_elysium","aotd_persean_university","aotd_charon_ferry"], "price":1.1, "comfort":3, "happiness":4, "desire":10, "tags":["view","history"]},
-		{"id":"futuristic", "name":"Futuristic", "good":true, "weight":12, "builtOnly":true, "anyIndustry":["nidavelir_complex","pluto_station","aotd_coronal_control","aotd_coronal_wormhole_ind","aotd_coronal_collector_ind","aotd_bfc_ind"], "price":1.06, "comfort":5, "decor":5, "desire":6, "tags":["tech"]},
+		# 2.1.0 (the author: "unique sprites and traits? Especially for the gardens of elysia one"): one trait per
+		# player-built AoTD building. Landmark is the Daedalus Array now, Futuristic Pluto Station and the
+		# Macro-Industrial Complex; the Garden of Elysium has the strongest one.
+		{"id":"landmark", "name":"Landmark", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_daedalus_array"], "price":1.08, "comfort":3, "happiness":4, "desire":10, "env":{"commute":15}, "tags":["view","busy"]},
+		{"id":"futuristic", "name":"Futuristic", "good":true, "weight":12, "builtOnly":true, "anyIndustry":["pluto_station","aotd_macro_industrial_complex"], "price":1.06, "comfort":5, "decor":5, "desire":6, "tags":["tech"]},
+		{"id":"paradise", "name":"Paradise", "good":true, "weight":20, "builtOnly":true, "anyIndustry":["aotd_garden_of_elysium"], "price":1.15, "comfort":10, "decor":6, "happiness":8, "health":6, "desire":18, "env":{"air":20,"noise":10}, "tags":["garden","flowers","plants","view"]},
+		{"id":"scholarly", "name":"Scholarly", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_persean_university"], "price":1.06, "happiness":4, "kids":{"happiness":8}, "desire":8, "tags":["quiet","history"]},
+		{"id":"otherworldly", "name":"Otherworldly", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_charon_ferry"], "price":1.08, "decor":8, "happiness":-2, "health":-2, "desire":6},
+		{"id":"guarded", "name":"Guarded", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_hexagon"], "price":1.05, "security":12, "desire":6, "tags":["police"]},
+		{"id":"pioneering", "name":"Pioneering", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_nova_exploraria"], "price":1.04, "happiness":3, "desire":5, "tags":["busy","view"]},
+		{"id":"industrious", "name":"Industrious", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["nidavelir_complex"], "price":1.06, "happiness":2, "desire":5, "env":{"noise":-10}, "tags":["busy","tech"]},
+		{"id":"solar", "name":"Solar", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_coronal_control","aotd_coronal_wormhole_ind","aotd_coronal_collector_ind"], "price":1.07, "comfort":6, "desire":8, "levels":{"heat":-1,"cold":-1}},
+		{"id":"gateway", "name":"Gateway", "good":true, "weight":15, "builtOnly":true, "anyIndustry":["aotd_bfc_ind"], "price":1.06, "desire":6, "env":{"commute":15}, "tags":["busy"]},
 		{"id":"flowers", "name":"Blooming", "good":true, "weight":3, "anyCondition":["habitable","US_sakura","rat_bionic_plantlife"], "comfort":5, "happiness":3, "tags":["flowers"]},
 		{"id":"garden", "name":"Leafy", "good":true, "weight":3, "anyCondition":["habitable"], "minTier":2, "comfort":4, "tags":["garden","plants"]},
 		{"id":"ocean_view", "name":"Seaside", "good":true, "weight":4, "climates":["ocean"], "price":1.06, "comfort":5, "tags":["view","water"]},
