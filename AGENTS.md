@@ -275,6 +275,8 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   built-only trait per player-built AoTD building, each with its own icon: Capital, Landmark (Daedalus Array), Paradise
   (Garden of Elysium, the highest `desire`), Scholarly, Otherworldly, Guarded (Hexagon), Pioneering, Industrious,
   Solar, Gateway, Futuristic (Pluto Station, Macro-Industrial Complex); RulesCheck pins one trait per building.
+  2.1.1 (review pass): `Builds.useless` keeps do-nothing upgrades out of plans; `Builds.month` takes homes for sale off
+  the market on colonies you lost; `Desirability` skips upgrades whose def is gone.
   Checks: `checkConstruction200` in both files.
 
 ## Known limits

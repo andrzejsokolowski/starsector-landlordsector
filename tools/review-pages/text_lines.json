@@ -5100,6 +5100,41 @@
 			"line": "Paradise, Elysian, Eden, Garden / Scholar, Library, Lecture, Ivy / Twilight, Veil, Hollow, Shade / Bastion, Sentinel, Garrison, Watch / Frontier, Voyager, Compass, Trail / Forge, Anvil, Foundry, Rivet / Sunlit, Corona, Radiant, Solar / Gate, Bridge, Passage, Arch",
 			"when": "Words those traits give home names (\"Eden Cottage\", \"Bastion House\"), in the same order.",
 			"area": "New house traits for AoTD buildings (2.1.0)"
+		},
+		{
+			"id": "c211_useless_tip",
+			"version": "2.1.1",
+			"line": "It would do nothing on Newhaven.",
+			"when": "Last line of an upgrade button's tooltip on the Construction page when the upgrade would do nothing on that colony (cooling on a cold world). The button is grayed out.",
+			"area": "Construction fixes (2.1.1)"
+		},
+		{
+			"id": "c211_useless_no",
+			"version": "2.1.1",
+			"line": "Air-conditioned would do nothing on Newhaven.",
+			"when": "Red, next to the grayed-out order button, if such an upgrade is still in the plan.",
+			"area": "Construction fixes (2.1.1)"
+		},
+		{
+			"id": "c211_slots",
+			"version": "2.1.1",
+			"line": "An estate has room for 8 pieces of furniture.",
+			"when": "Red, next to the grayed-out order button (reworded: it said \"A estate\").",
+			"area": "Construction fixes (2.1.1)"
+		},
+		{
+			"id": "c211_off_log",
+			"version": "2.1.1",
+			"line": "Off the market: Newhaven is no longer your colony. Advertising for tenants.",
+			"when": "Home log line when a home you had up for sale is on a colony you lost (at the month's end).",
+			"area": "Construction fixes (2.1.1)"
+		},
+		{
+			"id": "c211_off_news",
+			"version": "2.1.1",
+			"line": "Off the market: Leafy Cottage on Newhaven. Newhaven is no longer your colony.",
+			"when": "The same, in the monthly Real estate message.",
+			"area": "Construction fixes (2.1.1)"
 		}
 	]
 }

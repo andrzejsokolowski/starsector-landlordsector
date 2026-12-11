@@ -288,6 +288,11 @@ public final class Builds {
         return out;
     }
 
+    /** 2.1.1: true when this upgrade would do nothing in a new home on this colony (PropertyStats.noUse). */
+    public static boolean useless(MarketAPI m, Upgrades.Def d) {
+        return PropertyStats.noUse(d, m, new ArrayList<>());
+    }
+
     // ---- Ordering ----
 
     /** Null when this home can be ordered now, or the reason it cannot. */
@@ -316,10 +321,15 @@ public final class Builds {
                 Upgrades.Def o = Upgrades.get(clash);
                 return d.name + " does not go with " + (o != null ? o.name : clash) + ".";
             }
+            // 2.1.1: as on the Upgrades tab, never pay for an upgrade that would do nothing here (cooling on a cold world).
+            if (useless(m, d)) return d.name + " would do nothing on " + m.getName() + ".";
             chosen.add(id);
         }
-        if (plan.furniture.size() > t.slots) return "A " + t.name.toLowerCase() + " has room for " + t.slots
-                + (t.slots == 1 ? " piece of furniture." : " pieces of furniture.");
+        if (plan.furniture.size() > t.slots) {
+            String a = PropertyStats.article(t.name.toLowerCase());
+            return Character.toUpperCase(a.charAt(0)) + a.substring(1) + " has room for " + t.slots
+                    + (t.slots == 1 ? " piece of furniture." : " pieces of furniture.");
+        }
         Set<String> seen = new HashSet<>();
         for (String id : plan.furniture) {
             Upgrades.Def d = Upgrades.get(id);
@@ -625,6 +635,16 @@ public final class Builds {
             }
             sales += soldHere;
             tax += t;
+        }
+        // 2.1.1: a home for sale on a colony that is no longer yours has no families to buy it: it comes off the
+        // market (it counts against the home limit again, and a broker can sell it like any home elsewhere).
+        for (Property p : Portfolio.get().properties()) {
+            MarketAPI m = p.market();
+            if (!p.forSale || m == null || canBuildOn(m)) continue;
+            p.forSale = false;
+            p.advertising = true;
+            p.addLog("Off the market: " + m.getName() + " is no longer your colony. Advertising for tenants.");
+            news.add("Off the market: " + p.displayName() + ". " + m.getName() + " is no longer your colony.");
         }
         // Colonies you lost keep no NPC homes or families for you.
         Portfolio.get().npcHomes().entrySet().removeIf(e -> {

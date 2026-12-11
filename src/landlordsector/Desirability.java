@@ -70,7 +70,8 @@ public final class Desirability {
         float upgradeExtra = 0f;
         List<String> f = p.features(false);
         for (Installed i : p.upgrades()) {
-            if (!i.ready()) continue;
+            // 2.1.1: an upgrade or piece of furniture from a mod that is gone counts for nothing.
+            if (!i.ready() || i.def() == null) continue;
             if (i.furniture) {
                 furniture++;
                 continue;

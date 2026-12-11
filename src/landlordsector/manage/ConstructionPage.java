@@ -224,7 +224,7 @@ public class ConstructionPage implements ManagePage {
         }
 
         /** Buttons in rows of three: returns the height they take. */
-        private float grid(int count, float y) {
+        private float grid(int count) {
             int rows = (count + 2) / 3;
             return rows * (BH + 4f);
         }
@@ -313,7 +313,6 @@ public class ConstructionPage implements ManagePage {
 
         private List<Block> planBlocks(MarketAPI m) {
             List<Block> out = new ArrayList<>();
-            float x = 0f;
             float w = PLAN_W;
             float cw = cellW(w);
             Tier tier = TierTable.get(plan.tierId);
@@ -321,7 +320,7 @@ public class ConstructionPage implements ManagePage {
             final Tier t = tier;
             // Size.
             List<Tier> tiers = TierTable.all();
-            out.add(new Block(20f + grid(tiers.size(), 0f), 8f, y -> {
+            out.add(new Block(20f + grid(tiers.size()), 8f, y -> {
                 float px = scrollX0;
                 text("Size", Misc.getGrayColor(), px, y, w);
                 for (int i = 0; i < tiers.size(); i++) {
@@ -338,7 +337,7 @@ public class ConstructionPage implements ManagePage {
             }));
             // Next to.
             List<String> nbs = Builds.neighbors(m);
-            out.add(new Block(20f + grid(nbs.size(), 0f), 8f, y -> {
+            out.add(new Block(20f + grid(nbs.size()), 8f, y -> {
                 float px = scrollX0;
                 text("Next to", Misc.getGrayColor(), px, y, w);
                 for (int i = 0; i < nbs.size(); i++) {
@@ -351,7 +350,7 @@ public class ConstructionPage implements ManagePage {
             }));
             // Finish.
             List<BuildTable.Option> finishes = BuildTable.finishes();
-            out.add(new Block(20f + grid(finishes.size(), 0f), 8f, y -> {
+            out.add(new Block(20f + grid(finishes.size()), 8f, y -> {
                 float px = scrollX0;
                 text("Finish", Misc.getGrayColor(), px, y, w);
                 for (int i = 0; i < finishes.size(); i++) {
@@ -364,7 +363,7 @@ public class ConstructionPage implements ManagePage {
             }));
             // Crew.
             Construction c = Portfolio.get().construction();
-            out.add(new Block(20f + grid(c.crews, 0f), 8f, y -> {
+            out.add(new Block(20f + grid(c.crews), 8f, y -> {
                 float px = scrollX0;
                 text("Crew", Misc.getGrayColor(), px, y, w);
                 for (int i = 0; i < c.crews; i++) {
@@ -395,7 +394,7 @@ public class ConstructionPage implements ManagePage {
             }));
             // Upgrades.
             List<Upgrades.Def> ups = Builds.upgradeChoices(m, t);
-            out.add(new Block(20f + Math.max(20f, grid(ups.size(), 0f)), 8f, y -> {
+            out.add(new Block(20f + Math.max(20f, grid(ups.size())), 8f, y -> {
                 float px = scrollX0;
                 text("Upgrades, built with the home at " + Math.round(BuildTable.upgradeShare * 100f) + "% of the price",
                         Misc.getGrayColor(), px, y, w);
@@ -404,14 +403,17 @@ public class ConstructionPage implements ManagePage {
                     Upgrades.Def d = ups.get(i);
                     boolean on = plan.upgrades.contains(d.id);
                     String clash = on ? null : Upgrades.clash(d, plan.upgrades);
+                    // 2.1.1: an upgrade that would do nothing here (cooling on a cold world) can't be picked.
+                    boolean useless = Builds.useless(m, d);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
-                    Btn b = button("up:" + d.id, d.name, bx, by, cw, BH, clash == null);
+                    Btn b = button("up:" + d.id, d.name, bx, by, cw, BH, on || (clash == null && !useless));
                     b.selected = on;
                     List<String[]> lines = new ArrayList<>(Tips.upgrade(d));
                     if (clash != null) {
                         Upgrades.Def o = Upgrades.get(clash);
                         lines.add(new String[] {"Does not go with " + (o != null ? o.name : clash) + ".", "-"});
                     }
+                    if (useless) lines.add(new String[] {"It would do nothing on " + m.getName() + ".", "-"});
                     tipColored(bx, by, cw, BH, d.name, lines);
                 }
             }));
@@ -421,7 +423,7 @@ public class ConstructionPage implements ManagePage {
                 if (Portfolio.get().furnitureCount(d.id) > 0) stored.add(d);
             }
             Property preview = Builds.preview(m, plan);
-            out.add(new Block(20f + Math.max(20f, grid(stored.size(), 0f)), 8f, y -> {
+            out.add(new Block(20f + Math.max(20f, grid(stored.size())), 8f, y -> {
                 float px = scrollX0;
                 text("Furniture from your storage: " + plan.furniture.size() + " of " + t.slots,
                         Misc.getGrayColor(), px, y, w);
@@ -651,18 +653,19 @@ public class ConstructionPage implements ManagePage {
         private void saleRow(Property p, float x, float y, float w) {
             box(x, y, w, 56f);
             text(p.displayName(), Misc.getHighlightColor(), x + 10f, y + 6f, w - 560f);
-            float chance = Builds.saleChance(p);
+            // 2.1.1: Desirability worked out once for the bar and the chance.
+            Desirability.Result d = Desirability.explain(p);
+            BuildTable.Option price = BuildTable.price(p.salePrice);
+            float chance = BuildTable.saleChance(d.score, price.desire);
             text("Asks " + Misc.getDGSCredits(p.askingPrice()) + ". " + (chance > 0.0001f ? Math.max(1,
                     Math.round(chance * 100f)) + "% chance a month while families are looking."
                     : "Nobody buys it at this price."), chance > 0.0001f ? Misc.getGrayColor()
                             : Misc.getNegativeHighlightColor(), x + 10f, y + 30f, w - 560f);
-            Desirability.Result d = Desirability.explain(p);
             float dx = x + w - 540f;
             text("Desirability", Misc.getGrayColor(), dx, y + 6f, 110f);
             bar(dx, y + 32f, 100f, 10f, d.score / 100f, desireColor(d.score));
             text(String.valueOf(Math.round(d.score)), Misc.getTextColor(), dx + 106f, y + 26f, 40f);
             tipColored(dx, y + 6f, 150f, 44f, "Desirability " + Math.round(d.score), d.lines);
-            BuildTable.Option price = BuildTable.price(p.salePrice);
             List<BuildTable.Option> all = BuildTable.prices();
             float px = dx + 160f;
             button("spdown:" + p.id, "<", px, y + 14f, 30f, BH, all.indexOf(price) > 0);

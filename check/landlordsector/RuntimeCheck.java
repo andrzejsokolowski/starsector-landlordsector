@@ -1518,6 +1518,27 @@ public final class RuntimeCheck {
         Builds.daily(new Random(1));
         expect(Portfolio.get().construction().orders().isEmpty() && Math.abs(credits.get() - before - lost * 0.5f)
                 < CREDIT_EPS, "building on a lost colony stops and half comes back");
+        // 2.1.1: a home left for sale there comes off the market at the month's end (it counts against the limit again).
+        expect(q.forSale, "the home is still for sale before the month ends");
+        month(tick);
+        expect(!q.forSale && q.advertising, "a home for sale on a lost colony comes off the market");
+        bf.own = true;
+        bf.factionId = "player";
+
+        // 2.1.1: no paying for an upgrade that does nothing here, and "An estate", not "A estate".
+        Builds.Plan p2 = new Builds.Plan();
+        p2.tierId = "estate";
+        for (landlordsector.data.Upgrades.Def d : Builds.upgradeChoices(m, TierTable.get("estate"))) {
+            if (!Builds.useless(m, d)) continue;
+            p2.upgrades.add(d.id);
+            String no = Builds.cannotOrder(m, p2);
+            expect(no != null && no.contains("would do nothing"), "a useless upgrade can't be ordered: " + no);
+            p2.upgrades.clear();
+            break;
+        }
+        for (int i = 0; i < 9; i++) p2.furniture.add("piece" + i);
+        String slots = Builds.cannotOrder(m, p2);
+        expect(slots != null && slots.startsWith("An estate has room for 8"), "estate slots message: " + slots);
 
         // Clean up for the checks after this one.
         Portfolio.get().properties().removeIf(p -> m.getId().equals(p.marketId));
