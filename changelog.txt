@@ -1,3 +1,6 @@
+Version 2.0.1 (2026-12-11)
+- Painted icons for the Capital, Landmark and Futuristic house traits, which showed placeholder icons
+
 Version 2.0.0 (2026-12-11)
 - New Construction page on the Manage screen: build homes on your own colonies. Pick the size, the building it goes next to, the finish, the sale price, upgrades and furniture from your storage
 - Building costs about half of what the home will be worth. Hazard, hostile markets within 10 light years, the land and the builder change the price. Mining, Refining and the industries speed the work up

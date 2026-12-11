@@ -270,8 +270,8 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   sale / Keep it. `HomeownerScript` keeps the homeowner stability and gives growth from `Builds.growth` (the LunaLib
   switch `lls_housingShortage`). Rule Book hooks `$lls_rb_buildCostMult`, `buildTimeMult`, `buildFlawMult`. Manage
   page `manage/ConstructionPage` (page id `landlordsector_construction`: Build, Crews, For sale; scrolling blocks as
-  on the Family page; the plan's sheet is the normal home sheet with the new Desirability bar). The three new trait
-  icons are placeholders until painted (`icons.py` has their prompts). Checks: `checkConstruction200` in both files.
+  on the Family page; the plan's sheet is the normal home sheet with the new Desirability bar). 2.0.1: the three new trait
+  icons are painted (Gemini, Nano Banana 3; `icons.py` has their prompts, sources in `art-source/icons/`). Checks: `checkConstruction200` in both files.
 
 ## Known limits
 
