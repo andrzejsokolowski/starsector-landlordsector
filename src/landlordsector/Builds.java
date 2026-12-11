@@ -10,12 +10,14 @@ import java.util.Random;
 import java.util.Set;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MonthlyReport;
 import com.fs.starfarer.api.campaign.econ.MonthlyReport.FDNode;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
 import com.fs.starfarer.api.ui.TooltipMakerAPI.TooltipCreator;
 import com.fs.starfarer.api.util.Misc;
+import com.fs.starfarer.api.util.Pair;
 
 import landlordsector.data.BuildTable;
 import landlordsector.data.BuilderDefs;
@@ -49,8 +51,9 @@ public final class Builds {
         return out;
     }
 
-    public static int room(MarketAPI m) {
-        return BuildTable.room(m.getSize());
+    /** Families that want a home on this colony (the author's table by size; "room" before 2.2.0). */
+    public static int wanted(MarketAPI m) {
+        return BuildTable.wanted(m.getSize());
     }
 
     /** Homes NPC families own here (bought from you, or from the free sales before 2.0.0). */
@@ -59,11 +62,18 @@ public final class Builds {
         return l == null ? 0 : l.size();
     }
 
-    /** Your homes here up for sale. */
+    /** Your homes here up for sale (at "Not for sale" too). */
     public static List<Property> forSale(MarketAPI m) {
         List<Property> out = new ArrayList<>();
         for (Property p : Portfolio.get().properties()) if (p.forSale && m.getId().equals(p.marketId)) out.add(p);
         return out;
+    }
+
+    /** 2.2.0: your homes here that families can buy (up for sale, not at "Not for sale"). */
+    public static int onMarket(MarketAPI m) {
+        int n = 0;
+        for (Property p : forSale(m)) if (!BuildTable.price(p.salePrice).keep) n++;
+        return n;
     }
 
     /** Your homes here that someone lives in (a tenant, you, your family). */
@@ -91,15 +101,126 @@ public final class Builds {
         return Portfolio.get().construction().families(m.getId());
     }
 
-    /** Families who would still need a home if every one here were taken: the room left for families. */
+    /** Families who would still need a home if every one here were taken: the families wanted minus the homes lived in. */
     public static int familyTarget(MarketAPI m) {
-        return Math.max(0, room(m) - npcHomes(m) - lived(m));
+        return Math.max(0, wanted(m) - npcHomes(m) - lived(m));
     }
 
     /** Growth from housing on this colony (the author: a shortage lowers it, homes to spare raise it). */
     public static float growth(MarketAPI m) {
         if (!canBuildOn(m)) return 0f;
-        return BuildTable.growth(forSale(m).size(), families(m), room(m), m.getSize(), Settings.housingShortage());
+        return BuildTable.growth(onMarket(m), families(m), wanted(m), m.getSize(), Settings.housingShortage());
+    }
+
+    // ---- 2.2.0 housing slots ----
+
+    /**
+     * Homes that fit next to this building (or in the residential area): the colony size's number times the building's
+     * slots weight (the author: "the city center is a premium place with limited housing", "spaceport has way more
+     * slots as workers are needed there").
+     */
+    public static int slots(MarketAPI m, String neighbor) {
+        String id = Surroundings.current(m, neighbor);
+        Collection<String> tags = Environment.NOTHING.equals(id) ? null : Surroundings.buildings(m).get(id);
+        return BuildTable.slots(m.getSize(), Environment.slotsOf(id, tags));
+    }
+
+    /**
+     * Homes that take up a slot there: yours (for sale, kept, lived in), those being built, and those families bought
+     * from you. A home next to a building that is gone counts in the residential area.
+     */
+    public static int slotsUsed(MarketAPI m, String neighbor) {
+        String id = Surroundings.current(m, neighbor);
+        int n = 0;
+        for (Property p : Portfolio.get().properties()) {
+            if (m.getId().equals(p.marketId) && id.equals(Surroundings.current(m, p.neighbor))) n++;
+        }
+        for (Order o : Portfolio.get().construction().orders()) {
+            if (m.getId().equals(o.marketId) && id.equals(Surroundings.current(m, o.neighbor))) n++;
+        }
+        Map<String, Integer> npc = Portfolio.get().construction().npcSlots().get(m.getId());
+        if (npc != null) {
+            for (Map.Entry<String, Integer> e : npc.entrySet()) {
+                if (e.getValue() != null && id.equals(Surroundings.current(m, e.getKey()))) n += e.getValue();
+            }
+        }
+        return n;
+    }
+
+    /** Homes that still fit next to this building. */
+    public static int slotsFree(MarketAPI m, String neighbor) {
+        return Math.max(0, slots(m, neighbor) - slotsUsed(m, neighbor));
+    }
+
+    /** Homes that fit on the whole colony, next to every building and in the residential area. */
+    public static int totalSlots(MarketAPI m) {
+        int n = 0;
+        for (String nb : neighbors(m)) n += slots(m, nb);
+        return n;
+    }
+
+    /** "in the residential area" or "next to the city center", for messages. */
+    public static String placeName(MarketAPI m, String neighbor) {
+        String id = Surroundings.current(m, neighbor);
+        return Environment.NOTHING.equals(id) ? "in the residential area" : "next to " + Surroundings.name(m, id);
+    }
+
+    // ---- 2.2.0 colony appeal ----
+
+    /** One part of a colony's appeal: a name for the tooltip and its value multiplier. */
+    public static final class Factor {
+        public final String name;
+        public final float mult;
+
+        Factor(String name, float mult) {
+            this.name = name;
+            this.mult = mult;
+        }
+    }
+
+    /**
+     * What makes your colony's homes worth more or less (the author: homes "grow in value over time ... as our colony
+     * gets more desirable due to people, industries (workplaces), and other stuff like an abundant amount of
+     * resources"): its working industries and the goods it is short of. Empty on markets that are not yours. Size,
+     * stability, hazard and pollution count on every market already.
+     */
+    public static List<Factor> appeal(MarketAPI m) {
+        List<Factor> out = new ArrayList<>();
+        if (m == null || !MarketRules.isOwn(m)) return out;
+        int industries = 0;
+        boolean known = false;
+        Set<String> short_ = new HashSet<>();
+        try {
+            for (Industry ind : m.getIndustries()) {
+                if (ind == null) continue;
+                if (ind.isIndustry() && ind.isFunctional()) industries++;
+                List<Pair<String, Integer>> deficit = ind.getAllDeficit();
+                if (deficit == null) continue;
+                known = true;
+                for (Pair<String, Integer> d : deficit) {
+                    if (d != null && d.one != null && d.two != null && d.two > 0) short_.add(d.one);
+                }
+            }
+        } catch (Throwable ignored) {
+            // A stand-in market without industry objects: nothing counts.
+        }
+        float w = BuildTable.workplaceMult(industries);
+        if (Math.abs(w - 1f) > 0.001f) {
+            out.add(new Factor("Workplaces (" + industries + (industries == 1 ? " industry)" : " industries)"), w));
+        }
+        if (known) {
+            float s = BuildTable.supplyMult(short_.size());
+            out.add(new Factor(short_.isEmpty() ? "No shortages" : "Short of " + short_.size()
+                    + (short_.size() == 1 ? " good" : " goods"), s));
+        }
+        return out;
+    }
+
+    /** The colony appeal multiplier: 1 on markets that are not yours. */
+    public static float appealMult(MarketAPI m) {
+        float v = 1f;
+        for (Factor f : appeal(m)) v *= f.mult;
+        return v;
     }
 
     // ---- What a home costs and takes ----
@@ -113,6 +234,19 @@ public final class Builds {
         public int crew;
         public final List<String> upgrades = new ArrayList<>();
         public final List<String> furniture = new ArrayList<>();
+        /**
+         * 2.2.0 (the author: "if I click studio, then shack, then studio again, the image for studio should be
+         * randomized again"): the picture's roll, and the id the finished home gets (its commute rolls by it). Rolled
+         * again on every size click and after every order. A null id is a plain preview.
+         */
+        public long seed = new Random().nextLong();
+        public String homeId;
+
+        /** A new picture, and a new id when the game is running. */
+        public void reroll() {
+            seed = new Random().nextLong();
+            homeId = Portfolio.get().newId();
+        }
     }
 
     /** The middle of the size's price range (tiers.json): every home you build starts from it. */
@@ -126,7 +260,7 @@ public final class Builds {
      */
     public static Property preview(MarketAPI m, Plan plan) {
         Property p = new Property();
-        p.id = "lls_plan";
+        p.id = plan.homeId != null ? plan.homeId : "lls_plan";
         p.marketId = m.getId();
         p.marketName = m.getName();
         Tier t = TierTable.get(plan.tierId);
@@ -134,7 +268,7 @@ public final class Builds {
         p.tierId = t.id;
         Climate c = Climate.of(m);
         p.climateId = c.id;
-        p.artPath = Art.pick(t.id, PlanetType.of(m), new Random((m.getId() + t.id).hashCode()));
+        p.artPath = Art.pick(t.id, PlanetType.of(m), new Random(plan.seed));
         p.basePrice = basePrice(t);
         p.traits = new ArrayList<>();
         p.neighbor = plan.neighbor;
@@ -220,20 +354,58 @@ public final class Builds {
         c.lines.add(new String[] {name + ": " + x, null, x, mult > 1f ? "-" : "+"});
     }
 
-    /** Days of work a home of this size needs, before speed. */
-    public static float work(String tierId) {
-        return BuildTable.days(tierId) * Math.max(0.05f, RuleHooks.buildTimeMult());
+    /**
+     * Days of work a planned home needs, before speed: the size's days, more for each upgrade and a better finish
+     * (2.2.0), times Rule Book's build time rule.
+     */
+    public static float work(Plan plan) {
+        return BuildTable.work(plan.tierId, plan.upgrades.size(), BuildTable.finish(plan.finish))
+                * Math.max(0.05f, RuleHooks.buildTimeMult());
     }
 
-    /** Days of work done a day on this colony by this company: the colony's industries and the company's speed. */
+    /** What makes up the days of work, for the tooltip (the speed lines follow them). */
+    public static List<String[]> workLines(Plan plan) {
+        List<String[]> out = new ArrayList<>();
+        Tier t = TierTable.get(plan.tierId);
+        String name = t != null ? t.name : plan.tierId;
+        out.add(new String[] {name + ": " + Math.round(BuildTable.days(plan.tierId)) + " days of work", null});
+        int n = plan.upgrades.size();
+        if (n > 0) {
+            String more = "+" + Math.round(BuildTable.upgradeDays * n * 100f) + "%";
+            out.add(new String[] {n + (n == 1 ? " upgrade: " : " upgrades: ") + more, null, more, "-"});
+        }
+        BuildTable.Option f = BuildTable.finish(plan.finish);
+        if (Math.abs(f.days - 1f) > 0.005f) {
+            String x = "x" + PropertyStats.two(f.days);
+            out.add(new String[] {f.name + " finish: " + x, null, x, f.days > 1f ? "-" : "+"});
+        }
+        float rules = RuleHooks.buildTimeMult();
+        if (Math.abs(rules - 1f) > 0.005f) {
+            String x = "x" + PropertyStats.two(rules);
+            out.add(new String[] {"Rules: " + x, null, x, rules > 1f ? "-" : "+"});
+        }
+        out.add(new String[] {"Each upgrade adds " + Math.round(BuildTable.upgradeDays * 100f) + "% to the work.",
+                null});
+        return out;
+    }
+
+    /** Days of work done a day on the residential area of this colony by this company. */
     public static float speed(MarketAPI m, String companyId) {
+        return speed(m, companyId, Environment.NOTHING);
+    }
+
+    /**
+     * Days of work done a day on this colony by this company, next to this building: the colony's industries, the
+     * company's speed and (2.2.0) the building next door (a megaport brings in materials fast).
+     */
+    public static float speed(MarketAPI m, String companyId, String neighbor) {
         BuilderDefs.Def d = BuilderDefs.get(companyId);
         float s = d != null ? d.speed : 1f;
-        return (1f + BuildTable.speedBonus(Surroundings.buildings(m))) * s;
+        return (1f + BuildTable.speedBonus(Surroundings.buildings(m))) * s * Surroundings.neighbor(m, neighbor).build;
     }
 
     /** What speeds the work up on this colony, for the tooltip. */
-    public static List<String[]> speedLines(MarketAPI m, String companyId) {
+    public static List<String[]> speedLines(MarketAPI m, String companyId, String neighbor) {
         List<String[]> out = new ArrayList<>();
         float total = 0f;
         for (Map.Entry<String, Collection<String>> e : Surroundings.buildings(m).entrySet()) {
@@ -241,7 +413,7 @@ public final class Builds {
             if (v <= 0f) continue;
             total += v;
             String num = "+" + Math.round(v * 100f) + "%";
-            out.add(new String[] {industryName(m, e.getKey()) + ": " + num, null, num, "+"});
+            out.add(new String[] {industryName(m, e.getKey()) + ": " + num + " speed", null, num, "+"});
         }
         if (total > BuildTable.speedMax) {
             out.add(new String[] {"Industries speed it up by " + Math.round(BuildTable.speedMax * 100f) + "% at most.",
@@ -250,9 +422,15 @@ public final class Builds {
         BuilderDefs.Def d = BuilderDefs.get(companyId);
         if (d != null && Math.abs(d.speed - 1f) > 0.005f) {
             String x = "x" + PropertyStats.two(d.speed);
-            out.add(new String[] {d.name + ": " + x, null, x, d.speed > 1f ? "+" : "-"});
+            out.add(new String[] {d.name + ": " + x + " speed", null, x, d.speed > 1f ? "+" : "-"});
         }
-        if (out.isEmpty()) out.add(new String[] {"Mining, Refining and the industries speed up building.", null});
+        float b = Surroundings.neighbor(m, neighbor).build;
+        if (Math.abs(b - 1f) > 0.005f) {
+            String x = "x" + PropertyStats.two(b);
+            out.add(new String[] {"Building " + placeName(m, neighbor) + ": " + x + " speed", null, x,
+                    b > 1f ? "+" : "-"});
+        }
+        if (total <= 0f) out.add(new String[] {"Mining, Refining and the industries speed up building.", null});
         return out;
     }
 
@@ -304,10 +482,11 @@ public final class Builds {
             return "A size " + m.getSize() + " colony is too small for " + PropertyStats.article(t.name.toLowerCase())
                     + ". It needs size " + t.minSize + ".";
         }
-        int roomHere = room(m);
-        if (homesOn(m) >= roomHere) {
-            return "No room left: a size " + m.getSize() + " colony has room for " + roomHere
-                    + (roomHere == 1 ? " home." : " homes.");
+        // 2.2.0: each building has its own room for homes.
+        if (slotsFree(m, plan.neighbor) <= 0) {
+            int n = slots(m, plan.neighbor);
+            return "No room left " + placeName(m, plan.neighbor) + ": it has room for " + n
+                    + (n == 1 ? " home." : " homes.") + " Pick another place.";
         }
         Construction c = Portfolio.get().construction();
         if (plan.crew < 0 || plan.crew >= c.crews) return "Pick a crew.";
@@ -367,8 +546,12 @@ public final class Builds {
         o.cost = cost.total;
         o.upgradeCost = cost.upgrades;
         o.upgradePaid = RuleHooks.renovationPaid();
-        o.work = work(plan.tierId);
+        o.work = work(plan);
         o.orderedAt = Global.getSector().getClock().getTimestamp();
+        // 2.2.0: the home looks as planned and keeps the planned id (its commute). The next plan gets a new one.
+        o.artPath = preview(m, plan).artPath;
+        o.homeId = plan.homeId;
+        if (plan.homeId != null) plan.reroll();
         c.orders().add(o);
         try {
             Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
@@ -398,7 +581,7 @@ public final class Builds {
         float days = 0f;
         for (Order o : c.queue(target.crew)) {
             MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
-            float speed = m != null ? speed(m, o.companyId) : 1f;
+            float speed = m != null ? speed(m, o.companyId, o.neighbor) : 1f;
             days += Math.max(0f, o.work - o.done) / Math.max(0.05f, speed);
             if (o == target) break;
         }
@@ -469,13 +652,21 @@ public final class Builds {
             Order o = q.get(0);
             MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
             if (m == null) continue;
-            o.done += speed(m, o.companyId);
+            o.done += speed(m, o.companyId, o.neighbor);
             if (o.done < o.work) continue;
             c.orders().remove(o);
             Property p = finish(o, m, random);
-            Notify.news("Built: " + p.displayName() + ". It is up for sale at " + BuildTable.price(p.salePrice).name
-                    + ".", "Built:", true);
+            Notify.news("Built: " + p.displayName() + ". " + builtLine(p), "Built:", true);
         }
+    }
+
+    /** What happens to a finished home, for the message. */
+    private static String builtLine(Property p) {
+        if (!p.forSale) return "It is yours: rent it out or move in from the Real estate page.";
+        if (BuildTable.price(p.salePrice).keep) {
+            return "It waits for you, not for sale: keep it once you have room for another home.";
+        }
+        return "It is up for sale at " + BuildTable.price(p.salePrice).name + ".";
     }
 
     /** The finished home: yours, up for sale, with its house traits rolled. Public for the headless check. */
@@ -486,14 +677,19 @@ public final class Builds {
         if (company == null) company = BuilderDefs.local();
         BuildTable.Option finish = BuildTable.finish(o.finish);
         Property p = new Property();
-        p.id = Portfolio.get().newId();
+        // 2.2.0: the id and picture the plan showed (a used or missing id gets a new one).
+        p.id = o.homeId != null && Portfolio.get().property(o.homeId) == null ? o.homeId : Portfolio.get().newId();
         p.marketId = m.getId();
         p.marketName = m.getName();
         p.tierId = t.id;
         p.climateId = climate.id;
-        List<String> pictures = new ArrayList<>();
-        for (Property h : Portfolio.get().properties()) if (m.getId().equals(h.marketId)) pictures.add(h.artPath);
-        p.artPath = Art.pick(t.id, PlanetType.of(m), random, pictures);
+        if (o.artPath != null) {
+            p.artPath = o.artPath;
+        } else {
+            List<String> pictures = new ArrayList<>();
+            for (Property h : Portfolio.get().properties()) if (m.getId().equals(h.marketId)) pictures.add(h.artPath);
+            p.artPath = Art.pick(t.id, PlanetType.of(m), random, pictures);
+        }
         p.basePrice = basePrice(t);
         p.condition = 1f;
         landlordsector.data.Worlds.Def world = landlordsector.data.Worlds.get(m.getId());
@@ -524,9 +720,18 @@ public final class Builds {
         p.listedAt = now;
         p.salePrice = o.salePrice;
         p.advertising = false;
-        p.addLog("Built by " + company.name + " for " + Misc.getDGSCredits(o.cost) + ". Up for sale at "
-                + BuildTable.price(p.salePrice).name + ".", true, "Built");
         Portfolio.get().properties().add(p);
+        // 2.2.0 (the author: "Not for automatic sale - You can claim that house and even put your family inside it"):
+        // a home ordered at Not for sale is yours when done, empty, if the home limit allows; else it waits for you.
+        if (BuildTable.price(o.salePrice).keep && cannotKeep(p) == null) {
+            p.forSale = false;
+            p.addLog("Built by " + company.name + " for " + Misc.getDGSCredits(o.cost) + ". Yours to rent out or live"
+                    + " in.", true, "Built");
+        } else {
+            p.addLog("Built by " + company.name + " for " + Misc.getDGSCredits(o.cost) + ". " + (BuildTable.price(
+                    p.salePrice).keep ? "Not for sale: it waits until you keep it." : "Up for sale at "
+                    + BuildTable.price(p.salePrice).name + "."), true, "Built");
+        }
         return p;
     }
 
@@ -550,6 +755,8 @@ public final class Builds {
         p.forSale = true;
         p.advertising = false;
         p.applicants().clear();
+        // 2.2.0: putting a home up for sale means selling it, so "Not for sale" goes back to Fair.
+        if (BuildTable.price(p.salePrice).keep) p.salePrice = "fair";
         p.listedAt = Global.getSector().getClock().getTimestamp();
         p.addLog("Up for sale at " + BuildTable.price(p.salePrice).name + ".");
         return p.displayName() + " is up for sale. The colony's families buy by its Desirability and your price.";
@@ -579,9 +786,9 @@ public final class Builds {
         p.salePrice = BuildTable.priceStep(p.salePrice, dir).id;
     }
 
-    /** The monthly chance this home sells, at its price. */
+    /** The monthly chance this home sells, at its price (none at "Not for sale"). */
     public static float saleChance(Property p) {
-        return BuildTable.saleChance(Desirability.of(p), BuildTable.price(p.salePrice).desire);
+        return BuildTable.saleChance(Desirability.of(p), BuildTable.price(p.salePrice));
     }
 
     // ---- Every month ----
@@ -599,7 +806,7 @@ public final class Builds {
         for (MarketAPI m : colonies()) {
             String id = m.getId();
             int target = familyTarget(m);
-            int fam = Math.min(target, c.families(id) + BuildTable.arrivalsFor(room(m)));
+            int fam = Math.min(target, c.families(id) + BuildTable.arrivalsFor(wanted(m)));
             List<Property> homes = forSale(m);
             Map<Property, Float> chance = new java.util.IdentityHashMap<>();
             for (Property p : homes) chance.put(p, saleChance(p));
@@ -613,6 +820,8 @@ public final class Builds {
                 Choices.cancel(p);
                 Portfolio.get().properties().remove(p);
                 Portfolio.get().npcHomes(id).add(p.value());
+                // 2.2.0: the family's home keeps its place next to its building.
+                c.npcSlots(id).merge(Surroundings.current(m, p.neighbor), 1, Integer::sum);
                 fam--;
                 sold++;
                 soldHere += pay;
@@ -652,6 +861,7 @@ public final class Builds {
             return m == null || !MarketRules.isOwn(m) || e.getValue().isEmpty();
         });
         c.families().entrySet().removeIf(e -> !canBuildOn(Global.getSector().getEconomy().getMarket(e.getKey())));
+        c.npcSlots().entrySet().removeIf(e -> !Portfolio.get().npcHomes().containsKey(e.getKey()));
         c.lastSold = sold;
         c.lastSales = sales;
         return new float[] {sales, tax};

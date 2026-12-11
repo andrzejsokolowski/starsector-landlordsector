@@ -21,6 +21,11 @@ public class Construction {
     public Map<String, Builders.State> companies;
     /** Families looking for a home, by colony market id. */
     public Map<String, Integer> families;
+    /**
+     * 2.2.0: homes families bought from you, by colony market id and then the building they sit next to, so they keep
+     * taking up that building's housing slots. Null on older saves (homes sold before 2.2.0 take no slot).
+     */
+    public Map<String, Map<String, Integer>> npcSlots;
     public long nextOrderId = 1;
     /** Last month: homes sold to families and what they paid. */
     public int lastSold;
@@ -50,6 +55,16 @@ public class Construction {
     public int families(String marketId) {
         Integer n = families().get(marketId);
         return n == null ? 0 : Math.max(0, n);
+    }
+
+    public Map<String, Map<String, Integer>> npcSlots() {
+        if (npcSlots == null) npcSlots = new HashMap<>();
+        return npcSlots;
+    }
+
+    /** The families' homes on this colony by the building they sit next to. */
+    public Map<String, Integer> npcSlots(String marketId) {
+        return npcSlots().computeIfAbsent(marketId, k -> new HashMap<>());
     }
 
     /** The company on this crew: its builders.json id, "local" for the local builders. */

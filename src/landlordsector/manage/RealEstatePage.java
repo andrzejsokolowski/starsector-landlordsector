@@ -277,6 +277,8 @@ public class RealEstatePage implements ManagePage {
             if (pr.condemned) return "Condemned";
             // 2.0.0: up for sale to the colony's families.
             if (pr.forSale) {
+                // 2.2.0: a home built at Not for sale waits for you to keep it.
+                if (landlordsector.data.BuildTable.price(pr.salePrice).keep) return "Not for sale, waiting for you";
                 return "For sale: " + Misc.getDGSCredits(pr.askingPrice()) + " ("
                         + landlordsector.data.BuildTable.price(pr.salePrice).name + ")";
             }
@@ -348,7 +350,9 @@ public class RealEstatePage implements ManagePage {
             } else if (chosen.forSale) {
                 // 2.0.0: up for sale to the colony's families.
                 float chance = landlordsector.Builds.saleChance(chosen);
-                s.occupancy = "For sale at " + landlordsector.data.BuildTable.price(chosen.salePrice).name + ", "
+                s.occupancy = landlordsector.data.BuildTable.price(chosen.salePrice).keep
+                        ? "Not for sale: keep it to rent it out or live in it"
+                        : "For sale at " + landlordsector.data.BuildTable.price(chosen.salePrice).name + ", "
                         + Misc.getDGSCredits(chosen.askingPrice()) + (chance > 0.0001f ? ", " + percent(chance)
                         + " a month" : ", nobody wants it at this price");
                 s.occupancyColor = Misc.getHighlightColor();
@@ -473,11 +477,12 @@ public class RealEstatePage implements ManagePage {
         private String priceTip() {
             StringBuilder sb = new StringBuilder();
             for (landlordsector.data.BuildTable.Option o : landlordsector.data.BuildTable.prices()) {
+                if (o.keep) continue;
                 if (sb.length() > 0) sb.append(", ");
                 sb.append(o.name).append(" ").append(Math.round(o.mult * 100f)).append("%");
             }
             return "What you ask, as a share of the home's value: " + sb + ". A lower price makes families buy sooner."
-                    + " Families who want a home a lot still buy it at a high price.";
+                    + " Families who want a home a lot still buy it at a high price. Not for sale: no family buys it.";
         }
 
         private String percent(float chance) {

@@ -454,13 +454,39 @@ public final class RulesCheck {
 
     /** 2.0.0 construction numbers (author, 2026-12-11). */
     static void checkConstruction200() {
-        // the author's room table: 3 = 2, 5 = 10, 8 = 35, 10 = 100, 11 = 150, 12 = 200, 13+ = 500.
+        // the author's table (room before 2.2.0, families wanted since): 3 = 2, 5 = 10, 8 = 35, 10 = 100, 11 = 150,
+        // 12 = 200, 13+ = 500.
         int[][] room = {{2, 0}, {3, 2}, {5, 10}, {8, 35}, {10, 100}, {11, 150}, {12, 200}, {13, 500}, {20, 500}};
         for (int[] r : room) {
-            expect(BuildTable.room(r[0]) == r[1], "size " + r[0] + " has room for " + r[1] + " homes, got "
-                    + BuildTable.room(r[0]));
+            expect(BuildTable.wanted(r[0]) == r[1], "size " + r[0] + " wants " + r[1] + " homes, got "
+                    + BuildTable.wanted(r[0]));
         }
-        for (int s = 4; s <= 13; s++) expect(BuildTable.room(s) >= BuildTable.room(s - 1), "room never falls with size");
+        for (int s = 4; s <= 13; s++) {
+            expect(BuildTable.wanted(s) >= BuildTable.wanted(s - 1), "families wanted never fall with size");
+        }
+        // 2.2.0 housing slots (the author: "the city center can hold 1 house at size 3, 2 at 4, 4 at 5"), the spaceport
+        // and megaport more, every building at least one.
+        expect(BuildTable.slots(3, 1f) == 1 && BuildTable.slots(4, 1f) == 2 && BuildTable.slots(5, 1f) == 4,
+                "the city center holds 1, 2 and 4 homes at size 3, 4 and 5");
+        expect(BuildTable.slots(3, 0.5f) == 1 && BuildTable.slots(2, 1f) == 0, "at least one from size 3, none below");
+        for (int s = 4; s <= 13; s++) expect(BuildTable.slots(s, 1f) >= BuildTable.slots(s - 1, 1f), "slots grow with size");
+        landlordsector.data.Environment.Neighbor center = landlordsector.data.Environment.of("population", null);
+        landlordsector.data.Environment.Neighbor port = landlordsector.data.Environment.of("spaceport", null);
+        landlordsector.data.Environment.Neighbor mega = landlordsector.data.Environment.of("megaport", null);
+        landlordsector.data.Environment.Neighbor mine = landlordsector.data.Environment.of("x_mine",
+                java.util.Set.of("mining"));
+        expect(center.slots == 1f && port.slots > center.slots && mega.slots > port.slots && mine.slots > center.slots,
+                "the city center has the fewest slots, the spaceport more, the megaport most; mining more than the center");
+        expect(mega.build > port.build && port.build > 1f && center.build < 1f,
+                "homes go up fastest by the megaport, slower in the crowded city center");
+        expect(landlordsector.data.Environment.slotsOf(landlordsector.data.Environment.NOTHING, null) == 0.5f,
+                "the residential area has half the city center's slots");
+        // 2.2.0 build time: each upgrade adds 10% of the size's days, a better finish takes longer.
+        expect(BuildTable.work("small_house", 0, BuildTable.finish("basic")) == 60f
+                && Math.abs(BuildTable.work("small_house", 3, BuildTable.finish("basic")) - 78f) < 0.01f,
+                "a small house takes 60 days, 78 with three upgrades");
+        expect(BuildTable.finish("careful").days > 1f && BuildTable.finish("fine").days > BuildTable.finish("careful").days,
+                "Careful and Fine finishes take longer");
         // Crews: one, then 150k, 400k, 1 million, 4 million.
         expect(BuildTable.maxCrews() == 5 && BuildTable.crewPrice(1) == 150_000f && BuildTable.crewPrice(2) == 400_000f
                 && BuildTable.crewPrice(3) == 1_000_000f && BuildTable.crewPrice(4) == 4_000_000f
@@ -476,12 +502,50 @@ public final class RulesCheck {
         }
         expect(BuildTable.sizeDesire(2, 5) == 92f && BuildTable.sizeDesire(0, 5) == 15f
                 && BuildTable.sizeDesire(5, 5) == 7f, "the author's curve on a size 5 colony: 15 ... 92 ... 7");
-        // Selling: Fair at 92 in about 3 months; Greedy still sells a wanted home, never an unwanted one.
+        // Selling: Fair at 92 in about 2 months; Greedy still sells a wanted home, never an unwanted one.
+        BuildTable.Option greedy = BuildTable.price("greedy");
         float fair = BuildTable.saleChance(92f, 0f);
-        expect(fair > 0.28f && fair < 0.36f, "a Small house at 92, Fair, sells in about 3 months: " + fair);
-        expect(BuildTable.saleChance(92f, -30f) > 0.1f, "a wanted home still sells at Greedy");
-        expect(BuildTable.saleChance(25f, -30f) == 0f, "an unwanted home never sells at Greedy");
+        expect(fair > 0.4f && fair < 0.5f, "a Small house at 92, Fair, sells in about 2 months: " + fair);
+        expect(BuildTable.saleChance(92f, greedy) > 0.25f, "a wanted home still sells at Greedy");
+        expect(BuildTable.saleChance(15f, greedy) == 0f, "an unwanted home never sells at Greedy");
         expect(BuildTable.saleChance(25f, 15f) > BuildTable.saleChance(25f, 0f), "a Bargain sells sooner");
+        // 2.2.0 Not for sale: above Greedy, nobody buys it.
+        java.util.List<BuildTable.Option> prices = BuildTable.prices();
+        BuildTable.Option keep = prices.get(prices.size() - 1);
+        expect(keep.keep && "Not for sale".equals(keep.name) && BuildTable.saleChance(100f, keep) == 0f
+                && prices.indexOf(greedy) == prices.size() - 2, "Not for sale comes after Greedy and never sells");
+        // 2.2.0 Desirability from the stats (the author: S location, commute, air, A noise, full comfort, decor and
+        // security "is always going to sell like hot cakes, even for a greedy price"; F in everything with no security
+        // "will be mid").
+        java.util.Map<String, Float> great = new java.util.LinkedHashMap<>();
+        great.put("location", BuildTable.locationScore(2f));
+        great.put("commute", 75f);
+        great.put("air", 75f);
+        great.put("noise", 65f);
+        great.put("comfort", 100f);
+        great.put("decor", 100f);
+        great.put("security", 100f);
+        float topQ = BuildTable.quality(great);
+        float top = BuildTable.desirability(2, 5, topQ);
+        expect(top == 100f && BuildTable.saleChance(top, greedy) > 0.3f, "a great home sells fast even at Greedy: "
+                + topQ + " " + top);
+        java.util.Map<String, Float> worst = new java.util.LinkedHashMap<>();
+        worst.put("location", BuildTable.locationScore(0.35f));
+        worst.put("commute", 20f);
+        worst.put("air", 20f);
+        worst.put("noise", 20f);
+        worst.put("comfort", 20f);
+        worst.put("decor", 10f);
+        worst.put("security", 0f);
+        float low = BuildTable.desirability(2, 5, BuildTable.quality(worst));
+        expect(low > 35f && low < 60f, "an F home is mid: " + low);
+        expect(Math.abs(BuildTable.qualityMult(50f) - 1f) < 0.0001f && BuildTable.locationScore(1f) == 50f
+                && BuildTable.locationScore(2f) == 75f, "a plain home (quality 50, location x1) is the author's curve");
+        // 2.2.0 colony appeal: workplaces and supplies.
+        expect(Math.abs(BuildTable.workplaceMult(3) - 1.12f) < 0.001f && Math.abs(BuildTable.workplaceMult(10) - 1.2f)
+                < 0.001f, "each industry +4%, +20% at most");
+        expect(Math.abs(BuildTable.supplyMult(0) - 1.05f) < 0.001f && Math.abs(BuildTable.supplyMult(2) - 0.94f) < 0.001f
+                && BuildTable.supplyMult(-1) == 1f, "no shortages +5%, each short good -3%, unknown nothing");
         // Growth: a shortage lowers it (not below size 4, not with the setting off), homes to spare raise it.
         expect(BuildTable.growth(0, 9, 10, 5, true) == -5f, "9 families and no homes on size 5: growth -5");
         expect(BuildTable.growth(0, 2, 2, 3, true) == 0f, "no shortage penalty on a size 3 colony");
@@ -494,14 +558,20 @@ public final class RulesCheck {
                 && BuildTable.hazardMult(1f) == 1f, "300% hazard x2.5, 50% at the floor x0.75");
         expect(Math.abs(BuildTable.hostileMult(3) - 1.15f) < 0.001f && Math.abs(BuildTable.hostileMult(40) - 1.5f) < 0.001f,
                 "hostiles +5% each, +50% at most");
-        expect(BuildTable.locationDesire(2f) == 15f && BuildTable.locationDesire(0.25f) == -30f
-                && BuildTable.locationDesire(4f) == 30f, "location: 15 points a doubling, 30 at most");
-        // Companies: the local builders plus six, each on its own world.
-        expect(landlordsector.data.BuilderDefs.local() != null && landlordsector.data.BuilderDefs.all().size() == 6,
-                "the local builders and six companies");
+        // Companies: the local builders plus five, each on its own world (2.2.0: no Den Salvage Builders, "pirates are
+        // not builders").
+        landlordsector.data.BuilderDefs.Def local = landlordsector.data.BuilderDefs.local();
+        expect(local != null && landlordsector.data.BuilderDefs.all().size() == 5
+                && landlordsector.data.BuilderDefs.get("bc_kantas_den") == null, "the local builders and five companies");
+        // 2.2.0 (the author): the local builders take 50% longer and make 50% more flaws.
+        expect(local != null && Math.abs(1f / local.speed - 1.5f) < 0.01f && local.badTraits == 1.5f && local.cost == 1f,
+                "the local builders: 50% longer, 50% more flaws, plain price");
+        landlordsector.data.BuilderDefs.Def prefab = landlordsector.data.BuilderDefs.get("bc_chicomoztoc");
+        expect(prefab != null && prefab.speed == 1.6f && prefab.cost > 1f, "the Prefab Combine: 60% faster, costs more");
         for (landlordsector.data.BuilderDefs.Def d : landlordsector.data.BuilderDefs.all()) {
             expect(!d.markets.isEmpty() && d.hire > 0f && d.cost > 0f && d.speed > 0f && !d.perk.isEmpty()
                     && !d.first.isEmpty(), d.id + ": a market, a price, a perk and a person");
+            expect(!d.perk.contains("dearer") && !d.pitch.contains("dearer"), d.id + ": no \"dearer\" (0.3.5 plain words)");
             for (String id : d.traitBoost.keySet()) {
                 expect(landlordsector.data.HouseTraits.isTrait(id), d.id + " boosts a house trait that exists: " + id);
             }

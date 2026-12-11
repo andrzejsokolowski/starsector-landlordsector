@@ -1,7 +1,9 @@
 package landlordsector;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 
@@ -12,14 +14,19 @@ import landlordsector.data.Levels;
 
 /**
  * 2.0.0 (the author: "a one-number-measure for all the different markers our mod has"): how much the families of a colony
- * want a home, 0 to 100. Only buyers use it. The home's size against what the colony wants most, the place, the house
- * traits, Commute, Air and Noise, heat, cold and radiation, upgrades, furniture, comfort, decor and condition.
+ * want a home, 0 to 100. Only buyers use it. 2.2.0 (the author: "It should grow with the other base stats. Desirability
+ * is a one-number-measure of all those stats"): the home's size against what the colony wants most, times its quality.
+ * The quality is the average of the stats on its sheet (location, commute, air, noise, comfort, decor, security), less
+ * for heat, cold, radiation and wear, more for a special address (Capital, Paradise). Upgrades, furniture and house
+ * traits count only through the stats they change.
  */
 public final class Desirability {
 
     /** The score and what makes it up, as tooltip lines ({text, color, part, color}). */
     public static final class Result {
         public float score;
+        /** 2.2.0: the home's quality, 0 to 100. */
+        public float quality;
         public final List<String[]> lines = new ArrayList<>();
     }
 
@@ -43,71 +50,87 @@ public final class Desirability {
             return r;
         }
         PropertyStats st = p.stats();
-        float total = 0f;
         int size = m.getSize();
         float base = BuildTable.sizeDesire(p.tier().index, size);
-        total += base;
         Tier want = TierTable.all().get(Math.max(0, Math.min(TierTable.all().size() - 1, BuildTable.peakTier(size))));
-        r.lines.add(new String[] {p.tier().name + ": " + Math.round(base) + " (families on a size " + size
-                + " colony want " + plural(want.name.toLowerCase()) + " most)", null});
-        total += add(r, "Location " + st.grade, BuildTable.locationDesire(st.marketMult));
-        for (String id : p.traits()) {
-            HouseTraits.Def d = HouseTraits.get(id);
-            if (d == null) continue;
-            float v = (d.mark ? BuildTable.markTrait : (d.good ? BuildTable.goodTrait : BuildTable.badTrait)) + d.desire;
-            total += add(r, d.name + (d.mark ? " (a repair cleans it off)" : ""), v);
-        }
+
+        // The stats on the sheet, each as 0 to 100.
+        Map<String, Float> scores = new LinkedHashMap<>();
+        List<String[]> statLines = new ArrayList<>();
+        scores.put("location", BuildTable.locationScore(st.marketMult));
+        statLines.add(score("Location " + st.grade, scores.get("location")));
         for (Environment.Score sc : Environment.scores()) {
             Float v = st.env.get(sc.id);
             if (v == null) continue;
-            total += add(r, sc.name + " " + Environment.letter(v), (v - 50f) * BuildTable.env);
+            scores.put(sc.id, v);
+            statLines.add(score(sc.name + " " + Environment.letter(v), v));
+        }
+        scores.put("comfort", st.comfort);
+        statLines.add(score("Comfort", st.comfort));
+        scores.put("decor", BuildTable.decorScore(st.decor));
+        statLines.add(score("Decor", scores.get("decor")));
+        scores.put("security", st.security);
+        statLines.add(score("Security", st.security));
+        float quality = BuildTable.quality(scores);
+
+        // What the average does not show: a special address, the climate inside, wear.
+        List<String[]> extraLines = new ArrayList<>();
+        for (String id : p.traits()) {
+            HouseTraits.Def d = HouseTraits.get(id);
+            if (d == null || Math.abs(d.desire) < 0.5f) continue;
+            quality += add(extraLines, d.name, d.desire);
         }
         for (Levels.Def ld : Levels.all()) {
             int lvl = st.levels.getOrDefault(ld.id, 0);
-            if (lvl > 0) total += add(r, Levels.label(ld, lvl), lvl * BuildTable.level);
+            if (lvl > 0) quality += add(extraLines, Levels.label(ld, lvl), lvl * BuildTable.level);
         }
-        int upgrades = 0, furniture = 0;
-        float upgradeExtra = 0f;
-        List<String> f = p.features(false);
-        for (Installed i : p.upgrades()) {
-            // 2.1.1: an upgrade or piece of furniture from a mod that is gone counts for nothing.
-            if (!i.ready() || i.def() == null) continue;
-            if (i.furniture) {
-                furniture++;
-                continue;
-            }
-            if (PropertyStats.noUse(i.def(), m, f)) continue;
-            upgrades++;
-            HouseTraits.Def d = HouseTraits.get(i.id);
-            if (d != null) upgradeExtra += d.desire;
-        }
-        if (upgrades > 0) {
-            total += add(r, upgrades + (upgrades == 1 ? " upgrade" : " upgrades"), upgrades * BuildTable.upgrade
-                    + upgradeExtra);
-        }
-        if (furniture > 0) {
-            total += add(r, furniture + (furniture == 1 ? " piece of furniture" : " pieces of furniture"),
-                    furniture * BuildTable.furniture);
-        }
-        total += add(r, "Comfort " + Math.round(st.comfort), BuildTable.statDesire(st.comfort - 50f, BuildTable.comfort));
-        total += add(r, "Decor " + Math.round(st.decor), BuildTable.statDesire(st.decor, BuildTable.decor));
         if (p.condition < 0.995f) {
-            total += add(r, "Condition " + Math.round(p.condition * 100f) + "%", -(1f - p.condition)
+            quality += add(extraLines, "Condition " + Math.round(p.condition * 100f) + "%", -(1f - p.condition)
                     * BuildTable.condition);
         }
-        r.score = Pricing.clamp(total, 0f, 100f);
-        if (total < -0.5f || total > 100.5f) r.lines.add(new String[] {"Desirability stays between 0 and 100.", null});
+        quality = Pricing.clamp(quality, 0f, 100f);
+        r.quality = quality;
+        r.score = BuildTable.desirability(p.tier().index, size, quality);
+
+        r.lines.add(new String[] {p.tier().name + ": " + Math.round(base) + " (families on a size " + size
+                + " colony want " + plural(want.name.toLowerCase()) + " most)", null});
+        float mult = BuildTable.qualityMult(quality);
+        String x = "x" + PropertyStats.two(mult);
+        r.lines.add(new String[] {"Quality " + Math.round(quality) + " of 100: " + x, null, x,
+                mult >= 1f ? "+" : "-"});
+        r.lines.addAll(statLines);
+        r.lines.addAll(extraLines);
+        r.lines.add(new String[] {"Quality is the average of the home's stats, location counted "
+                + times(BuildTable.qualityWeight("location")) + " and comfort " + times(BuildTable.qualityWeight(
+                        "comfort")) + ", and decor " + Math.round(BuildTable.decorFull) + " counts as 100. Upgrades,"
+                + " furniture and house traits count through the stats they change.", null});
+        if (base * mult > 100.5f) r.lines.add(new String[] {"Desirability stays between 0 and 100.", null});
         r.lines.add(new String[] {"How much the families of this colony want the home. On your colonies, the more they"
                 + " want it, the sooner one of them buys it. The price you ask changes that too.", null});
         return r;
     }
 
-    /** Adds a line "Name: +3" in green or "-3" in red when it is worth showing; returns the points. */
-    private static float add(Result r, String name, float v) {
+    /** "Location A: 70", the number green above 55 and red below 45. */
+    private static String[] score(String name, float v) {
+        String num = String.valueOf(Math.round(v));
+        String color = v >= 55f ? "+" : (v < 45f ? "-" : null);
+        return color == null ? new String[] {name + ": " + num, null} : new String[] {name + ": " + num, null, num, color};
+    }
+
+    /** Adds a line "Name: +3 quality" in green or red when it is worth showing; returns the points. */
+    private static float add(List<String[]> lines, String name, float v) {
         if (Math.abs(v) < 0.5f) return v;
         String num = (v > 0f ? "+" : "") + Math.round(v);
-        r.lines.add(new String[] {name + ": " + num, null, num, v > 0f ? "+" : "-"});
+        lines.add(new String[] {name + ": " + num + " quality", null, num, v > 0f ? "+" : "-"});
         return v;
+    }
+
+    /** "three times", "1.5 times", "twice", "once". */
+    private static String times(float w) {
+        if (Math.abs(w - 1f) < 0.01f) return "once";
+        if (Math.abs(w - 2f) < 0.01f) return "twice";
+        if (Math.abs(w - 3f) < 0.01f) return "three times";
+        return PropertyStats.two(w).replaceAll("0+$", "").replaceAll("\\.$", "") + " times";
     }
 
     /** "studios", "small houses", "shacks". */

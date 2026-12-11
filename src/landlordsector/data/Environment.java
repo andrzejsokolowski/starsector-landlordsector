@@ -48,6 +48,10 @@ public final class Environment {
         public Set<String> tags = Collections.emptySet();
         /** 1.0.1: the city center. A home next to it gets the highest rolled base ("50 + 25 from the city center"). */
         public boolean central;
+        /** 2.2.0: homes that fit next to it, times the colony size's number (construction.json "slots"). */
+        public float slots = 0.5f;
+        /** 2.2.0: how fast homes next to it are built (1.4: 40% faster). */
+        public float build = 1f;
 
         /** True when the building changes anything for the home next to it (1.0.1: no plain neighbours). */
         public boolean hasEffect() {
@@ -72,6 +76,8 @@ public final class Environment {
     private static Set<String> skipIds = Collections.emptySet(), skipTags = Collections.emptySet();
     private static Map<String, Set<String>> colonyById = Collections.emptyMap(), colonyByTag = Collections.emptyMap();
     private static float nothingWeight = 3f;
+    /** 2.2.0: housing slots of a neighbour without its own, and of the residential area. */
+    private static float defaultSlots = 0.5f, residentialSlots = 0.5f;
     /** 0.6.0: building id to the score each lifts every home on the colony to (Maglev: commute 95). */
     private static Map<String, Map<String, Float>> overrides = Collections.emptyMap();
     /** A building with no entry: no effects. */
@@ -81,6 +87,8 @@ public final class Environment {
     }
 
     public static void load(JSONObject json) {
+        defaultSlots = (float) json.optDouble("defaultSlots", 0.5);
+        residentialSlots = (float) json.optDouble("residentialSlots", 0.5);
         List<Score> list = new ArrayList<>();
         JSONArray arr = json.optJSONArray("scores");
         if (arr != null) {
@@ -167,7 +175,15 @@ public final class Environment {
         n.weight = (float) o.optDouble("weight", 1);
         n.tags = HouseTraits.strings(o.optJSONArray("tags"));
         n.central = o.optBoolean("central", false);
+        n.slots = (float) Math.max(0, o.optDouble("slots", defaultSlots));
+        n.build = (float) Math.max(0.1, o.optDouble("build", 1));
         return n;
+    }
+
+    /** 2.2.0: the housing slots weight of this neighbour, or of the residential area for {@link #NOTHING}. */
+    public static float slotsOf(String industryId, Collection<String> industryTags) {
+        if (industryId == null || NOTHING.equals(industryId)) return residentialSlots;
+        return of(industryId, industryTags).slots;
     }
 
     private static Map<String, Set<String>> stringLists(JSONObject o) {

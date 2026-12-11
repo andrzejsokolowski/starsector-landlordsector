@@ -1,3 +1,18 @@
+Version 2.2.0 (2026-12-11)
+- Housing slots: each building on your colony has room for a number of homes next to it, shown in the Next to tooltips. The city center has few (1 at size 3, 2 at size 4, 4 at size 5 and up from there), the spaceport twice as many, the megaport three times, industries one and a half times, the residential area half. This replaces the single room number per colony
+- How many families want a home still follows the colony's size, so housing them all for the growth bonus means building in plainer spots too
+- Where you build changes how fast: 20% faster by the spaceport, 40% by the megaport, 10% by industries, 10% slower in the crowded city center, 15% slower by gardens and resorts
+- Each upgrade adds 10% to a home's work. A Careful finish takes 20% longer, a Fine one 50% longer
+- Desirability now comes from the home's stats: a quality score from location, commute, air, noise, comfort, decor and security, lowered by heat, cold, radiation and wear, raised by special addresses like Capital or Paradise. Upgrades and house traits count only through the stats they change. A plain home sits on the old size curve, a great one sells fast even at Greedy, a bad one is middling
+- Families buy sooner, and Pricey and Greedy take fewer Desirability points (-10 and -20)
+- New price "Not for sale" after Greedy: no family buys it, and a home ordered at it is yours when done, to rent out or live in. At your home limit it waits until you keep it
+- Home values on your colonies grow with the colony: +4% for each working industry (up to +20%), +5% with no shortages, -3% for each good it is short of
+- The local builders are slower and sloppier: work takes 50% longer and flaws are 50% more common
+- Chicomoztoc Prefab Combine homes cost 25% more
+- Den Salvage Builders are gone
+- Clicking a size in the plan rolls a new picture, and the finished home looks like the plan
+- Reworded the Halcyon Habitats and Gilead Stonewrights descriptions
+
 Version 2.1.1 (2026-12-11)
 - When planning a home, upgrades that would do nothing on that colony (like cooling on a cold world) can no longer be picked or paid for
 - A home you left up for sale on a colony you lost now comes off the market at the month's end. Before, it waited forever for buyers and did not count against your home limit

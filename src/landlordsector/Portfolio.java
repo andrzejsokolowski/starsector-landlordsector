@@ -158,6 +158,13 @@ public class Portfolio {
         return "lls_" + (nextId++);
     }
 
+    /** 2.2.0: your home with this id, or null. */
+    public Property property(String id) {
+        if (id == null) return null;
+        for (Property p : properties()) if (id.equals(p.id)) return p;
+        return null;
+    }
+
     public int countAt(String marketId) {
         int n = 0;
         for (Property p : properties()) if (marketId.equals(p.marketId)) n++;

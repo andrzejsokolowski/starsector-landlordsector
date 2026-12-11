@@ -72,11 +72,18 @@ public final class BuilderDefs {
         defs = map;
     }
 
+    /** 2.2.0: the local builders have numbers too (the author: slower and sloppier than any company). */
     private static Def localDef(JSONObject o) {
         Def d = new Def();
         d.id = LOCAL;
         d.name = o != null ? o.optString("name", "Local builders") : "Local builders";
         d.perk = o != null ? o.optString("perk", "") : "";
+        if (o != null) {
+            d.cost = (float) Math.max(0.05, o.optDouble("cost", 1));
+            d.speed = (float) Math.max(0.05, o.optDouble("speed", 1));
+            d.badTraits = (float) Math.max(0, o.optDouble("badTraits", 1));
+            d.goodRolls = Math.max(0, o.optInt("goodRolls", 0));
+        }
         return d;
     }
 

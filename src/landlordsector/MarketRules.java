@@ -51,6 +51,8 @@ public final class MarketRules {
     public static float mult(MarketAPI market) {
         float m = baseMult(market);
         for (ConditionTable.Effect e : effects(market)) m *= e.price;
+        // 2.2.0: on your colonies, homes grow in value with the colony's workplaces and supplies (Builds.appeal).
+        m *= Builds.appealMult(market);
         return Pricing.clamp(m, Pricing.MULT_MIN, Pricing.MULT_MAX);
     }
 

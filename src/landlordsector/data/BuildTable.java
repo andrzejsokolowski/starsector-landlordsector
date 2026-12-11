@@ -30,9 +30,15 @@ public final class BuildTable {
         public int goodRolls;
         /** Prices: Desirability points for buyers. */
         public float desire;
+        /** 2.2.0 finishes: days of work multiplier. */
+        public float days = 1f;
+        /** 2.2.0 prices: "Not for sale", no family buys it and a home ordered at it is yours when done. */
+        public boolean keep;
     }
 
-    private static final TreeMap<Integer, Integer> room = new TreeMap<>();
+    private static final TreeMap<Integer, Integer> wanted = new TreeMap<>();
+    private static final TreeMap<Integer, Integer> slots = new TreeMap<>();
+    private static final Map<String, Float> quality = new LinkedHashMap<>();
     private static final Map<String, Float> days = new LinkedHashMap<>();
     private static final Map<String, Float> speedIds = new LinkedHashMap<>();
     private static final Map<String, Float> speedTags = new LinkedHashMap<>();
@@ -44,22 +50,32 @@ public final class BuildTable {
 
     public static float buildShare = 0.5f, hazardCost = 0.75f, hazardFloor = 0.75f;
     public static float hostileRange = 10f, hostileCost = 0.05f, hostileMax = 0.5f, upgradeShare = 0.5f;
-    public static float speedMax = 0.6f;
+    public static float speedMax = 0.6f, upgradeDays = 0.1f;
     public static int beyond = 3;
-    public static float location = 15f, locationMax = 30f, goodTrait = 5f, badTrait = -8f, markTrait = -3f;
-    public static float env = 0.1f, level = -4f, upgrade = 3f, furniture = 2f, comfort = 0.2f, decor = 0.1f;
-    public static float statMax = 10f, condition = 20f;
-    public static float saleChance = 0.35f, salePower = 1.5f, arrivals = 0.1f;
+    public static float decorFull = 60f, level = -4f, condition = 30f, qualityLow = 0.35f, qualityHigh = 1.65f;
+    public static float saleChance = 0.5f, salePower = 1.5f, arrivals = 0.1f;
     public static float growthMax = 5f, growthScale = 0.5f, growthMinGap = 4f;
     public static int shortageFromSize = 4;
+    public static float workplace = 0.04f, workplaceMax = 0.2f, shortage = 0.03f, shortageMax = 0.15f,
+            supplied = 0.05f;
 
     private BuildTable() {
     }
 
     public static void load(JSONObject j) {
-        room.clear();
-        JSONObject r = j.optJSONObject("room");
-        if (r != null) for (String k : keys(r)) room.put(Integer.parseInt(k), r.optInt(k, 0));
+        wanted.clear();
+        // "room" is the 2.0.0 name of "wanted".
+        JSONObject r = j.has("wanted") ? j.optJSONObject("wanted") : j.optJSONObject("room");
+        if (r != null) for (String k : keys(r)) wanted.put(Integer.parseInt(k), r.optInt(k, 0));
+        slots.clear();
+        JSONObject sl = j.optJSONObject("slots");
+        if (sl != null) for (String k : keys(sl)) slots.put(Integer.parseInt(k), sl.optInt(k, 0));
+        upgradeDays = num(j, "upgradeDays", upgradeDays);
+        workplace = num(j, "workplace", workplace);
+        workplaceMax = num(j, "workplaceMax", workplaceMax);
+        shortage = num(j, "shortage", shortage);
+        shortageMax = num(j, "shortageMax", shortageMax);
+        supplied = num(j, "supplied", supplied);
         buildShare = num(j, "buildShare", buildShare);
         hazardCost = num(j, "hazardCost", hazardCost);
         hazardFloor = num(j, "hazardFloor", hazardFloor);
@@ -87,19 +103,12 @@ public final class BuildTable {
             peak.clear();
             JSONObject p = d.optJSONObject("peak");
             if (p != null) for (String k : keys(p)) peak.put(Integer.parseInt(k), p.optInt(k, 2));
-            location = num(d, "location", location);
-            locationMax = num(d, "locationMax", locationMax);
-            goodTrait = num(d, "goodTrait", goodTrait);
-            badTrait = num(d, "badTrait", badTrait);
-            markTrait = num(d, "markTrait", markTrait);
-            env = num(d, "env", env);
+            floats(d.optJSONObject("quality"), quality);
+            decorFull = Math.max(1f, num(d, "decorFull", decorFull));
             level = num(d, "level", level);
-            upgrade = num(d, "upgrade", upgrade);
-            furniture = num(d, "furniture", furniture);
-            comfort = num(d, "comfort", comfort);
-            decor = num(d, "decor", decor);
-            statMax = num(d, "statMax", statMax);
             condition = num(d, "condition", condition);
+            qualityLow = num(d, "qualityLow", qualityLow);
+            qualityHigh = num(d, "qualityHigh", qualityHigh);
         }
         saleChance = num(j, "saleChance", saleChance);
         salePower = num(j, "salePower", salePower);
@@ -112,16 +121,38 @@ public final class BuildTable {
 
     // ---- Room, work and crews ----
 
-    /** Homes a colony of this size has room for (the author's table): 0 below the first size, the last above it. */
-    public static int room(int size) {
-        Map.Entry<Integer, Integer> e = room.floorEntry(size);
+    /**
+     * Families that want a home on a colony of this size (the author's table, "room" before 2.2.0): 0 below the first
+     * size, the last above it.
+     */
+    public static int wanted(int size) {
+        Map.Entry<Integer, Integer> e = wanted.floorEntry(size);
         return e == null ? 0 : e.getValue();
+    }
+
+    /**
+     * 2.2.0: homes that fit next to one building of this slots weight on a colony of this size (the author: "the city
+     * center can hold 1 house at size 3, 2 at 4, 4 at 5"). At least one from size 3 up.
+     */
+    public static int slots(int size, float weight) {
+        Map.Entry<Integer, Integer> e = slots.floorEntry(size);
+        if (e == null || weight <= 0f) return 0;
+        return Math.max(1, Math.round(e.getValue() * weight));
     }
 
     /** Days of work for a home of this size, before speed. */
     public static float days(String tierId) {
         Float d = days.get(tierId);
         return d == null ? 60f : d;
+    }
+
+    /**
+     * 2.2.0 (the author: "each upgrade should extend the time to build", "better finishes should also take more
+     * time"): the size's days, plus upgradeDays of them for each upgrade, times the finish.
+     */
+    public static float work(String tierId, int upgrades, Option finish) {
+        float f = finish != null ? finish.days : 1f;
+        return days(tierId) * (1f + upgradeDays * Math.max(0, upgrades)) * f;
     }
 
     /** The speed a colony's buildings add (0.3 is 30% faster), from their ids and tags, at most speedMax. */
@@ -226,16 +257,53 @@ public final class BuildTable {
         return v;
     }
 
-    /** Points from the location multiplier: location per doubling, at most locationMax either way. */
-    public static float locationDesire(float marketMult) {
-        if (marketMult <= 0f) return -locationMax;
-        float v = (float) (Math.log(marketMult) / Math.log(2)) * location;
-        return Math.max(-locationMax, Math.min(locationMax, v));
+    /** 2.2.0: the location multiplier as a 0 to 100 score: 50 at x1, 75 at x2, 100 at x4, 25 at x0.5. */
+    public static float locationScore(float marketMult) {
+        if (marketMult <= 0f) return 0f;
+        float v = 50f + 25f * (float) (Math.log(marketMult) / Math.log(2));
+        return Math.max(0f, Math.min(100f, v));
     }
 
-    /** A stat (comfort above 50, decor) as points: per point, at most statMax either way. */
-    public static float statDesire(float value, float perPoint) {
-        return Math.max(-statMax, Math.min(statMax, value * perPoint));
+    /** 2.2.0: decor as a 0 to 100 score (decorFull is 100). */
+    public static float decorScore(float decor) {
+        return Math.max(0f, Math.min(100f, decor / decorFull * 100f));
+    }
+
+    /** How many times this stat counts in the quality ("location", "comfort", ...), 0 when it does not. */
+    public static float qualityWeight(String stat) {
+        Float w = quality.get(stat);
+        return w == null ? 0f : Math.max(0f, w);
+    }
+
+    /** The stats the quality counts, in order. */
+    public static Collection<String> qualityStats() {
+        return Collections.unmodifiableSet(quality.keySet());
+    }
+
+    /**
+     * The weighted average of these 0 to 100 stat scores (stat id to score); stats the table does not count are left
+     * out, and with none it is 50.
+     */
+    public static float quality(Map<String, Float> scores) {
+        float sum = 0f, weights = 0f;
+        for (Map.Entry<String, Float> e : scores.entrySet()) {
+            float w = qualityWeight(e.getKey());
+            if (w <= 0f || e.getValue() == null) continue;
+            sum += w * Math.max(0f, Math.min(100f, e.getValue()));
+            weights += w;
+        }
+        return weights <= 0f ? 50f : sum / weights;
+    }
+
+    /** The size's number is multiplied by this: qualityLow at quality 0, 1 at 50, qualityHigh at 100. */
+    public static float qualityMult(float quality) {
+        float q = Math.max(0f, Math.min(100f, quality));
+        return q <= 50f ? qualityLow + (1f - qualityLow) * q / 50f : 1f + (qualityHigh - 1f) * (q - 50f) / 50f;
+    }
+
+    /** Desirability from the home's size and quality, 0 to 100. */
+    public static float desirability(int tier, int colonySize, float quality) {
+        return Math.max(0f, Math.min(100f, sizeDesire(tier, colonySize) * qualityMult(quality)));
     }
 
     /** The monthly chance a home sells, from its Desirability and the price's points. */
@@ -244,25 +312,46 @@ public final class BuildTable {
         return saleChance * (float) Math.pow(d, salePower);
     }
 
+    /** 2.2.0 the monthly chance at this price: none at "Not for sale". */
+    public static float saleChance(float desirability, Option price) {
+        if (price == null) return saleChance(desirability, 0f);
+        return price.keep ? 0f : saleChance(desirability, price.desire);
+    }
+
+    /**
+     * 2.2.0 colony appeal: the value multiplier on your colonies from its industries (workplaces) and the goods it is
+     * short of ({@code shortages} below 0 when unknown).
+     */
+    public static float workplaceMult(int industries) {
+        return 1f + Math.min(workplaceMax, Math.max(0, industries) * workplace);
+    }
+
+    public static float supplyMult(int shortages) {
+        if (shortages < 0) return 1f;
+        if (shortages == 0) return 1f + supplied;
+        return 1f - Math.min(shortageMax, shortages * shortage);
+    }
+
     /** Months a sale takes on average at this chance, 0 when it never sells. */
     public static float monthsToSell(float chance) {
         return chance <= 0.0001f ? 0f : 1f / chance;
     }
 
-    /** Families arriving a month on a colony with this much room. */
-    public static int arrivalsFor(int roomHere) {
-        return Math.max(1, Math.round(roomHere * arrivals));
+    /** Families arriving a month on a colony where this many want homes. */
+    public static int arrivalsFor(int wantedHere) {
+        return Math.max(1, Math.round(wantedHere * arrivals));
     }
 
     /**
      * Growth from housing: homes for sale above the families looking raise it, a shortage lowers it (not below
-     * shortageFromSize, not when {@code shortageOn} is false). Full effect at a gap of growthScale of the room.
+     * shortageFromSize, not when {@code shortageOn} is false). Full effect at a gap of growthScale of the families
+     * wanted.
      */
-    public static float growth(int forSale, int families, int roomHere, int colonySize, boolean shortageOn) {
+    public static float growth(int forSale, int families, int wantedHere, int colonySize, boolean shortageOn) {
         int gap = forSale - families;
         if (gap == 0) return 0f;
         if (gap < 0 && (!shortageOn || colonySize < shortageFromSize)) return 0f;
-        float full = Math.max(growthMinGap, roomHere * growthScale);
+        float full = Math.max(growthMinGap, wantedHere * growthScale);
         float g = gap / full * growthMax;
         return Math.max(-growthMax, Math.min(growthMax, g));
     }
@@ -282,6 +371,8 @@ public final class BuildTable {
             op.badTraits = (float) o.optDouble("badTraits", 1);
             op.goodRolls = o.optInt("goodRolls", 0);
             op.desire = (float) o.optDouble("desire", 0);
+            op.days = (float) Math.max(0.1, o.optDouble("days", 1));
+            op.keep = o.optBoolean("keep", false);
             out.add(op);
         }
     }

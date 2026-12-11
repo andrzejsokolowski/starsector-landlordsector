@@ -35,6 +35,12 @@ public class Order {
     public float work;
     public float done;
     public long orderedAt;
+    /**
+     * 2.2.0: the picture and the home id the plan showed, so the finished home looks the same and keeps the commute it
+     * rolled (Environment.start rolls by the home id). Null on older saves: a new picture and id.
+     */
+    public String artPath;
+    public String homeId;
 
     public List<String> upgrades() {
         if (upgrades == null) upgrades = new ArrayList<>();

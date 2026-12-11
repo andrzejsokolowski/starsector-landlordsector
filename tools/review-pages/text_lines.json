@@ -4346,20 +4346,6 @@
 			"area": "Construction page: Build (2.0.0)"
 		},
 		{
-			"id": "c2_row",
-			"version": "2.0.0",
-			"line": "Size 6: 9 of 17 homes, 5 families",
-			"when": "Second line of a colony in the list on the left: homes there (yours, the families' and those being built) out of its room, and families looking.",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
-			"id": "c2_head1",
-			"version": "2.0.0",
-			"line": "Newhaven, size 6: room for 17 homes. Families own 6, you own 3, 2 being built.",
-			"when": "First line over the plan for the chosen colony.",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
 			"id": "c2_head2",
 			"version": "2.0.0",
 			"line": "5 families are looking for a home, 1 home is for sale. Housing shortage: growth -3.",
@@ -4378,13 +4364,6 @@
 			"version": "2.0.0",
 			"line": "Size / Next to / Finish / Crew / Price",
 			"when": "Headings of the plan's parts, in gray.",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
-			"id": "c2_size_tip",
-			"version": "2.0.0",
-			"line": "How much this colony's families want a small house: 92 of 100, before the rest.",
-			"when": "Tooltip on a size button.",
 			"area": "Construction page: Build (2.0.0)"
 		},
 		{
@@ -4434,13 +4413,6 @@
 			"version": "2.0.0",
 			"line": "Crew 1 (2 queued)",
 			"when": "A crew button in the plan.",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
-			"id": "c2_crew_tip",
-			"version": "2.0.0",
-			"line": "Crew 1: Local builders / Builders from the colony itself: plain work at the plain price. / 2 homes in the queue, free in about 80 days.",
-			"when": "Tooltip on a crew button: its company, the company's perk, and its queue (\"Free now.\" when empty).",
 			"area": "Construction page: Build (2.0.0)"
 		},
 		{
@@ -4577,13 +4549,6 @@
 			"area": "Construction page: Build (2.0.0)"
 		},
 		{
-			"id": "c2_work_tip",
-			"version": "2.0.0",
-			"line": "Small house: 60 days of work / Mining: +10% / Heavy Industry: +20% / Industries speed it up by 60% at most. / Chicomoztoc Prefab Combine: x1.60",
-			"when": "Tooltip on the Work row. With no industries it reads \"Mining, Refining and the industries speed up building.\"",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
 			"id": "c2_order",
 			"version": "2.0.0",
 			"line": "Order for 100,000",
@@ -4608,13 +4573,6 @@
 			"id": "c2_no_size",
 			"version": "2.0.0",
 			"line": "A size 4 colony is too small for a villa. It needs size 5.",
-			"when": "Red, next to the grayed-out order button.",
-			"area": "Construction page: Build (2.0.0)"
-		},
-		{
-			"id": "c2_no_room",
-			"version": "2.0.0",
-			"line": "No room left: a size 6 colony has room for 17 homes.",
 			"when": "Red, next to the grayed-out order button.",
 			"area": "Construction page: Build (2.0.0)"
 		},
@@ -4843,13 +4801,6 @@
 			"area": "Real estate page and messages (2.0.0)"
 		},
 		{
-			"id": "c2_price_tip_re",
-			"version": "2.0.0",
-			"line": "What you ask, as a share of the home's value: Bargain 80%, Fair 100%, Pricey 125%, Greedy 150%. A lower price makes families buy sooner. Families who want a home a lot still buy it at a high price.",
-			"when": "Tooltip on the Price arrows that replace the Rent arrows on a home for sale.",
-			"area": "Real estate page and messages (2.0.0)"
-		},
-		{
 			"id": "c2_keep_tip_re",
 			"version": "2.0.0",
 			"line": "Takes the home off the market so you can rent it out. Kept homes count against your home limit, homes for sale don't.",
@@ -4969,13 +4920,6 @@
 			"area": "Desirability (2.0.0)"
 		},
 		{
-			"id": "c2_d_parts",
-			"version": "2.0.0",
-			"line": "Location A: +11 / Capital: +15 / Leaky: -8 / Dirty (a repair cleans it off): -3 / Commute B: +2 / Hot: -4 / 2 upgrades: +6 / 1 piece of furniture: +2 / Comfort 62: +2 / Decor 30: +3 / Condition 80%: -4",
-			"when": "The parts in the tooltip, each shown only when it changes the score.",
-			"area": "Desirability (2.0.0)"
-		},
-		{
 			"id": "c2_d_clamp",
 			"version": "2.0.0",
 			"line": "Desirability stays between 0 and 100.",
@@ -5039,20 +4983,6 @@
 			"area": "New house traits and building companies (2.0.0)"
 		},
 		{
-			"id": "c2_co_local",
-			"version": "2.0.0",
-			"line": "Local builders: Builders from the colony itself: plain work at the plain price.",
-			"when": "The company every crew starts with.",
-			"area": "New house traits and building companies (2.0.0)"
-		},
-		{
-			"id": "c2_co_halcyon",
-			"version": "2.0.0",
-			"line": "Halcyon Habitats (Eochu Bres): Premium homes: almost never a flaw, often roomy and spotless. Their profit makes every home 40% dearer. / We build homes people dream about. Our margins reflect that.",
-			"when": "Company perk / pitch.",
-			"area": "New house traits and building companies (2.0.0)"
-		},
-		{
 			"id": "c2_co_sindria",
 			"version": "2.0.0",
 			"line": "Sindrian Housing Directorate (Sindria): Cheap and quick: homes cost 30% less, but flaws are twice as common. / The Directorate builds to the Supreme Executor's standard. Fast, and cheap.",
@@ -5060,30 +4990,9 @@
 			"area": "New house traits and building companies (2.0.0)"
 		},
 		{
-			"id": "c2_co_chico",
-			"version": "2.0.0",
-			"line": "Chicomoztoc Prefab Combine (Chicomoztoc): Factory-made homes: built 60% faster at the plain price. / Our homes come off the line in sections. Bolt them together and move in.",
-			"when": "Company perk / pitch.",
-			"area": "New house traits and building companies (2.0.0)"
-		},
-		{
 			"id": "c2_co_kazeron",
 			"version": "2.0.0",
 			"line": "Kazeron Civic Works (Kazeron): Solid work, a little faster: fewer flaws for 10% more. / Civic Works has housed the League for two cycles. We know what lasts.",
-			"when": "Company perk / pitch.",
-			"area": "New house traits and building companies (2.0.0)"
-		},
-		{
-			"id": "c2_co_gilead",
-			"version": "2.0.0",
-			"line": "Gilead Stonewrights (Gilead, Brother Amos): Built by hand: slow, 20% dearer, few flaws, and often gardens and flowers. / We build slowly, with our hands, as a home should be built.",
-			"when": "Company perk / pitch.",
-			"area": "New house traits and building companies (2.0.0)"
-		},
-		{
-			"id": "c2_co_den",
-			"version": "2.0.0",
-			"line": "Den Salvage Builders (Kanta's Den): Salvaged parts: homes cost almost half, but flaws are three times as common. / Hull plating makes fine walls. Mostly airtight. Cash up front.",
 			"when": "Company perk / pitch.",
 			"area": "New house traits and building companies (2.0.0)"
 		},
@@ -5135,6 +5044,209 @@
 			"line": "Off the market: Leafy Cottage on Newhaven. Newhaven is no longer your colony.",
 			"when": "The same, in the monthly Real estate message.",
 			"area": "Construction fixes (2.1.1)"
+		},
+		{
+			"id": "c220_co_local",
+			"version": "2.2.0",
+			"line": "Local builders: Builders from the colony itself: the plain price, but building takes 50% longer and flaws are 50% more common.",
+			"when": "The company every crew starts with (reworded: they are slower and make more flaws now).",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_crew_tip",
+			"version": "2.2.0",
+			"line": "Crew 1: Local builders / Builders from the colony itself: the plain price, but building takes 50% longer and flaws are 50% more common. / 2 homes in the queue, free in about 80 days.",
+			"when": "Tooltip on a crew button: its company, the company's perk, and its queue (\"Free now.\" when empty).",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_co_halcyon",
+			"version": "2.2.0",
+			"line": "Halcyon Habitats (Eochu Bres): Premium homes: almost never a flaw, often roomy and spotless. Every home costs 40% more. / We build homes people dream about. Our margins reflect that.",
+			"when": "Company perk / pitch (reworded: it said \"Their profit makes every home 40% dearer\").",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_co_chico",
+			"version": "2.2.0",
+			"line": "Chicomoztoc Prefab Combine (Chicomoztoc): Factory-made homes: built 60% faster, but every home costs 25% more. / Our homes come off the line in sections. Bolt them together and move in.",
+			"when": "Company perk / pitch (they cost more now).",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_co_gilead",
+			"version": "2.2.0",
+			"line": "Gilead Stonewrights (Gilead, Brother Amos): Built by hand: slow and 20% more expensive, but few flaws. Their homes often have a garden and flowers. / We build slowly, with our hands, as a home should be built.",
+			"when": "Company perk / pitch (reworded: it said \"20% dearer, few flaws, and often gardens and flowers\"). Den Salvage Builders are gone.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_head1",
+			"version": "2.2.0",
+			"line": "Newhaven, size 6: 17 families want a home here. Families own 6, you own 3, 2 being built.",
+			"when": "First line over the plan for the chosen colony (it said \"room for 17 homes\").",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_head_tip",
+			"version": "2.2.0",
+			"line": "Homes on Newhaven / Each building has room for a number of homes next to it: few by the city center, more by the spaceport and the industries. Hover a building under Next to for its room. All together: 47 homes.",
+			"when": "Tooltip on that first line.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_row",
+			"version": "2.2.0",
+			"line": "Size 6: 9 homes, 5 families looking",
+			"when": "Second line of a colony in the list on the left.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_size_tip",
+			"version": "2.2.0",
+			"line": "How much this colony's families want a small house: 92 of 100 for a plain one. A better home raises that, a worse one lowers it.",
+			"when": "Tooltip on a size button.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_nb_tip",
+			"version": "2.2.0",
+			"line": "Building speed: x1.40 / Homes here: 3 of 21",
+			"when": "Last lines of the tooltip on a Next to button. A full one reads \"Homes here: 21 of 21, full\" in red and the button is gray. The speed line is left out where it is x1.00.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_no_room",
+			"version": "2.2.0",
+			"line": "No room left next to the city center: it has room for 7 homes. Pick another place.",
+			"when": "Red, next to the grayed-out order button. In the residential area: \"No room left in the residential area: ...\".",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_up_title",
+			"version": "2.2.0",
+			"line": "Upgrades: 50% of the price, +10% work each",
+			"when": "Title over the plan's upgrades (it said \"Upgrades, built with the home at 50% of the price\").",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_finish_tip",
+			"version": "2.2.0",
+			"line": "Costs 15% more. Bad house traits are half as likely. Takes 20% longer to build.",
+			"when": "Tooltip on the Careful finish; Fine: \"Costs 40% more. No bad house traits. One more good trait. Takes 50% longer to build.\"",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_work_tip",
+			"version": "2.2.0",
+			"line": "Small house: 60 days of work / 2 upgrades: +20% / Careful finish: x1.20 / Each upgrade adds 10% to the work. / Mining: +10% speed / Heavy Industry: +20% speed / Local builders: x0.67 speed / Building next to the megaport: x1.40 speed",
+			"when": "Tooltip on the Work row. Lines that change nothing are left out; \"Rules: x0.90\" is Rule Book's build time rule. With no industries: \"Mining, Refining and the industries speed up building.\"",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_price_keep",
+			"version": "2.2.0",
+			"line": "Not for sale / Yours when it is done",
+			"when": "The new price after Greedy in the plan's Price arrows, and the gray text next to them.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_price_tip",
+			"version": "2.2.0",
+			"line": "Not for sale: no family buys it. When it is done it is yours to rent out or live in, if your home limit allows. You can change the price any time on the For sale tab.",
+			"when": "Second paragraph of the plan's Price tooltip.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_ask_keep",
+			"version": "2.2.0",
+			"line": "Asking price: Not for sale / No family buys it. When it is done it is yours to rent out or live in, if your home limit allows. Otherwise it waits until you keep it.",
+			"when": "The Asking price row on the plan's sheet at Not for sale, and its tooltip.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_order_tip",
+			"version": "2.2.0",
+			"line": "Pays now. Crew 1 builds it after the homes already in its queue. Its house traits roll when it is done, and it goes up for sale (at Not for sale: it is yours).",
+			"when": "Tooltip on the Order button at Not for sale (other prices end at \"goes up for sale.\").",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_built_yours",
+			"version": "2.2.0",
+			"line": "Built: Leafy Cottage on Newhaven. It is yours: rent it out or move in from the Real estate page.",
+			"when": "Message when a home ordered at Not for sale is done.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_built_wait",
+			"version": "2.2.0",
+			"line": "Built: Leafy Cottage on Newhaven. It waits for you, not for sale: keep it once you have room for another home.",
+			"when": "The same when you already keep as many homes as your limit allows.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_log_keep",
+			"version": "2.2.0",
+			"line": "Built by Local builders for 100,000. Yours to rent out or live in. / Built by Local builders for 100,000. Not for sale: it waits until you keep it.",
+			"when": "First line in the home's log for those two cases.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_sale_keep",
+			"version": "2.2.0",
+			"line": "Not for sale: it waits until you keep it. / Not for sale: no family buys it.",
+			"when": "For sale tab: the second line of a home at Not for sale, and the tooltip on its price arrows.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_status_keep",
+			"version": "2.2.0",
+			"line": "Not for sale, waiting for you / Not for sale: keep it to rent it out or live in it",
+			"when": "Real estate page: the home's line in the list and its Occupancy row.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_price_tip_re",
+			"version": "2.2.0",
+			"line": "What you ask, as a share of the home's value: Bargain 80%, Fair 100%, Pricey 125%, Greedy 150%. A lower price makes families buy sooner. Families who want a home a lot still buy it at a high price. Not for sale: no family buys it.",
+			"when": "Tooltip on the Price arrows of a home for sale on the Real estate page.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_declare_no",
+			"version": "2.2.0",
+			"line": "Keep it first: it is waiting for a buyer.",
+			"when": "Tooltip on the grayed-out Declare player home button of a home up for sale.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_d_quality",
+			"version": "2.2.0",
+			"line": "Quality 64 of 100: x1.18",
+			"when": "Second line of the Desirability tooltip, under the size line: the size's number is multiplied by this.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_d_parts",
+			"version": "2.2.0",
+			"line": "Location A: 70 / Commute B: 58 / Air C: 50 / Noise D: 40 / Comfort: 62 / Decor: 50 / Security: 71 / Capital: +10 quality / Hot: -4 quality / Condition 80%: -6 quality",
+			"when": "The parts in the Desirability tooltip: every stat as 0 to 100 (green from 55, red below 45), then special addresses, heat, cold, radiation and wear when they apply.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_d_how",
+			"version": "2.2.0",
+			"line": "Quality is the average of the home's stats, location counted three times and comfort 1.5 times, and decor 60 counts as 100. Upgrades, furniture and house traits count through the stats they change.",
+			"when": "Near the end of the Desirability tooltip.",
+			"area": "Construction changes (2.2.0)"
+		},
+		{
+			"id": "c220_appeal",
+			"version": "2.2.0",
+			"line": "Workplaces (3 industries): x1.12 / No shortages: x1.05 / Short of 2 goods: x0.94",
+			"when": "New lines in the Location tooltip of homes on your colonies (only one of the last two shows).",
+			"area": "Construction changes (2.2.0)"
 		}
 	]
 }

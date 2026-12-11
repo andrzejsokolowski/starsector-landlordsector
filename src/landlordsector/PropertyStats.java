@@ -314,6 +314,8 @@ public final class PropertyStats {
         if (pirates) factor(s, conditionName(m, Conditions.PIRATE_ACTIVITY), Pricing.dangerMult(true, false));
         if (pathers > 0f) factor(s, conditionName(m, Conditions.PATHER_CELLS), Pricing.dangerMult(false, pathers));
         s.gradeLines.addAll(condPriceLines);
+        // 2.2.0: your colony's workplaces and supplies (Builds.appeal).
+        for (Builds.Factor f : Builds.appeal(m)) factor(s, f.name, f.mult);
         if (Math.abs(s.neighbor.price - 1f) > 0.001f) factor(s, s.nextTo, s.neighbor.price);
         String total = "Location multiplier: x" + two(s.marketMult);
         if (s.marketMult <= Pricing.MULT_MIN + 0.001f || s.marketMult >= Pricing.MULT_MAX - 0.001f) {

@@ -277,6 +277,17 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   Solar, Gateway, Futuristic (Pluto Station, Macro-Industrial Complex); RulesCheck pins one trait per building.
   2.1.1 (review pass): `Builds.useless` keeps do-nothing upgrades out of plans; `Builds.month` takes homes for sale off
   the market on colonies you lost; `Desirability` skips upgrades whose def is gone.
+  2.2.0 (the author's notes after 2.1.1): construction.json "room" is now "wanted" (families by size, `Builds.wanted`);
+  homes are capped per building by housing slots (`BuildTable.slots(size, weight)`, weights "slots" on each neighbour
+  in environment.json plus `residentialSlots`; `Builds.slots` / `slotsUsed` / `slotsFree`; sold homes keep their slot
+  in `Construction.npcSlots`). Neighbours also have "build" (speed next to them). Work = size days x (1 + upgradeDays
+  per upgrade) x finish "days" (`BuildTable.work`). Desirability = size curve x `qualityMult(quality)`, quality = the
+  weighted average of the sheet's stats ("quality" weights, `locationScore`, `decorScore`) plus trait `desire`, minus
+  levels and wear; no flat points per upgrade or trait. Price "keep" (Not for sale, `Option.keep`): never sells, a
+  finished home at it is kept if the limit allows (`Builds.onMarket` leaves it out of growth). Colony appeal on your
+  colonies (`Builds.appeal`, in `MarketRules.mult`): workplaces and shortages. `Plan.reroll` (new picture and home id
+  per size click; `Order.artPath` / `homeId` make the finished home match). Local builders have numbers in
+  builders.json "local"; Den Salvage Builders removed (`Builders.place` drops them from saves).
   Checks: `checkConstruction200` in both files.
 
 ## Known limits

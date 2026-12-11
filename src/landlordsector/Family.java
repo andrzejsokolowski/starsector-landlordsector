@@ -263,6 +263,8 @@ public final class Family {
     /** Null when the player can move into this home, or why not. */
     public static String cannotDeclare(Property p) {
         if (p.playerHome) return "You already live here.";
+        // 2.2.0: a home waiting for a buyer (or at Not for sale) has to be kept first.
+        if (p.forSale) return "Keep it first: it is waiting for a buyer.";
         if (p.market() == null) return "The colony is gone.";
         if (p.condemned) return "Repair it first.";
         if (p.tenant != null) return p.tenant.name + " lives here.";

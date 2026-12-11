@@ -78,6 +78,7 @@ public class ConstructionPage implements ManagePage {
         plan.neighbor = Environment.NOTHING;
         plan.upgrades.clear();
         plan.furniture.clear();
+        plan.reroll();
         Construction c = Portfolio.get().construction();
         if (plan.crew >= c.crews) plan.crew = 0;
         planColony = m.getId();
@@ -275,8 +276,10 @@ public class ConstructionPage implements ManagePage {
                 area("colony:" + m.getId(), 8f, y, LIST_W, ROW_H, m == chosen);
                 text(m.getName(), Misc.getHighlightColor(), 18f, y + 5f, LIST_W - 20f);
                 int fam = Builds.families(m);
-                text("Size " + m.getSize() + ": " + Builds.homesOn(m) + " of " + Builds.room(m) + " homes, " + fam
-                        + (fam == 1 ? " family" : " families"), Misc.getGrayColor(), 18f, y + 25f, LIST_W - 20f);
+                int homes = Builds.homesOn(m);
+                text("Size " + m.getSize() + ": " + homes + (homes == 1 ? " home, " : " homes, ") + fam
+                        + (fam == 1 ? " family looking" : " families looking"), Misc.getGrayColor(), 18f, y + 25f,
+                        LIST_W - 20f);
             }
             if (pages > 1) {
                 float fy = height - 36f;
@@ -287,12 +290,17 @@ public class ConstructionPage implements ManagePage {
             }
         }
 
-        /** "Eochu Bres, size 6: room for 17 homes..." and the families looking, with the growth it gives. */
+        /** "Eochu Bres, size 6: 17 families want a home here..." and the families looking, with the growth it gives. */
         private void colonyHeader(MarketAPI m, float x, float y, float w) {
             int npc = Builds.npcHomes(m), yours = Portfolio.get().countAt(m.getId()), queued = Builds.queued(m);
-            text(m.getName() + ", size " + m.getSize() + ": room for " + Builds.room(m) + " homes. Families own " + npc
-                    + ", you own " + yours + ", " + queued + " being built.", Misc.getTextColor(), x, y, w);
-            int fam = Builds.families(m), sale = Builds.forSale(m).size();
+            int wanted = Builds.wanted(m);
+            text(m.getName() + ", size " + m.getSize() + ": " + wanted + (wanted == 1 ? " family wants" : " families want")
+                    + " a home here. Families own " + npc + ", you own " + yours + ", " + queued + " being built.",
+                    Misc.getTextColor(), x, y, w);
+            tip(x, y, Math.min(w, 700f), 20f, "Homes on " + m.getName(), "Each building has room for a number of homes"
+                    + " next to it: few by the city center, more by the spaceport and the industries. Hover a building"
+                    + " under Next to for its room. All together: " + Builds.totalSlots(m) + " homes.");
+            int fam = Builds.families(m), sale = Builds.onMarket(m);
             float g = Builds.growth(m);
             String housing = g <= -0.05f ? " Housing shortage: growth " + Math.round(g) + "."
                     : (g >= 0.05f ? " Homes to spare: growth +" + Math.round(g) + "." : "");
@@ -304,7 +312,7 @@ public class ConstructionPage implements ManagePage {
                 l.setHighlightColor(g < 0f ? Misc.getNegativeHighlightColor() : Misc.getPositiveHighlightColor());
             }
             tip(x, y + 20f, Math.min(w, 700f), 20f, "Families and growth", "Each month about "
-                    + BuildTable.arrivalsFor(Builds.room(m)) + " families arrive looking for a home, until every"
+                    + BuildTable.arrivalsFor(Builds.wanted(m)) + " families arrive looking for a home, until every"
                     + " family here has one. Each family buys one home up for sale on this colony.",
                     "Too few homes for sale lowers growth" + (m.getSize() < BuildTable.shortageFromSize
                             ? " from size " + BuildTable.shortageFromSize : "") + ", homes to spare raise it, up to "
@@ -331,7 +339,8 @@ public class ConstructionPage implements ManagePage {
                     b.selected = ti.id.equals(plan.tierId);
                     tip(bx, by, cw, BH, ti.name, ok ? "How much this colony's families want "
                             + PropertyStats.article(ti.name.toLowerCase()) + ": "
-                            + Math.round(BuildTable.sizeDesire(ti.index, m.getSize())) + " of 100, before the rest."
+                            + Math.round(BuildTable.sizeDesire(ti.index, m.getSize())) + " of 100 for a plain one. A"
+                            + " better home raises that, a worse one lowers it."
                             : "Needs a colony of size " + ti.minSize + ".");
                 }
             }));
@@ -343,8 +352,11 @@ public class ConstructionPage implements ManagePage {
                 for (int i = 0; i < nbs.size(); i++) {
                     String id = nbs.get(i);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
-                    Btn b = button("nb:" + id, Surroundings.area(m, id), bx, by, cw, BH, true);
-                    b.selected = id.equals(Surroundings.current(m, plan.neighbor));
+                    boolean on = id.equals(Surroundings.current(m, plan.neighbor));
+                    // 2.2.0: a building whose room is full can't take another home.
+                    boolean room = Builds.slotsFree(m, id) > 0;
+                    Btn b = button("nb:" + id, Surroundings.area(m, id), bx, by, cw, BH, on || room);
+                    b.selected = on;
                     tipColored(bx, by, cw, BH, Surroundings.nextTo(m, id), neighborLines(m, id));
                 }
             }));
@@ -386,18 +398,19 @@ public class ConstructionPage implements ManagePage {
                 label(price.name, Misc.getHighlightColor(), px + 34f, y + 20f, 100f, BH, Alignment.MID,
                         Fonts.DEFAULT_SMALL);
                 button("priceup", ">", px + 138f, y + 20f, 30f, BH, all.indexOf(price) < all.size() - 1);
-                text(Math.round(price.mult * 100f) + "% of the value", Misc.getGrayColor(), px + 180f, y + 24f,
-                        w - 180f);
+                text(price.keep ? "Yours when it is done" : Math.round(price.mult * 100f) + "% of the value",
+                        Misc.getGrayColor(), px + 180f, y + 24f, w - 180f);
                 tip(px, y + 20f, 168f, BH, "Price", "What you ask families for the home, as a share of its value."
                         + " A lower price makes them buy sooner. Families who want a home a lot still buy it at a"
-                        + " high price.", "You can change it any time on the For sale tab.");
+                        + " high price.", "Not for sale: no family buys it. When it is done it is yours to rent out or"
+                        + " live in, if your home limit allows. You can change the price any time on the For sale tab.");
             }));
             // Upgrades.
             List<Upgrades.Def> ups = Builds.upgradeChoices(m, t);
             out.add(new Block(20f + Math.max(20f, grid(ups.size())), 8f, y -> {
                 float px = scrollX0;
-                text("Upgrades, built with the home at " + Math.round(BuildTable.upgradeShare * 100f) + "% of the price",
-                        Misc.getGrayColor(), px, y, w);
+                text("Upgrades: " + Math.round(BuildTable.upgradeShare * 100f) + "% of the price, +"
+                        + Math.round(BuildTable.upgradeDays * 100f) + "% work each", Misc.getGrayColor(), px, y, w);
                 if (ups.isEmpty()) text("None fit this size.", Misc.getGrayColor(), px, y + 20f, w);
                 for (int i = 0; i < ups.size(); i++) {
                     Upgrades.Def d = ups.get(i);
@@ -471,6 +484,15 @@ public class ConstructionPage implements ManagePage {
                 out.add(new String[] {"Tenant happiness: " + num, null, num, n.happiness > 0f ? "+" : "-"});
             }
             if (out.isEmpty()) out.add(new String[] {"A plain residential area.", null});
+            // 2.2.0: its room for homes and how fast homes go up there.
+            if (Math.abs(n.build - 1f) > 0.005f) {
+                String x = "x" + two(n.build);
+                out.add(new String[] {"Building speed: " + x, null, x, n.build > 1f ? "+" : "-"});
+            }
+            int used = Builds.slotsUsed(m, id), slots = Builds.slots(m, id);
+            String room = used + " of " + slots;
+            out.add(new String[] {"Homes here: " + room + (used >= slots ? ", full" : ""), null, room,
+                    used >= slots ? "-" : "+"});
             return out;
         }
 
@@ -481,7 +503,9 @@ public class ConstructionPage implements ManagePage {
                     + (Math.abs(o.badTraits - 0.5f) < 0.01f ? "half as" : Math.round(o.badTraits * 100f) + "% as")
                     + " likely." : " Bad house traits as usual.");
             String good = o.goodRolls > 0 ? " One more good trait." : "";
-            return cost + bad + good;
+            // 2.2.0 (the author: "better finishes should also take more time").
+            String time = o.days > 1.005f ? " Takes " + Math.round((o.days - 1f) * 100f) + "% longer to build." : "";
+            return cost + bad + good + time;
         }
 
         private String freeLine(int crew) {
@@ -521,32 +545,38 @@ public class ConstructionPage implements ManagePage {
             s.size = pv.tier().name;
             s.furnitureSlots = pv.tier().slots;
             BuildTable.Option price = BuildTable.price(plan.salePrice);
-            float chance = BuildTable.saleChance(desire.score, price.desire);
-            s.extra.add(new String[] {"Asking price", Misc.getDGSCredits(pv.askingPrice()) + " (" + price.name + ")"});
+            float chance = BuildTable.saleChance(desire.score, price);
             List<String[]> saleLines = new ArrayList<>();
-            String shift = (price.desire > 0f ? "+" : "") + Math.round(price.desire);
-            if (Math.abs(price.desire) >= 0.5f) {
-                saleLines.add(new String[] {price.name + " price: " + shift + " Desirability for buyers", null, shift,
-                        price.desire > 0f ? "+" : "-"});
+            if (price.keep) {
+                // 2.2.0: Not for sale, the home is yours when done.
+                s.extra.add(new String[] {"Asking price", "Not for sale"});
+                saleLines.add(new String[] {"No family buys it. When it is done it is yours to rent out or live in, if"
+                        + " your home limit allows. Otherwise it waits until you keep it.", null});
+            } else {
+                s.extra.add(new String[] {"Asking price", Misc.getDGSCredits(pv.askingPrice()) + " (" + price.name
+                        + ")"});
+                String shift = (price.desire > 0f ? "+" : "") + Math.round(price.desire);
+                if (Math.abs(price.desire) >= 0.5f) {
+                    saleLines.add(new String[] {price.name + " price: " + shift + " Desirability for buyers", null,
+                            shift, price.desire > 0f ? "+" : "-"});
+                }
+                saleLines.add(new String[] {chance > 0.0001f ? "While families are looking, a " + Math.max(1,
+                        Math.round(chance * 100f)) + "% chance a month that one buys it."
+                        : "Nobody buys it at this price.", chance > 0.0001f ? null : "-"});
+                saleLines.add(new String[] {Builds.families(m) + " families look for a home here now.", null});
             }
-            saleLines.add(new String[] {chance > 0.0001f ? "While families are looking, a " + Math.max(1,
-                    Math.round(chance * 100f)) + "% chance a month that one buys it." : "Nobody buys it at this price.",
-                    chance > 0.0001f ? null : "-"});
-            saleLines.add(new String[] {Builds.families(m) + " families look for a home here now.", null});
             s.extraTips.put("Asking price", saleLines);
             s.extra.add(new String[] {"Build cost", Misc.getDGSCredits(cost.total)});
             s.extraTips.put("Build cost", cost.lines);
             String company = c.companyOf(plan.crew);
-            float speed = Builds.speed(m, company);
-            float days = Builds.work(plan.tierId) / Math.max(0.05f, speed);
+            float speed = Builds.speed(m, company, plan.neighbor);
+            float days = Builds.work(plan) / Math.max(0.05f, speed);
             List<Order> q = c.queue(plan.crew);
             float wait = q.isEmpty() ? 0f : Builds.daysLeft(q.get(q.size() - 1));
             s.extra.add(new String[] {"Work", Math.round(days) + " days" + (wait > 0.5f ? ", after " + Math.round(wait)
                     + " days of crew " + (plan.crew + 1) + "'s queue" : "")});
-            List<String[]> workLines = new ArrayList<>();
-            workLines.add(new String[] {pv.tier().name + ": " + Math.round(Builds.work(plan.tierId)) + " days of work",
-                    null});
-            workLines.addAll(Builds.speedLines(m, company));
+            List<String[]> workLines = new ArrayList<>(Builds.workLines(plan));
+            workLines.addAll(Builds.speedLines(m, company, plan.neighbor));
             s.extraTips.put("Work", workLines);
             float maxImg = height - y - sheetTextHeight(s, w) - 48f;
             float end = sheet(s, x, y, w, maxImg);
@@ -555,7 +585,8 @@ public class ConstructionPage implements ManagePage {
             button("order", "Order for " + Misc.getDGSCredits(cost.total), x, by, 300f, 28f, no == null);
             if (no != null) text(no, Misc.getNegativeHighlightColor(), x + 310f, by + 4f, Math.max(100f, w - 310f));
             else tip(x, by, 300f, 28f, "Order", "Pays now. Crew " + (plan.crew + 1) + " builds it after the homes"
-                    + " already in its queue. Its house traits roll when it is done, and it goes up for sale.");
+                    + " already in its queue. Its house traits roll when it is done, and it goes up for sale"
+                    + (price.keep ? " (at Not for sale: it is yours)." : "."));
         }
 
         // ---- Crews ----
@@ -656,11 +687,15 @@ public class ConstructionPage implements ManagePage {
             // 2.1.1: Desirability worked out once for the bar and the chance.
             Desirability.Result d = Desirability.explain(p);
             BuildTable.Option price = BuildTable.price(p.salePrice);
-            float chance = BuildTable.saleChance(d.score, price.desire);
-            text("Asks " + Misc.getDGSCredits(p.askingPrice()) + ". " + (chance > 0.0001f ? Math.max(1,
-                    Math.round(chance * 100f)) + "% chance a month while families are looking."
-                    : "Nobody buys it at this price."), chance > 0.0001f ? Misc.getGrayColor()
-                            : Misc.getNegativeHighlightColor(), x + 10f, y + 30f, w - 560f);
+            float chance = BuildTable.saleChance(d.score, price);
+            if (price.keep) {
+                text("Not for sale: it waits until you keep it.", Misc.getGrayColor(), x + 10f, y + 30f, w - 560f);
+            } else {
+                text("Asks " + Misc.getDGSCredits(p.askingPrice()) + ". " + (chance > 0.0001f ? Math.max(1,
+                        Math.round(chance * 100f)) + "% chance a month while families are looking."
+                        : "Nobody buys it at this price."), chance > 0.0001f ? Misc.getGrayColor()
+                                : Misc.getNegativeHighlightColor(), x + 10f, y + 30f, w - 560f);
+            }
             float dx = x + w - 540f;
             text("Desirability", Misc.getGrayColor(), dx, y + 6f, 110f);
             bar(dx, y + 32f, 100f, 10f, d.score / 100f, desireColor(d.score));
@@ -671,8 +706,8 @@ public class ConstructionPage implements ManagePage {
             button("spdown:" + p.id, "<", px, y + 14f, 30f, BH, all.indexOf(price) > 0);
             label(price.name, Misc.getHighlightColor(), px + 34f, y + 14f, 80f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
             button("spup:" + p.id, ">", px + 118f, y + 14f, 30f, BH, all.indexOf(price) < all.size() - 1);
-            tip(px, y + 14f, 148f, BH, "Price", Math.round(price.mult * 100f) + "% of the value. A lower price makes"
-                    + " families buy sooner.");
+            tip(px, y + 14f, 148f, BH, "Price", price.keep ? "Not for sale: no family buys it." : Math.round(price.mult
+                    * 100f) + "% of the value. A lower price makes families buy sooner.");
             float bx = px + 160f;
             button("details:" + p.id, "Details", bx, y + 14f, 100f, BH, true);
             tip(bx, y + 14f, 100f, BH, "Details", "Opens the home on the Real estate page: its upgrades, furniture and"
@@ -707,6 +742,8 @@ public class ConstructionPage implements ManagePage {
                     break;
                 case "tier":
                     plan.tierId = parts[1];
+                    // 2.2.0 (the author): every click on a size rolls its picture again.
+                    plan.reroll();
                     Tier t = TierTable.get(plan.tierId);
                     // Furniture beyond the new size's slots goes back to the list.
                     while (t != null && plan.furniture.size() > t.slots) plan.furniture.remove(plan.furniture.size() - 1);

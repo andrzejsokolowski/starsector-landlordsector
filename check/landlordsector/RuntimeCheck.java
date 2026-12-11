@@ -76,6 +76,8 @@ public final class RuntimeCheck {
         final Map<String, java.util.Set<String>> industries = new java.util.LinkedHashMap<>();
         /** 1.2.2: the colony's administrator. */
         com.fs.starfarer.api.characters.PersonAPI admin;
+        /** 2.2.0: goods the colony is short of (null: buildings report nothing). */
+        List<String> deficits;
     }
 
     /** 0.4.0: special items in the player's cargo, by id. */
@@ -286,7 +288,7 @@ public final class RuntimeCheck {
         List<Float> npc = Portfolio.get().npcHomes().get(b.getId());
         expect(npc == null || npc.isEmpty(), "nobody buys homes on your colony that you never built (2.0.0)");
         expect(Builds.families(b) == Builds.familyTarget(b) && Builds.families(b) >= 9,
-                "families fill up to the room minus the homes lived in: " + Builds.families(b));
+                "families fill up to the families wanted minus the homes lived in: " + Builds.families(b));
         // Homes NPC families own (from an older save) still pay property tax.
         Portfolio.get().npcHomes(b.getId()).add(100_000f);
         month(tick);
@@ -1355,8 +1357,13 @@ public final class RuntimeCheck {
         bf.industries.put("aotd_capital_complex", new java.util.HashSet<>());
         MarketAPI m = market(bf);
         Agents.update(new Random(1), false);
-        expect(Builds.canBuildOn(m) && Builds.room(m) == 17, "a size 6 colony of yours has room for 17 homes");
+        expect(Builds.canBuildOn(m) && Builds.wanted(m) == 17, "17 families want a home on a size 6 colony of yours");
         expect(MarketRules.listings(m).list().isEmpty() && !Agents.hasAgent(m), "your colony lists nothing, no agent");
+        // 2.2.0 housing slots by building: the residential area 0.5 x 7, mining and heavy industry 1.5 x 7, the capital 7.
+        expect(Builds.slots(m, "none") == 4 && Builds.slots(m, "mining") == 11 && Builds.slots(m, "heavyindustry") == 11
+                && Builds.slots(m, "aotd_capital_complex") == 7 && Builds.totalSlots(m) == 33,
+                "slots: residential 4, mining 11, heavy industry 11, capital 7, all 33: " + Builds.slots(m, "none") + " "
+                        + Builds.slots(m, "mining") + " " + Builds.totalSlots(m));
 
         Builds.Plan plan = new Builds.Plan();
         plan.tierId = "small_house";
@@ -1370,8 +1377,40 @@ public final class RuntimeCheck {
         hf.id = "fake_build_hot"; hf.name = "Cinder"; hf.factionId = "player"; hf.size = 6;
         hf.stability = 7f; hf.hazard = 3f; hf.own = true;
         MarketAPI hot = market(hf);
-        expect(Math.abs(Builds.cost(hot, plan).total - 250_000f) < 1f, "300% hazard makes it 2.5 times dearer");
-        expect(Math.abs(Builds.speed(m, "local") - 1.3f) < 0.001f, "Mining and Heavy Industry build 30% faster");
+        expect(Math.abs(Builds.cost(hot, plan).total - 250_000f) < 1f, "300% hazard makes it cost 2.5 times as much");
+        // Mining and Heavy Industry build 30% faster; 2.2.0: the local builders take 50% longer.
+        expect(Math.abs(Builds.speed(m, "local") - 1.3f / 1.5f) < 0.001f, "local builders with Mining and Heavy"
+                + " Industry: x1.3 / 1.5, got " + Builds.speed(m, "local"));
+        // 2.2.0 build time: upgrades, the finish and the building next door.
+        Builds.Plan slow = new Builds.Plan();
+        slow.tierId = "small_house";
+        slow.upgrades.add("new_wiring");
+        slow.upgrades.add("soundproofing");
+        slow.finish = "careful";
+        expect(Math.abs(Builds.work(slow) - 86.4f) < 0.01f, "two upgrades and a Careful finish: 60 x 1.2 x 1.2 = 86.4 days,"
+                + " got " + Builds.work(slow));
+        expect(Math.abs(Builds.speed(m, "local", "aotd_capital_complex") / Builds.speed(m, "local") - 0.9f) < 0.001f,
+                "next to the crowded capital homes go up 10% slower");
+        // 2.2.0 Desirability counts upgrades only through the stats they change: new wiring changes none of them.
+        Builds.Plan bare = new Builds.Plan();
+        bare.tierId = "small_house";
+        float d0 = Desirability.of(Builds.preview(m, bare));
+        bare.upgrades.add("new_wiring");
+        float d1 = Desirability.of(Builds.preview(m, bare));
+        bare.upgrades.add("soundproofing");
+        float d2 = Desirability.of(Builds.preview(m, bare));
+        expect(Math.abs(d1 - d0) < 0.01f && d2 > d1, "wiring adds no Desirability, soundproofing (quieter, comfier) does: "
+                + d0 + " " + d1 + " " + d2);
+        // 2.2.0 colony appeal: two industries (+8%) and no shortages (+5%), then one good short (-3%).
+        bf.industries.get("mining").add("industry");
+        bf.industries.get("heavyindustry").add("industry");
+        expect(Math.abs(Builds.appealMult(m) - 1.08f * 1.05f) < 0.001f, "two industries and no shortages: "
+                + Builds.appealMult(m));
+        bf.deficits = List.of("food");
+        expect(Math.abs(Builds.appealMult(m) - 1.08f * 0.97f) < 0.001f, "one good short takes 3% off");
+        expect(Builds.appealMult(hot) == 1f && Builds.appeal(hot).isEmpty(), "a colony with no buildings has no appeal"
+                + " parts");
+        bf.deficits = null;
 
         // Order it on crew 1.
         float before = credits.get();
@@ -1403,7 +1442,7 @@ public final class RuntimeCheck {
         expect(Math.abs(Builds.cost(m, plan).total - 70_000f) < 1f, "the Sindrian builders are 30% cheaper");
         plan.crew = 0;
 
-        // The days of work: 60 at 1.3 a day.
+        // The days of work: 60 at 1.3 / 1.5 a day (2.2.0: the local builders are slow).
         int days = 0;
         Property built = null;
         Random day = new Random(17);
@@ -1413,7 +1452,8 @@ public final class RuntimeCheck {
             TenantDaily.runDay(day);
             built = homeAt(m.getId());
         }
-        expect(days == 47, "a small house takes 47 days with Mining and Heavy Industry, took " + days);
+        expect(days == 70, "a small house takes 70 days by the local builders with Mining and Heavy Industry, took "
+                + days);
         expect(built != null && built.forSale && built.built && built.tenant == null && !built.advertising
                 && Math.abs(built.paidPrice - 100_000f) < 1f && "small_house".equals(built.tierId),
                 "a finished home is yours, empty and up for sale");
@@ -1459,6 +1499,9 @@ public final class RuntimeCheck {
             }
             expect(!Portfolio.get().properties().contains(built), "a family buys the home in time");
             expect(Portfolio.get().npcHomes(m.getId()).size() == 1, "the sold home is the family's now");
+            // 2.2.0: the family's home keeps its slot in the residential area.
+            expect(Builds.slotsUsed(m, "none") == 1 && Integer.valueOf(1).equals(
+                    Portfolio.get().construction().npcSlots(m.getId()).get("none")), "a sold home keeps its slot");
             expect(Math.abs(paid - built.askingPrice()) < 2f && Math.abs(built.askingPrice() - (built.value()
                     + built.furnitureValue()) * 0.8f) < 2f, "the family pays the Bargain price: " + paid);
         }
@@ -1477,6 +1520,40 @@ public final class RuntimeCheck {
         q.tenant = Tenants.create("independent", m, 1f, true, "advert", new Random(2));
         expect(Builds.cannotPutUp(q) != null, "a home with a tenant can't go up for sale");
         q.tenant = null;
+
+        // 2.2.0 Not for sale: yours when done if the home limit allows, else it waits and nobody buys it.
+        Order mine = new Order();
+        mine.tierId = "studio"; mine.cost = 10_000f; mine.companyId = "local"; mine.finish = "basic";
+        mine.salePrice = "keep"; mine.neighbor = "none"; mine.homeId = "lls_planned_1"; mine.artPath = "planned.jpg";
+        sectorMem.put(RuleHooks.NO_HOME_LIMIT, true);
+        Property claimed = Builds.finish(mine, m, new Random(5));
+        sectorMem.remove(RuleHooks.NO_HOME_LIMIT);
+        expect(!claimed.forSale && !claimed.advertising && claimed.tenant == null, "a Not for sale home is yours, empty");
+        expect("lls_planned_1".equals(claimed.id) && "planned.jpg".equals(claimed.artPath),
+                "the finished home has the planned id and picture");
+        // At the home limit (Rule Book's cap of 1: the claimed home fills it).
+        sectorMem.put(RuleHooks.HOMES_CAP, 1f);
+        Property waiting = Builds.finish(mine, m, new Random(6));
+        sectorMem.remove(RuleHooks.HOMES_CAP);
+        expect(!"lls_planned_1".equals(waiting.id), "an id already taken is never used twice");
+        expect(waiting.forSale && Builds.saleChance(waiting) == 0f && Builds.onMarket(m) == Builds.forSale(m).size() - 1,
+                "over the home limit it waits, and nobody buys it");
+        expect(Family.cannotDeclare(waiting) != null, "you can't move into a home that waits for a buyer");
+        Builds.putUpForSale(claimed);
+        expect("fair".equals(claimed.salePrice), "putting a Not for sale home up for sale asks Fair");
+        Portfolio.get().properties().remove(claimed);
+        Portfolio.get().properties().remove(waiting);
+
+        // 2.2.0: a full building takes no more homes.
+        int free = Builds.slotsFree(m, "none");
+        Portfolio.get().construction().npcSlots(m.getId()).merge("none", free, Integer::sum);
+        Builds.Plan full = new Builds.Plan();
+        full.tierId = "shack";
+        String noRoom = Builds.cannotOrder(m, full);
+        expect(noRoom != null && noRoom.startsWith("No room left in the residential area"), "a full area: " + noRoom);
+        full.neighbor = "mining";
+        expect(Builds.cannotOrder(m, full) == null, "next to Mining there is room");
+        Portfolio.get().construction().npcSlots(m.getId()).merge("none", -free, Integer::sum);
 
         // Cancelling: the full price before work starts, half after.
         plan.tierId = "shack";
@@ -2387,11 +2464,13 @@ public final class RuntimeCheck {
         h.put("getSubmarket", a -> "open_market".equals(a[0]) ? open : null);
         h.put("getIndustries", a -> {
             List<com.fs.starfarer.api.campaign.econ.Industry> out = new ArrayList<>();
-            for (Map.Entry<String, java.util.Set<String>> e : f.industries.entrySet()) out.add(industry(e.getKey(), e.getValue()));
+            for (Map.Entry<String, java.util.Set<String>> e : f.industries.entrySet()) {
+                out.add(industry(e.getKey(), e.getValue(), f));
+            }
             return out;
         });
         h.put("getIndustry", a -> f.industries.containsKey(a[0])
-                ? industry((String) a[0], f.industries.get(a[0])) : null);
+                ? industry((String) a[0], f.industries.get(a[0]), f) : null);
         h.put("hasIndustry", a -> f.industries.containsKey(a[0]));
         h.put("getFaction", a -> fac);
         h.put("getFactionId", a -> f.factionId);
@@ -2413,12 +2492,23 @@ public final class RuntimeCheck {
         return m;
     }
 
-    /** A building stand-in (0.5.0): its id, its tags and its name (the id). */
-    private static com.fs.starfarer.api.campaign.econ.Industry industry(String id, java.util.Set<String> tags) {
+    /**
+     * A building stand-in (0.5.0): its id, its tags and its name (the id). 2.2.0: a building tagged "industry" is an
+     * industry (a workplace); the market's deficits are reported by each building (Builds.appeal counts each good once).
+     */
+    private static com.fs.starfarer.api.campaign.econ.Industry industry(String id, java.util.Set<String> tags,
+            FakeMarket f) {
         com.fs.starfarer.api.loading.IndustrySpecAPI spec = mock(com.fs.starfarer.api.loading.IndustrySpecAPI.class,
                 Map.of("getTags", a -> tags));
         return mock(com.fs.starfarer.api.campaign.econ.Industry.class, Map.of(
-                "getId", a -> id, "getSpec", a -> spec, "getCurrentName", a -> id));
+                "getId", a -> id, "getSpec", a -> spec, "getCurrentName", a -> id,
+                "isIndustry", a -> tags.contains("industry"), "isFunctional", a -> true,
+                "getAllDeficit", a -> {
+                    if (f.deficits == null) return null;
+                    List<com.fs.starfarer.api.util.Pair<String, Integer>> out = new ArrayList<>();
+                    for (String c : f.deficits) out.add(new com.fs.starfarer.api.util.Pair<>(c, 2));
+                    return out;
+                }));
     }
 
     /** A cargo that holds special items by id (0.4.0 furniture). */
