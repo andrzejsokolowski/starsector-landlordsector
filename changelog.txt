@@ -1,3 +1,6 @@
+Version 2.5.1 (2026-12-12)
+- With United Aurora Federation: Auroran Civic Engineering (Kaede Morita) and the headhunter Elin Sato are now on New Aurora, as intended. They were on Favonius Station
+
 Version 2.5.0 (2026-12-11)
 - With United Aurora Federation: Auroran Civic Engineering on New Aurora, a building company that is 20% faster with fewer flaws for 10% more. Once they are Trusted, they are the only way to build UAF's Interplanetary Confectionery on your colonies
 - With Domain Phase Lab: Phase Lab Fabrication on Research Site V, 1,000,000 to hire, then the plain price, 50% faster, half the flaws and one more good trait

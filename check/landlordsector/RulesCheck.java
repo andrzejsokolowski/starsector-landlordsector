@@ -197,8 +197,9 @@ public final class RulesCheck {
         expect(counts[0] > 200 && counts[3] > 100, "homes with no traits and with three both happen: " + java.util.Arrays.toString(counts));
         expect("E".equals(TenantRules.wealthLetter(1)) && "C".equals(TenantRules.wealthLetter(3))
                 && "S".equals(TenantRules.wealthLetter(6)), "wealth letters E to S");
-        // 2.5.0: New Aurora (was misspelled "uaf_new_auroria"), and six from other mods' worlds.
-        String[] hhMarkets = {"chicomoztoc", "volturn", "sindria", "kantas_den", "uaf_new_aurora", "eochu_bres", "mairaath",
+        // 2.5.0: New Aurora (was misspelled "uaf_new_auroria"), and six from other mods' worlds. 2.5.1: New Aurora's
+        // market is uaf_eva_station_market ("uaf_new_aurora" is no market, so she sat on Favonius Station).
+        String[] hhMarkets = {"chicomoztoc", "volturn", "sindria", "kantas_den", "uaf_eva_station_market", "eochu_bres", "mairaath",
             "port_tse", "kazeron", "gilead", "jangala", "dpl_research_site_v", "conclave_starkeep", "ii_byzantium",
             "tahlan_lethia_p05_market", "eclipse_market"};
         expect(landlordsector.data.FinderDefs.all().size() == hhMarkets.length, "one headhunter per market named");
@@ -587,6 +588,12 @@ public final class RulesCheck {
         expect(uaf != null && "uaf_bakery_branch".equals(uaf.unlocks) && uaf.unlockLevel == 2
                 && landlordsector.data.BuilderDefs.unlocking("uaf_bakery_branch") == uaf,
                 "the Auroran builders unlock the Interplanetary Confectionery at Trusted");
+        // 2.5.1 (the author, 2026-12-12: "move to new aurora"): homeMarket tries every id before the names, so New Aurora's own market
+        // id comes first, for the builders and the headhunter.
+        landlordsector.data.FinderDefs.Def uafHh = landlordsector.data.FinderDefs.get("hh_new_auroria");
+        expect(uaf != null && !uaf.markets.isEmpty() && "uaf_eva_station_market".equals(uaf.markets.get(0))
+                && uafHh != null && !uafHh.markets.isEmpty() && "uaf_eva_station_market".equals(uafHh.markets.get(0)),
+                "the Auroran builders and headhunter live on New Aurora (uaf_eva_station_market) first");
         expect(lab != null && lab.hire == 1_000_000f && lab.cost == 1f && lab.speed > 1f && lab.badTraits < 1f
                 && lab.goodRolls > 0, "Phase Lab: 1 million, then a straight upgrade (no downside)");
         expect(seph != null && "bbplus_berrec".equals(seph.via) && seph.minRel == 0.66f && seph.cost == 1f

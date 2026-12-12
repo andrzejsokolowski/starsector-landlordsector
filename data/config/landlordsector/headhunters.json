@@ -1,6 +1,6 @@
 {
 	# Headhunters: unique people, one each, waiting in the comm directory of their own market until hired.
-	# markets: market ids to look for, names: market names to look for when no id matches (New Auroria is
+	# markets: market ids to look for, names: market names to look for when no id matches (New Aurora is
 	# made by United Aurora Federation's code). A headhunter whose market is not in the game does not appear.
 	# Hire them once (hire), then send them on searches from the Manage page (search credits, days). Each
 	# search brings back "tenants" screened tenants of the profile faction.
@@ -24,7 +24,9 @@
 		 "traitBoost":{"hardy":9}, "perk":"Cheap tenants used to rough living: they put up with poor homes, but bring trouble.",
 		 "pitch":"My people sleep anywhere. They pay, mostly."},
 		# 2.5.0: the world is New Aurora (it said "New Auroria", so she never appeared); Favonius Station if it is missing.
-		{"id":"hh_new_auroria", "first":"Elin", "last":"Sato", "gender":"female", "markets":["uaf_new_aurora", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
+		# 2.5.1: New Aurora's market is uaf_eva_station_market ("uaf_new_aurora" is no market, so 2.5.0 put her on
+		# Favonius Station).
+		{"id":"hh_new_auroria", "first":"Elin", "last":"Sato", "gender":"female", "markets":["uaf_eva_station_market", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
 		 "profile":"uaf", "hire":120000, "search":20000, "days":12, "tenants":4, "badTraits":0.6, "wealthShift":1,
 		 "traitBoost":{"tech_fan":3,"tidy":2}, "perk":"Auroran technicians: tech enthusiasts and tidy tenants.",
 		 "pitch":"I place Auroran technicians."},

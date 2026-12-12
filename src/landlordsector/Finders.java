@@ -56,7 +56,7 @@ public final class Finders {
 
     /**
      * Puts every headhunter in the comm directory of their own market (headhunters.json). One whose market
-     * is not in this game (New Auroria without United Aurora Federation) does not appear. Headhunters from
+     * is not in this game (New Aurora without United Aurora Federation) does not appear. Headhunters from
      * older versions that are no longer in the file are taken away, unless the player hired them.
      */
     public static void place(Random random) {

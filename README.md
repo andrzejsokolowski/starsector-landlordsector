@@ -53,7 +53,7 @@ Requires LunaLib and OddiszCommons.
   likelier with happy tenants. They go into the fleet log and the home's log.
 - Tenants below 15 happiness may move out (loyal ones never do). You can evict.
 - Headhunters (headhunters.json): eleven people, each in the comm directory of their own world (Chicomoztoc,
-  Volturn, Sindria, Kanta's Den, New Auroria with United Aurora Federation, Eochu Bres, Mairaath, Port Tse,
+  Volturn, Sindria, Kanta's Den, New Aurora with United Aurora Federation, Eochu Bres, Mairaath, Port Tse,
   Kazeron, Gilead, Jangala), each with a perk (cheap hardy tenants, rich ones, loyalists and so on). Hire one,
   send them on a search from the Headhunters tab, and move the screened tenants they bring into your empty homes.
   An intel message tells you when they are back.

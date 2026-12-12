@@ -51,8 +51,10 @@
 		# unlocks: at loyalty level unlockLevel (2 is Trusted) this company lets you build that industry, and nothing else
 		# does (United Aurora Federation's Interplanetary Confectionery: "override the uaf rules to make it buildable
 		# only with the crew").
+		# 2.5.1: New Aurora's market is uaf_eva_station_market ("uaf_new_aurora" is no market, so 2.5.0 put them on
+		# Favonius Station); Favonius Station only if New Aurora is missing.
 		{"id":"bc_uaf", "name":"Auroran Civic Engineering", "first":"Kaede", "last":"Morita", "gender":"female",
-		 "markets":["uaf_new_aurora", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
+		 "markets":["uaf_eva_station_market", "uaf_favonius_station_market"], "names":["New Aurora", "Favonius Station"],
 		 "hire":300000, "cost":1.1, "speed":1.2, "badTraits":0.7, "goodRolls":0, "traitBoost":{"clean":2, "sunny":2},
 		 "unlocks":"uaf_bakery_branch", "unlockLevel":2,
 		 "perk":"Auroran craftsmanship: 20% faster, fewer flaws, homes cost 10% more. Once Trusted, they hold the permit to build the Interplanetary Confectionery on your colonies.",

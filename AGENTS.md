@@ -309,6 +309,10 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   a company's signature). Headhunters: `hh_new_auroria` fixed to New Aurora; `hh_phase_lab`, `hh_sephira` (costly,
   better), `hh_imperium`, `hh_tahlan`, `hh_diable`. Real estate Headhunters tab: cards (`RealEstatePage.finderCard`).
   Checks: `checkConstruction200` in both files.
+  2.5.1 (the author, 2026-12-12: "move to new aurora"): New Aurora (planet `uaf_new_auroria`) has the market id
+  `uaf_eva_station_market`; `uaf_new_aurora` is no market. `homeMarket` tries every id before the names, so 2.5.0 put
+  `bc_uaf` and `hh_new_auroria` on the fallback, Favonius Station. Both now list `uaf_eva_station_market` first
+  (RulesCheck pins it). Check another mod's market ids in a test game before naming them.
 
 ## Known limits
 
