@@ -206,8 +206,7 @@ public class RealEstatePage implements ManagePage {
 
         private void buildHomes(List<Property> all) {
             if (all.isEmpty()) {
-                text("You own no homes yet. Property agents sell them: look for one in a market's comm"
-                        + " directory.", 10f, TOP + 10f, width - 20f);
+                notice("No homes yet", "Property agents sell them: look for one in a market's comm directory.");
                 return;
             }
             Property chosen = findHome(selectedHome);
@@ -219,9 +218,15 @@ public class RealEstatePage implements ManagePage {
                 Property pr = all.get(i);
                 float y = rowY(i, range[0]);
                 area("home:" + pr.id, 8f, y, LIST_W, ROW_H, pr == chosen);
-                // Rented homes grey, vacant ones orange: the ones that need you stand out (0.3.8).
-                text(pr.displayName(), pr.playerHome ? Misc.getTextColor() : ((pr.tenant != null || pr.forSale)
-                        && !pr.condemned ? Misc.getGrayColor() : Misc.getHighlightColor()), 18f, y + 5f, LIST_W - 20f);
+                // 2.6.0 (the author: "Steadfast Bungalow on" in white, the colony in its faction's color, the status
+                // white again): replaces the 0.3.8 grey and orange names.
+                com.fs.starfarer.api.ui.LabelAPI hn = text(pr.displayName(), Misc.getTextColor(), 18f, y + 5f,
+                        LIST_W - 20f);
+                com.fs.starfarer.api.campaign.econ.MarketAPI hm = pr.market();
+                if (hm != null && hm.getFaction() != null) {
+                    hn.setHighlight(hm.getName());
+                    hn.setHighlightColors(hm.getFaction().getBaseUIColor());
+                }
                 text(homeStatus(pr), homeStatusColor(pr), 18f, y + 25f, LIST_W - 20f);
             }
 
@@ -291,15 +296,12 @@ public class RealEstatePage implements ManagePage {
             if (pr.tenant != null) return Misc.getDGSCredits(pr.expectedRent()) + " a month, " + pr.tenant.name;
             int a = pr.applicants().size();
             if (a > 0) return "Vacant, " + a + (a == 1 ? " applicant" : " applicants");
-            return pr.advertising ? "Vacant, advertising" : "Vacant";
+            return "Vacant";
         }
 
+        /** 2.6.0: white, except a condemned home (red). */
         private Color homeStatusColor(Property pr) {
-            if (pr.condemned) return Misc.getNegativeHighlightColor();
-            if (pr.forSale) return Misc.getGrayColor();
-            if (pr.playerHome) return Misc.getPositiveHighlightColor();
-            if (pr.tenant == null) return Misc.getHighlightColor();
-            return Misc.getGrayColor();
+            return pr.condemned ? Misc.getNegativeHighlightColor() : Misc.getTextColor();
         }
 
         private void buildDetails(Property chosen, float rx, float y0) {
@@ -357,7 +359,7 @@ public class RealEstatePage implements ManagePage {
                         + " a month" : ", nobody wants it at this price");
                 s.occupancyColor = Misc.getHighlightColor();
             } else if (chosen.tenant == null) {
-                s.occupancy = chosen.advertising ? "Vacant, advertising" : "Vacant";
+                s.occupancy = "Vacant";
                 s.occupancyColor = Misc.getHighlightColor();
             } else if (m != null && MarketRules.hostile(m)) {
                 s.occupancy = "Rent frozen: the owners are hostile";
@@ -532,43 +534,33 @@ public class RealEstatePage implements ManagePage {
                 text("Condemned. Repair it before anyone moves in.", Misc.getNegativeHighlightColor(), rx, y0, cw);
                 return;
             }
-            float normal = Actions.normalRent(p);
-            Btn adv = button("advertise:" + p.id, p.advertising ? "Advertising: on" : "Advertising: off", rx, y0, 200f,
-                    28f, true);
-            adv.selected = p.advertising;
-            landlordsector.data.Services.Def scrDef = landlordsector.data.Services.get(
-                    landlordsector.data.Services.SCREENING);
-            boolean screening = p.hasService(landlordsector.data.Services.SCREENING);
-            Btn scr = button("screening:" + p.id, (screening ? "Screening service: on, " : "Screening service: off, ")
-                    + Misc.getDGSCredits(scrDef != null ? Actions.servicePrice(p, scrDef) : 0f) + " a month",
-                    rx + 210f, y0, 360f, 28f, scrDef != null);
-            scr.selected = screening;
-            tip(rx, y0, 200f, 28f, "Advertising", "While on, people looking for a home apply to rent it, up to "
-                    + TenantRules.MAX_APPLICANTS + " at a time. Each waits " + Math.round(TenantRules.APPLICANT_DAYS)
-                    + " days for your answer. They come faster to good locations, comfortable homes and cheap rent."
-                    + " Applicants are more likely to have traits that suit this home and less likely to hate it."
-                    + " You see one trait of each until you screen them.");
-            tip(rx + 210f, y0, 360f, 28f, "Screening service", "A company checks everyone who answers your advert"
-                    + " before they reach you, for a tenth of the Normal rent a month. Applicants are then half as"
-                    + " likely to have bad traits. It does not show their traits: the Screen button on an applicant"
-                    + " does that, for half a month's Normal rent (at least 500).");
+            // 2.6.0 (the author: "Just make advertising on forever"; screening only as a service): no Advertising or
+            // Screening buttons here. People apply to every empty home you rent out.
             int pool = Portfolio.get().tenantPool().size();
             text(pool > 0 ? pool + (pool == 1 ? " tenant waits" : " tenants wait") + " in your tenant pool." : "",
                     Misc.getGrayColor(), rx, y0 + 36f, cw);
-            if (cw >= 790f) declareButton(p, rx + 580f, y0);
-            else declareButton(p, rx + cw - 200f, y0 + 32f);
-            if (cw >= 790f) leaseButton(p, rx + 580f, y0 + 32f, "Lease: ");
+            declareButton(p, rx, y0);
+            leaseButton(p, rx + 210f, y0, "Lease: ");
 
             float y = y0 + 62f;
             title("Applicants", rx, y, cw);
             y += 30f;
             if (p.applicants().isEmpty()) {
-                text(p.advertising ? "No applicants yet." : "Not advertising.", Misc.getGrayColor(), rx, y, cw);
+                text("No applicants yet.", Misc.getGrayColor(), rx, y, cw);
                 y += 26f;
             }
-            float fee = TenantRules.screeningFee(normal);
-            for (Tenant a : p.applicants()) {
-                applicantRow(p, a, rx, y, cw, fee);
+            // 2.6.0 (the author: "by default ... sort by happiness ... Happiness there"): the happiest first, those who
+            // would not move in last.
+            List<Tenant> sorted = new ArrayList<>(p.applicants());
+            final Property home = p;
+            sorted.sort((x1, x2) -> {
+                boolean f1 = Actions.refusal(home, x1) == null, f2 = Actions.refusal(home, x2) == null;
+                if (f1 != f2) return f1 ? -1 : 1;
+                return Float.compare(PropertyStats.withTenant(home, x2).happiness,
+                        PropertyStats.withTenant(home, x1).happiness);
+            });
+            for (Tenant a : sorted) {
+                applicantRow(p, a, rx, y, cw);
                 y += 72f;
             }
             // The tenant pool in its own spot under the applicants (Andrzej, 0.3.8).
@@ -924,6 +916,8 @@ public class RealEstatePage implements ManagePage {
             com.fs.starfarer.api.ui.LabelAPI nl = text(head, Misc.getHighlightColor(), tx, y, hw);
             factionColored(nl, a);
             float nw = Math.min(hw, nl.computeTextWidth(head) + 4f);
+            // 2.6.0: the faction is no longer written after the name; its name is in the name's tooltip.
+            tip(tx, y, nw, 18f, a.name, "From " + Tenants.factionName(a.factionId) + ".");
             String letter = TenantRules.wealthLetter(a.wealth);
             String wl = PropertyStats.graded("Wealth", letter);
             com.fs.starfarer.api.ui.LabelAPI w = text(wl, Misc.getGrayColor(), tx + nw + 14f, y,
@@ -948,20 +942,18 @@ public class RealEstatePage implements ManagePage {
                     visibleLines(a, st.happinessLines));
         }
 
-        private void applicantRow(Property p, Tenant a, float x, float y, float w, float fee) {
+        private void applicantRow(Property p, Tenant a, float x, float y, float w) {
             box(x, y, w, 66f);
             portrait(a.portrait, x + 6f, y + 6f, 54f);
             float tx = x + 68f;
-            float hw = w - 80f - 330f;
+            float hw = w - 80f - 180f;
             rowTraits(p, a, y, tx, hw);
             String no = Actions.refusal(p, a);
-            // 8 pixels from the card's right edge (0.3.8: Turn away touched it).
-            float bx = x + w - 8f - 330f;
-            button("screen:" + p.id + ":" + a.id, a.screened ? "Screened" : "Screen for " + Misc.getDGSCredits(fee),
-                    bx, y + 18f, 150f, 28f, !a.screened && Actions.credits() >= fee);
-            tip(bx, y + 18f, 150f, 28f, "Screen", "Shows all of this applicant's traits.");
-            button("accept:" + p.id + ":" + a.id, "Accept", bx + 156f, y + 18f, 84f, 28f, no == null);
-            button("reject:" + p.id + ":" + a.id, "Turn away", bx + 246f, y + 18f, 84f, 28f, true);
+            // 8 pixels from the card's right edge (0.3.8: Turn away touched it). 2.6.0: no Screen button; the screening
+            // service shows everyone's traits.
+            float bx = x + w - 8f - 174f;
+            button("accept:" + p.id + ":" + a.id, "Accept", bx, y + 18f, 84f, 28f, no == null);
+            button("reject:" + p.id + ":" + a.id, "Turn away", bx + 90f, y + 18f, 84f, 28f, true);
         }
 
         // ---- Tenant pool ----
@@ -969,8 +961,7 @@ public class RealEstatePage implements ManagePage {
         private void buildPool() {
             List<Tenant> pool = Portfolio.get().tenantPool();
             if (pool.isEmpty()) {
-                text("Nobody waits in your tenant pool. Headhunters bring tenants here.", 10f, TOP + 10f,
-                        width - 20f);
+                notice("No tenants waiting", "Headhunters bring tenants here.");
                 return;
             }
             Tenant chosen = findPool(selectedPool);
@@ -983,18 +974,9 @@ public class RealEstatePage implements ManagePage {
                 area("pool:" + t.id, 8f, y, LIST_W, ROW_H, t == chosen);
                 String wants = PropertyStats.graded("Wealth", TenantRules.wealthLetter(t.wealth)) + ", wants "
                         + PropertyStats.article(PropertyStats.desiredTier(t.wealth, t.homeShift()).toLowerCase());
-                com.fs.starfarer.api.ui.LabelAPI nl = text(nameAndFaction(t), Misc.getHighlightColor(), 18f, y + 5f,
-                        LIST_W - 20f);
-                boolean tooLong = nl.computeTextWidth(nameAndFaction(t)) > LIST_W - 24f;
-                if (tooLong) {
-                    // Too long for one line: the faction moves down next to the wealth.
-                    nl.setText(t.name);
-                    wants = Tenants.factionName(t.factionId) + " - " + wants;
-                } else {
-                    factionColored(nl, t);
-                }
-                com.fs.starfarer.api.ui.LabelAPI wl = text(wants, Misc.getGrayColor(), 18f, y + 25f, LIST_W - 20f);
-                if (tooLong) factionColored(wl, t);
+                // 2.6.0: the name in the faction's color, no faction after it.
+                factionColored(text(t.name, Misc.getHighlightColor(), 18f, y + 5f, LIST_W - 20f), t);
+                text(wants, Misc.getGrayColor(), 18f, y + 25f, LIST_W - 20f);
             }
             float rx = rightX();
             float cw = contentWidth(rightW());
@@ -1053,11 +1035,11 @@ public class RealEstatePage implements ManagePage {
                 if ((s != null && s.hired) || Finders.homeMarket(d) != null) list.add(d);
             }
             if (list.isEmpty()) {
-                text("There are no headhunters in this sector.", Misc.getGrayColor(), 10f, TOP + 10f, width - 20f);
+                notice("No headhunters", "None of their worlds is in this sector.");
                 return;
             }
             list.sort((a, b) -> Boolean.compare(!hiredFinder(a), !hiredFinder(b)));
-            float w = Math.min(width - 16f, 920f);
+            float w = Math.min(width - 16f, 1280f);
             int perPage = Math.max(1, (int) ((height - TOP - 44f) / (FINDER_H + 6f)));
             int pages = Math.max(1, (list.size() + perPage - 1) / perPage);
             page = Math.max(0, Math.min(page, pages - 1));
@@ -1079,53 +1061,56 @@ public class RealEstatePage implements ManagePage {
             return s != null && s.hired;
         }
 
-        /** One headhunter's card: portrait, name and world, what they find, likely traits, and Search or where to hire. */
+        /**
+         * One headhunter's card: portrait, name and world, what they find, the hire and search prices, and Search or where
+         * to hire. 2.6.0 (the author: "headhunters are not tenants, they shouldn't have these traits"): no wealth letter
+         * or trait icons on the card, they read as the headhunter's own; the tooltip says what their tenants are like.
+         */
         private void finderCard(FinderDefs.Def d, float x, float y, float w) {
             Finders.State s = Finders.byFlag(d.id);
             boolean hired = s != null && s.hired;
             box(x, y, w, FINDER_H);
             portrait(s != null && s.person != null ? s.person.getPortraitSprite() : null, x + 6f, y + 6f, 54f);
-            float tx = x + 68f, bw = 220f, hw = w - 80f - bw;
+            float tx = x + 68f, bw = 220f, pw = 230f, hw = w - 80f - bw - pw;
             com.fs.starfarer.api.campaign.econ.MarketAPI home = Finders.homeMarket(d);
-            String head = d.name() + (home != null ? " - " + home.getName() : "");
-            com.fs.starfarer.api.ui.LabelAPI nl = text(head, hired ? Misc.getHighlightColor() : Misc.getGrayColor(), tx,
-                    y + 4f, hw);
-            float nw = Math.min(hw, nl.computeTextWidth(head) + 4f);
-            String letter = TenantRules.wealthLetter(landlordsector.data.TenantTraits.baseWealth(d.profile) + d.wealthShift);
-            String wl = PropertyStats.graded("Wealth", letter);
-            com.fs.starfarer.api.ui.LabelAPI wlab = text(wl, Misc.getGrayColor(), tx + nw + 14f, y + 4f,
-                    Math.max(40f, hw - nw - 14f));
-            if (hired) {
-                wlab.setHighlight("[" + letter + "]");
-                wlab.setHighlightColors(Misc.getHighlightColor());
+            String world = home != null ? home.getName() : null;
+            // 2.6.0: the world in its faction's color, the name plain.
+            String head = d.name() + (world != null ? ", " + world : "");
+            com.fs.starfarer.api.ui.LabelAPI nl = text(head, hired ? Misc.getTextColor() : Misc.getGrayColor(), tx, y + 4f,
+                    hw);
+            if (world != null && home.getFaction() != null) {
+                java.awt.Color fc = home.getFaction().getBaseUIColor();
+                nl.setHighlight(world);
+                nl.setHighlightColors(fc);
             }
             text(d.perk, hired ? Misc.getTextColor() : Misc.getGrayColor(), tx, y + 23f, hw);
-            tipColored(tx, y + 4f, hw, 38f, d.name(), landlordsector.ui.Tips.headhunter(d));
-            // The traits they bring more often, as icons (names until every icon is in).
-            List<Object[]> traits = new ArrayList<>();
-            for (String id : d.traitBoost.keySet()) {
-                landlordsector.data.TenantTraits.Def t = landlordsector.data.TenantTraits.get(id);
-                if (t != null) traits.add(new Object[] {t.name, t.good, t.name, landlordsector.ui.Tips.tenantTrait(t),
-                        traitIcon(t.id)});
+            text(d.tenants + " tenants in " + Math.round(d.days) + " days", Misc.getGrayColor(), tx, y + 42f, hw);
+            tipColored(tx, y + 4f, hw, 56f, d.name(), landlordsector.ui.Tips.headhunter(d));
+            // 2.6.0 (the author: "display the price of hiring each hunter there"): the prices on the right.
+            float px = x + w - 16f - bw - pw;
+            String hire = Misc.getDGSCredits(d.hire), search = Misc.getDGSCredits(d.search);
+            com.fs.starfarer.api.ui.LabelAPI hl = text(hired ? "Hired" : "Hire: " + hire,
+                    hired ? Misc.getPositiveHighlightColor() : Misc.getTextColor(), px, y + 12f, pw);
+            if (!hired) {
+                hl.setHighlight(hire);
+                hl.setHighlightColors(Misc.getHighlightColor());
             }
-            if (tenantIconsReady()) traitRow(traits, tx, y + 43f, 18f, hw);
-            else coloredRow(traits, tx, y + 44f, hw);
+            com.fs.starfarer.api.ui.LabelAPI sl = text("Each search: " + search, Misc.getTextColor(), px, y + 34f, pw);
+            sl.setHighlight(search);
+            sl.setHighlightColors(Misc.getHighlightColor());
             float bx = x + w - 8f - bw;
             if (!hired) {
-                button("hirefinder:" + d.id, "Hire on " + (home != null ? home.getName() : "their world"), bx, y + 8f,
-                        bw, 28f, false);
-                tip(bx, y + 8f, bw, 28f, d.name(), "Talk to " + d.name() + " in the comm directory of "
-                        + (home != null ? home.getName() : "their world") + " to hire them for "
-                        + Misc.getDGSCredits(d.hire) + ".");
+                button("hirefinder:" + d.id, "Hire on " + (world != null ? world : "their world"), bx, y + 19f, bw, 28f,
+                        false);
+                tip(bx, y + 19f, bw, 28f, d.name(), "Talk to " + d.name() + " in the comm directory of "
+                        + (world != null ? world : "their world") + " to hire them.");
             } else if (s.searching) {
                 int days = Math.max(1, Math.round(s.daysLeft()));
-                button("search:" + s.id, "Searching: " + days + (days == 1 ? " day left" : " days left"), bx, y + 8f,
+                button("search:" + s.id, "Searching: " + days + (days == 1 ? " day left" : " days left"), bx, y + 19f,
                         bw, 28f, false);
             } else {
-                button("search:" + s.id, "Search for " + Misc.getDGSCredits(d.search), bx, y + 8f, bw, 28f,
-                        Actions.credits() >= d.search);
+                button("search:" + s.id, "Search for " + search, bx, y + 19f, bw, 28f, Actions.credits() >= d.search);
             }
-            text(d.tenants + " tenants in " + Math.round(d.days) + " days", Misc.getGrayColor(), bx, y + 42f, bw);
         }
 
         // ---- Actions ----
@@ -1281,19 +1266,8 @@ public class RealEstatePage implements ManagePage {
                         return pr.id;
                     }
                     break;
-                case "advertise":
-                    Actions.toggleAdvertising(pr);
-                    message = "";
-                    break;
-                case "screening":
-                    Actions.toggleScreening(pr);
-                    message = "";
-                    break;
                 case "service":
                     if (parts.length > 2) result(Actions.toggleService(pr, parts[2]));
-                    break;
-                case "screen":
-                    if (applicant != null) result(Actions.screen(pr, applicant));
                     break;
                 case "accept":
                     if (applicant != null) result(Actions.moveIn(pr, applicant));

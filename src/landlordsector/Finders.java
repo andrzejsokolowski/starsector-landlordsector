@@ -70,6 +70,8 @@ public final class Finders {
         }
         for (FinderDefs.Def d : FinderDefs.all()) {
             State s = states.get(d.id);
+            // 2.6.0: their own painted portrait, kept up to date on every load.
+            if (s != null && s.person != null) portrait(d, s.person);
             if (s != null && s.hired) continue;
             MarketAPI m = homeMarket(d);
             if (s != null && m != null && m.getId().equals(s.marketId) && s.person != null) continue;
@@ -81,6 +83,24 @@ public final class Finders {
             State n = arrive(d, m, random);
             if (n != null) states.put(d.id, n);
         }
+    }
+
+    /** 2.6.0: the settings.json graphics category with each headhunter's painted portrait, keyed by their id. */
+    public static final String PORTRAITS = "lls_headhunter_portraits";
+
+    /**
+     * 2.6.0 (the author: "generate a custom image for each unique headhunter because they are unique"): their painted
+     * portrait (settings.json {@link #PORTRAITS}), else the file's "portrait", else the faction's random one stays.
+     */
+    static void portrait(FinderDefs.Def d, PersonAPI p) {
+        String path = null;
+        try {
+            path = Global.getSettings().getSpriteName(PORTRAITS, d.id);
+        } catch (Throwable ignored) {
+            // No painted portrait for this one.
+        }
+        if (path == null || path.isEmpty()) path = d.portrait;
+        if (path != null && !path.isEmpty()) p.setPortraitSprite(path);
     }
 
     /** The headhunter's market: by id first, then by name. Null when it is not in this game or not settled. */
@@ -113,7 +133,7 @@ public final class Finders {
                 if (q != null) p = q;
             }
             p.setName(new FullName(d.first, d.last, p.getGender()));
-            if (d.portrait != null && !d.portrait.isEmpty()) p.setPortraitSprite(d.portrait);
+            portrait(d, p);
             p.setRankId(POST);
             p.setPostId(POST);
             p.setVoice(Voices.BUSINESS);

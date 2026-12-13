@@ -5520,6 +5520,125 @@
 			"line": "There are no headhunters in this sector.",
 			"when": "The tab when no headhunter's world is in the game.",
 			"area": "Headhunter cards (2.5.0)"
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_card",
+			"line": "Otto Brask, Chicomoztoc / Factory workers: tidy and handy, rarely rich. / 5 tenants in 12 days",
+			"version": "2.6.0",
+			"when": "A headhunter's card on the Real estate page's Headhunters tab: portrait, name and world (the world in its faction's color), the perk, how many tenants one search brings. No wealth letter or trait icons any more: those were the headhunter's tenants, not the headhunter."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_card_price",
+			"line": "Hire: 60,000 / Each search: 10,000",
+			"version": "2.6.0",
+			"when": "Right side of a headhunter card you have not hired: what hiring them costs and what each search costs."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_card_hired",
+			"line": "Hired / Each search: 10,000",
+			"version": "2.6.0",
+			"when": "Right side of a headhunter card once you hired them (Hired in green)."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_card_btn_tip",
+			"line": "Talk to Otto Brask in the comm directory of Chicomoztoc to hire them.",
+			"version": "2.6.0",
+			"when": "Tooltip of the grayed Hire on Chicomoztoc button on a card you have not hired."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_card_trait",
+			"line": "Loyal 2 times as likely",
+			"version": "2.6.0",
+			"when": "A line of a headhunter card's tooltip, one per trait they bring more often. The trait name is green when it is a good trait, red when bad."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_homes",
+			"line": "No homes yet / Property agents sell them: look for one in a market's comm directory.",
+			"version": "2.6.0",
+			"when": "Real estate page, Homes tab, before you own a home: a box in the middle of the page, title in gold."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_pool",
+			"line": "No tenants waiting / Headhunters bring tenants here.",
+			"version": "2.6.0",
+			"when": "Real estate page, Tenant pool tab, when no tenants wait in the pool."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_hh",
+			"line": "No headhunters / None of their worlds is in this sector.",
+			"version": "2.6.0",
+			"when": "Real estate page, Headhunters tab, when no headhunter's world is in the game."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_build",
+			"line": "No colony to build on / Homes are built on your own colonies of size 3 or more.",
+			"version": "2.6.0",
+			"when": "Construction page, Build tab, with no colony of size 3 or more."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_areas",
+			"line": "No colony to build on / Area upgrades are built on your own colonies of size 3 or more.",
+			"version": "2.6.0",
+			"when": "Construction page, Areas tab, with no colony of size 3 or more."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_sale",
+			"line": "Nothing for sale / Homes you build go up for sale when they are done. You can also put an empty home on your colony up for sale from the Real estate page.",
+			"version": "2.6.0",
+			"when": "Construction page, For sale tab, when nothing is for sale."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_notice_family",
+			"line": "No home of your own / You don't live in any of your homes. Move into one on the Real estate page.",
+			"version": "2.6.0",
+			"when": "Family page, when you live in none of your homes."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_from",
+			"line": "From Persean League.",
+			"version": "2.6.0",
+			"when": "Tooltip on an applicant's or pooled tenant's name. The name is now in the faction's color instead of \"Name - Faction\"."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_vacant",
+			"line": "Vacant, 8 applicants",
+			"version": "2.6.0",
+			"when": "Second line of a home in the Real estate list (was \"Vacant, advertising\"). The home's name is white with the colony name in its faction's color."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_no_applicants",
+			"line": "No applicants yet.",
+			"version": "2.6.0",
+			"when": "Tenants tab of an empty home before anyone has applied (every empty home advertises now; the Advertising button is gone)."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_screening_tip",
+			"line": "You see every trait of every applicant",
+			"version": "2.6.0",
+			"when": "Screening service tooltip (Services tab), under \"Applicants are half as likely to have bad traits\". The per-applicant Screen button is gone."
+		},
+		{
+			"area": "Headhunters, empty pages and colors (2.6.0)",
+			"id": "c260_manager_tip",
+			"line": "Moves in the best applicant when the home is empty",
+			"version": "2.6.0",
+			"when": "Tenant manager tooltip (Services tab). Was \"Advertises the home when it is empty and moves in the best applicant\"."
 		}
 	]
 }

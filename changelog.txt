@@ -1,3 +1,14 @@
+Version 2.6.0 (2026-12-13)
+- Headhunter cards no longer show a wealth letter and trait icons as if the headhunter were a tenant. The card shows the hire price and the price of each search on the right
+- In a headhunter's tooltip, the traits they bring more often are green when good and red when bad
+- Empty pages (no homes, no colony to build on, nothing for sale, no home of your own and others) show a centered box that is easy to read over a market's picture
+- Applicant and tenant names are in their faction's color, with the faction in the name's tooltip. Long names no longer push the wealth off the row
+- Applicants are sorted by how happy they would be in the home, happiest first
+- Every empty home you rent out gets applicants: the Advertising button is gone
+- The Screen button on applicants is gone. The Screening service now also shows every trait of every applicant
+- Homes in the Real estate list show the colony's name in its faction's color
+- Building company names are in their faction's color
+
 Version 2.5.1 (2026-12-12)
 - With United Aurora Federation: Auroran Civic Engineering (Kaede Morita) and the headhunter Elin Sato are now on New Aurora, as intended. They were on Favonius Station
 

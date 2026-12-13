@@ -353,6 +353,48 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         boxes.add(new Box(x, y, w, h, CARD, CARD_EDGE));
     }
 
+    /**
+     * 2.6.0 (the author: an empty page's message should be "prominent in the center with a backdrop", readable while
+     * docked with the market picture behind the screen): a solid panel in the middle of the page with a gold edge, a
+     * title in the game's Orbitron font and the message under it.
+     */
+    protected void notice(String title, String message) {
+        float w = Math.min(680f, width - 40f);
+        List<String> lines = noticeLines(message, w - 60f);
+        float lineH = 24f, h = 76f + lines.size() * lineH + 16f;
+        float x = (width - w) / 2f, y = Math.max(60f, (height - h) / 2f);
+        boxes.add(new Box(x, y, w, h, CARD, GOLD));
+        boxes.add(new Box(x + 4f, y + 4f, w - 8f, h - 8f, CARD, CARD_EDGE));
+        label(title, GOLD, x + 20f, y + 20f, w - 40f, 30f, Alignment.MID, Fonts.ORBITRON_24AABOLD);
+        // One label per line, so every line is centered (a wrapped label centers only its block).
+        for (int i = 0; i < lines.size(); i++) {
+            label(lines.get(i), Misc.getTextColor(), x + 30f, y + 64f + i * lineH, w - 60f, lineH, Alignment.MID,
+                    Fonts.INSIGNIA_LARGE);
+        }
+    }
+
+    /** The message cut into lines that fit the width in the notice font; one line when it cannot be measured. */
+    private static List<String> noticeLines(String message, float max) {
+        List<String> out = new ArrayList<>();
+        try {
+            StringBuilder line = new StringBuilder();
+            for (String word : message.split(" ")) {
+                String next = line.length() == 0 ? word : line + " " + word;
+                if (line.length() > 0 && Global.getSettings().computeStringWidth(next, Fonts.INSIGNIA_LARGE) > max) {
+                    out.add(line.toString());
+                    line = new StringBuilder(word);
+                } else {
+                    line = new StringBuilder(next);
+                }
+            }
+            if (line.length() > 0) out.add(line.toString());
+        } catch (Throwable t) {
+            out.clear();
+            out.add(message);
+        }
+        return out;
+    }
+
     /** A 16 by 10 picture, cropped from the middle to fit the box. */
     protected void picture(String path, float x, float y, float w, float h) {
         if (path != null) pics.add(new Pic(path, x, y, w, h, PICTURE_ASPECT));

@@ -337,16 +337,17 @@ public abstract class PropertyView extends Canvas {
     }
 
     /**
-     * "Matteo Zaniah - Hegemony" (Andrzej, 0.3.7: players new to the Sector may not know every faction's color,
-     * so the faction is named, in its own color).
+     * The tenant's name. 2.6.0 (the author: a long "Name - Faction" pushed the wealth off an applicant's row, "how about
+     * just having the name color, the color of the faction?"): no faction after it any more (0.3.7 named it); the name
+     * is drawn in the faction's color ({@link #factionColored}).
      */
     public static String nameAndFaction(landlordsector.Tenant t) {
-        return t.name + " - " + landlordsector.Tenants.factionName(t.factionId);
+        return t.name;
     }
 
-    /** Colors the faction part of a {@link #nameAndFaction} label in the faction's own color. */
+    /** Colors the tenant's name in a label in their faction's own color. */
     public static void factionColored(com.fs.starfarer.api.ui.LabelAPI label, landlordsector.Tenant t) {
-        label.setHighlight(landlordsector.Tenants.factionName(t.factionId));
+        label.setHighlight(t.name);
         label.setHighlightColors(landlordsector.Tenants.factionColor(t.factionId));
     }
 

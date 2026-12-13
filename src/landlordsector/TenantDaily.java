@@ -123,15 +123,19 @@ public class TenantDaily implements EveryFrameScript {
             Tenant a = it.next();
             if (Global.getSector().getClock().getElapsedDaysSince(a.since) > TenantRules.APPLICANT_DAYS) it.remove();
         }
-        if (!p.advertising || p.condemned || MarketRules.hostile(m)) return;
+        // 2.6.0 (the author: "Just make advertising on forever ... They will just appear"): every empty home you rent
+        // out gets applicants; only your own home doesn't.
+        if (p.playerHome || p.condemned || MarketRules.hostile(m)) return;
         if (p.applicants().size() >= TenantRules.MAX_APPLICANTS) return;
         PropertyStats st = p.stats();
         if (random.nextFloat() >= TenantRules.arrivalChance(st.marketMult, st.comfort, p.setting())) return;
-        float bad = p.hasService(landlordsector.data.Services.SCREENING) ? TenantRules.SCREENED_BAD_MULT : 1f;
-        // Only people who can pay for the home and would live in it answer the advert.
+        boolean screening = p.hasService(landlordsector.data.Services.SCREENING);
+        float bad = screening ? TenantRules.SCREENED_BAD_MULT : 1f;
+        // Only people who can pay for the home and would live in it answer the advert. 2.6.0: with the screening
+        // service you see all their traits.
         Tenant a = null;
         for (int i = 0; i < 6 && a == null; i++) {
-            Tenant c = Tenants.create(m.getFactionId(), m, bad, false, "advert", random, 0,
+            Tenant c = Tenants.create(m.getFactionId(), m, bad, screening, "advert", random, 0,
                     Tenants.fitBoost(p.features()), p.tier().index);
             if (TenantRules.fits(p.tier().index, p.setting(), c.wealth, c.homeShift())) a = c;
         }

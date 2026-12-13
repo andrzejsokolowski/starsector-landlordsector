@@ -313,6 +313,16 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   `uaf_eva_station_market`; `uaf_new_aurora` is no market. `homeMarket` tries every id before the names, so 2.5.0 put
   `bc_uaf` and `hh_new_auroria` on the fallback, Favonius Station. Both now list `uaf_eva_station_market` first
   (RulesCheck pins it). Check another mod's market ids in a test game before naming them.
+  2.6.0 (the author's notes after 2.5.0): headhunter cards show no wealth or trait icons (those are the tenants'), the
+  hire and search prices sit on the right, `Tips.headhunter` colors trait names. `Canvas.notice` is the centered, opaque
+  box for every empty page (one label per line so each line is centered; `computeStringWidth` wraps). Tenant names are
+  in the faction color (`PropertyView.nameAndFaction` is the name only, the faction is in the name's tooltip; replaces
+  the 0.3.7 "Name - Faction"). Applicants sort by `PropertyStats.withTenant(...).happiness`. Every empty rented-out home
+  gets applicants (`TenantDaily` ignores `Property.advertising`, kept in saves); no Advertising or Screen button;
+  hiring the Screening service sets `screened` on the waiting applicants and new ones arrive screened. Home list: name
+  white, colony in `hm.getFaction().getBaseUIColor()`. `Builders.color` colors company names. Headhunter portraits:
+  settings.json graphics `lls_headhunter_portraits` keyed by headhunter id (`Finders.portrait`, refreshed on load);
+  none painted yet. The Everything Shop 1.3.0 sells every `lls_` item on its Home Furnishings station.
 
 ## Known limits
 

@@ -253,8 +253,7 @@ public class ConstructionPage implements ManagePage {
 
         private void buildPlan(List<MarketAPI> colonies) {
             if (colonies.isEmpty()) {
-                text("You have no colony of size 3 or more to build on. Homes are built on your own colonies.",
-                        Misc.getGrayColor(), 10f, TOP + 10f, width - 20f);
+                notice("No colony to build on", "Homes are built on your own colonies of size 3 or more.");
                 return;
             }
             MarketAPI m = null;
@@ -611,8 +610,7 @@ public class ConstructionPage implements ManagePage {
          */
         private void buildAreas(List<MarketAPI> colonies) {
             if (colonies.isEmpty()) {
-                text("You have no colony of size 3 or more to build on. Area upgrades are built on your own colonies.",
-                        Misc.getGrayColor(), 10f, TOP + 10f, width - 20f);
+                notice("No colony to build on", "Area upgrades are built on your own colonies of size 3 or more.");
                 return;
             }
             MarketAPI m = null;
@@ -786,7 +784,7 @@ public class ConstructionPage implements ManagePage {
             title("Crew " + (crew + 1), x, y, 110f);
             boolean busy = !c.queue(crew).isEmpty();
             button("co:" + crew + ":-1", "<", x + 110f, y, 30f, BH, !busy && Builders.pool().size() > 1);
-            label(d.name, Misc.getHighlightColor(), x + 144f, y, 260f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
+            label(d.name, Builders.color(d), x + 144f, y, 260f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
             button("co:" + crew + ":1", ">", x + 408f, y, 30f, BH, !busy && Builders.pool().size() > 1);
             tip(x + 110f, y, 328f, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id), busy
                     ? "Change the company once this crew's queue is empty."
@@ -813,7 +811,8 @@ public class ConstructionPage implements ManagePage {
         private void companyRow(BuilderDefs.Def d, float x, float y, float w) {
             box(x, y, w, 60f);
             boolean hired = Builders.isHired(d.id);
-            text(d.name, hired ? Misc.getHighlightColor() : Misc.getTextColor(), x + 10f, y + 4f, w - 340f);
+            // 2.6.0: the name in its home faction's color (darker until hired).
+            text(d.name, Builders.color(d), x + 10f, y + 4f, w - 340f);
             text(d.perk, Misc.getGrayColor(), x + 10f, y + 22f, w - 340f);
             // 2.3.0: how far they have come with you.
             if (hired) text(Builds.loyaltyLine(d.id), Misc.getPositiveHighlightColor(), x + 10f, y + 40f, w - 340f);
@@ -840,8 +839,8 @@ public class ConstructionPage implements ManagePage {
             homes.sort((a, b) -> a.displayName().compareToIgnoreCase(b.displayName()));
             List<Block> out = new ArrayList<>();
             if (homes.isEmpty()) {
-                text("Nothing is for sale. Homes you build go up for sale when they are done, and you can put an empty"
-                        + " home on your colony up for sale from the Real estate page.", Misc.getGrayColor(), x, TOP, w);
+                notice("Nothing for sale", "Homes you build go up for sale when they are done. You can also put an"
+                        + " empty home on your colony up for sale from the Real estate page.");
                 return;
             }
             for (Property p : homes) out.add(new Block(56f, 4f, y -> saleRow(p, x, y, w)));

@@ -207,11 +207,16 @@ public final class Tips {
     public static List<String[]> service(landlordsector.data.Services.Def d) {
         List<String[]> out = houseTraitEffects(d.effects);
         if (out.size() == 1 && "No effect on its own.".equals(out.get(0)[0])) out.clear();
-        if (d.screening) add(out, "Applicants are half as likely to have bad traits", "+");
+        if (d.screening) {
+            add(out, "Applicants are half as likely to have bad traits", "+");
+            // 2.6.0 (the author: the screening service "need[s] to screen people by revealing their traits as well").
+            add(out, "You see every trait of every applicant", "+");
+        }
         if (d.cleans) add(out, "Cleans off graffiti and dirt every month", "+");
         if (d.repairs > 0f) add(out, "Repairs " + Math.round(d.repairs * 100f) + "% condition every month", "+");
         if (landlordsector.Manager.ID.equals(d.id)) {
-            add(out, "Advertises the home when it is empty and moves in the best applicant", "+");
+            // 2.6.0: every empty home advertises on its own now.
+            add(out, "Moves in the best applicant when the home is empty", "+");
             add(out, "Lowers the rent when the tenant is unhappy and raises it when they are happy, from Low to High",
                     "+");
         }
@@ -378,9 +383,15 @@ public final class Tips {
         if (d.wealthShift != 0) add(out, "Tenant wealth " + signed(d.wealthShift), d.wealthShift > 0 ? "+" : "-");
         if (d.badTraits < 1f) add(out, "Fewer bad traits (x" + round2(d.badTraits) + ")", "+");
         if (d.badTraits > 1f) add(out, "More bad traits (x" + round2(d.badTraits) + ")", "-");
+        // 2.6.0 (the author: "loyal 2 times as likely ... is not highlighted in green"): the trait's name in green when
+        // it is good, red when bad.
         for (java.util.Map.Entry<String, Float> e : d.traitBoost.entrySet()) {
             TenantTraits.Def t = TenantTraits.get(e.getKey());
-            if (t != null) add(out, t.name + " " + round2(e.getValue()) + " times as likely", null);
+            if (t == null) continue;
+            String times = round2(e.getValue()).replaceAll("\\.0$", "");
+            String color = Boolean.TRUE.equals(t.good) ? "+" : (Boolean.FALSE.equals(t.good) ? "-" : null);
+            String line = t.name + " " + times + " times as likely";
+            out.add(color == null ? new String[] {line, null} : new String[] {line, null, t.name, color});
         }
         return out;
     }

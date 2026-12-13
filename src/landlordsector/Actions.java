@@ -332,16 +332,6 @@ public final class Actions {
         return Pricing.rent(p.fullValue(), p.tier().rentShare, 1f, 1f, Settings.rentMult());
     }
 
-    public static void toggleAdvertising(Property p) {
-        if (p.playerHome) return;
-        p.advertising = !p.advertising;
-        p.addLog(p.advertising ? "Started advertising for tenants." : "Stopped advertising.");
-    }
-
-    public static void toggleScreening(Property p) {
-        toggleService(p, landlordsector.data.Services.SCREENING);
-    }
-
     /** Monthly price of a service on this home (0.6.0): a share of the Normal rent, at least the service's minimum. */
     public static float servicePrice(Property p, landlordsector.data.Services.Def d) {
         return landlordsector.data.Services.monthly(d, normalRent(p));
@@ -359,19 +349,11 @@ public final class Actions {
         }
         if (!landlordsector.data.Services.fits(d, p.tier().index, p.onStation())) return "Not for this home.";
         p.services().add(id);
+        // 2.6.0: the screening service shows the traits of the people already waiting too.
+        if (d.screening) for (Tenant a : p.applicants()) a.screened = true;
         p.addLog("Hired: " + d.name + ".", true, "Hired: " + d.name);
         return "Hired: " + d.name + " at " + p.displayName() + ", " + Misc.getDGSCredits(servicePrice(p, d))
                 + " a month.";
-    }
-
-    public static String screen(Property p, Tenant a) {
-        if (a.screened) return a.name + " is already screened.";
-        float fee = TenantRules.screeningFee(normalRent(p));
-        if (credits() < fee) return "Not enough credits to screen " + a.name + " (" + Misc.getDGSCredits(fee) + ").";
-        Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(fee);
-        p.spentTenants += fee;
-        a.screened = true;
-        return "Screened " + a.name + " for " + Misc.getDGSCredits(fee) + ".";
     }
 
     /** Why this tenant would not move into this home at its rent setting, or null when they would. */

@@ -193,7 +193,10 @@ public final class RuntimeCheck {
         }
         expect(!applicant.screened && applicant.isShown(0) && !applicant.isShown(1), "applicants show one trait until screened");
         expect(applicant.traits().size() >= 2 && applicant.name != null && !applicant.name.isEmpty(), "applicants have a name and traits");
-        expect(Actions.screen(home, applicant).startsWith("Screened") && applicant.isShown(1), "screening shows every trait");
+        // 2.6.0: screening is a service only, and it shows every trait of the applicants waiting and the next ones.
+        expect(Actions.toggleService(home, landlordsector.data.Services.SCREENING).startsWith("Hired")
+                && applicant.isShown(1), "the screening service shows every trait");
+        Actions.toggleService(home, landlordsector.data.Services.SCREENING);
         expect(Actions.moveIn(home, applicant).contains(" moved into ") && home.isRented() && home.applicants().isEmpty(),
                 "an applicant moves in");
         Tenant poor = Tenants.create("independent", b, 1f, true, "advert", days);
@@ -1058,11 +1061,11 @@ public final class RuntimeCheck {
         bad.traits().add(badId);
         bad.wealth = p.tier().index + 1;
         bad.since = now;
-        p.advertising = false;
         p.applicants().clear();
         p.applicants().add(bad);
         Manager.day(p);
-        expect(p.advertising && p.tenant == null && bad.screened, "the manager advertises, checks and waits");
+        // 2.6.0: homes always advertise, so the manager only checks and picks.
+        expect(p.tenant == null && bad.screened, "the manager checks and waits");
         Tenant good = Tenants.create("independent", mm, 1f, true, "advert", r);
         good.traits().clear();
         good.wealth = p.tier().index + 1;

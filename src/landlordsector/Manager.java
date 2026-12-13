@@ -36,10 +36,7 @@ public final class Manager {
     }
 
     private static void fill(Property p) {
-        if (!p.advertising) {
-            p.advertising = true;
-            p.addLog("Your tenant manager started advertising.");
-        }
+        // 2.6.0: homes always advertise, so the manager only picks.
         Tenant best = null;
         int bestBad = Integer.MAX_VALUE;
         boolean waited = false;

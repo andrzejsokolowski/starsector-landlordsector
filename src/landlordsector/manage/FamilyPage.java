@@ -130,8 +130,8 @@ public class FamilyPage implements ManagePage {
             text(message, messageColor, 10f, 74f, width - 20f);
             bar = false;
             if (homes.isEmpty()) {
-                text("You don't live in any of your homes. Move into one on the Real estate page.", Misc.getGrayColor(),
-                        10f, TOP + 10f, width - 20f);
+                // 2.6.0: a centered notice, as on the other pages.
+                notice("No home of your own", "You don't live in any of your homes. Move into one on the Real estate page.");
                 return;
             }
             Property p = find(selectedHome);

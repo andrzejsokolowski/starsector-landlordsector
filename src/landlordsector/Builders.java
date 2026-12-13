@@ -187,6 +187,21 @@ public final class Builders {
         return "Hire on " + m.getName() + " for " + Misc.getDGSCredits(d.hire);
     }
 
+    /**
+     * 2.6.0 (the author: "Halcyon Habitats can be in light blue, Sindrian Housing Directorate can be on purple ..."):
+     * the company's name color, its home world's faction color; the plain highlight for the local builders or when
+     * the world is not in this game.
+     */
+    public static java.awt.Color color(BuilderDefs.Def d) {
+        try {
+            MarketAPI m = d == null || d.isLocal() ? null : homeMarket(d);
+            if (m != null && m.getFaction() != null) return m.getFaction().getBaseUIColor();
+        } catch (Throwable ignored) {
+            // A stand-in market: the plain color.
+        }
+        return Misc.getHighlightColor();
+    }
+
     // ---- 2.5.0: companies hired through another mod's person ----
 
     /** The person you ask to hire this company (Sephira Conclave's Berrec Lamarre), or null. */
