@@ -17,6 +17,24 @@
 			"teen_2": "graphics/landlordsector/portraits/kids/teen_2.png",
 			"teen_3": "graphics/landlordsector/portraits/kids/teen_3.png",
 			"teen_4": "graphics/landlordsector/portraits/kids/teen_4.png"
+		},
+		"lls_headhunter_portraits": {
+			"hh_chicomoztoc": "graphics/landlordsector/portraits/headhunters/hh_chicomoztoc.png",
+			"hh_volturn": "graphics/landlordsector/portraits/headhunters/hh_volturn.png",
+			"hh_sindria": "graphics/landlordsector/portraits/headhunters/hh_sindria.png",
+			"hh_kantas_den": "graphics/landlordsector/portraits/headhunters/hh_kantas_den.png",
+			"hh_new_auroria": "graphics/landlordsector/portraits/headhunters/hh_new_auroria.png",
+			"hh_eochu_bres": "graphics/landlordsector/portraits/headhunters/hh_eochu_bres.png",
+			"hh_mairaath": "graphics/landlordsector/portraits/headhunters/hh_mairaath.png",
+			"hh_port_tse": "graphics/landlordsector/portraits/headhunters/hh_port_tse.png",
+			"hh_kazeron": "graphics/landlordsector/portraits/headhunters/hh_kazeron.png",
+			"hh_gilead": "graphics/landlordsector/portraits/headhunters/hh_gilead.png",
+			"hh_jangala": "graphics/landlordsector/portraits/headhunters/hh_jangala.png",
+			"hh_phase_lab": "graphics/landlordsector/portraits/headhunters/hh_phase_lab.png",
+			"hh_sephira": "graphics/landlordsector/portraits/headhunters/hh_sephira.png",
+			"hh_imperium": "graphics/landlordsector/portraits/headhunters/hh_imperium.png",
+			"hh_tahlan": "graphics/landlordsector/portraits/headhunters/hh_tahlan.png",
+			"hh_diable": "graphics/landlordsector/portraits/headhunters/hh_diable.png"
 		}
 	}
 }

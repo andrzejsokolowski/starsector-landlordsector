@@ -44,6 +44,12 @@ public abstract class Canvas implements CustomUIPanelPlugin {
 
     public static final Color BG = new Color(0, 0, 0, 235);
     public static final Color CARD = new Color(0, 0, 0, 215);
+    /** 2.11.0: the backing of a whole Manage page, dark enough that a docked market's picture can't wash out text. */
+    public static final Color PAGE = new Color(0, 0, 0, 225);
+    /** 2.11.0: names of rows and fields ("Value", "Comfort", "Traits"): the game's text colour, never gray. */
+    public static Color fieldName() {
+        return Misc.getTextColor();
+    }
     /** The empty part of a bar. */
     public static final Color TROUGH = new Color(16, 16, 16, 255);
 
@@ -624,8 +630,13 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         return b;
     }
 
-    /** The background under everything, in panel coordinates. */
+    /**
+     * The background under everything, in panel coordinates. 2.11.0 (the author: docked at a market, the Real estate
+     * text "is gray and it should be white ... and it should be on the background"): the Manage pages sit on a dark
+     * backing so the market's picture behind the Manage screen no longer shows through the text.
+     */
     protected void drawBackground(float alpha) {
+        quad(0f, 0f, width, height, PAGE, alpha);
     }
 
     // ---- Building ----

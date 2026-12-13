@@ -367,6 +367,14 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   finds and the family's purchases; gifts skip every shared furniture piece. `HomeFurniture.itemOf`, `Property.furnitureValue`
   and the Furniture tab icons use the def's item id. RulesCheck reads `../From Zero/data/config/oddisz_commons/furniture.csv`
   when it is there and fails on a row naming a piece From Zero does not have.
+  2.11.0 (the author: docked at a market the Real estate text "is gray and it should be white ... and it should be on
+  the background"): `Canvas.drawBackground` fills every Manage page with `Canvas.PAGE` (near black), so a docked
+  market's picture no longer shows through; the buy screen keeps its own. Names of rows and fields use
+  `Canvas.fieldName()` (the game's text colour); "nothing here" lines ("0 built", "None yet.") and upgrades that do
+  nothing in a home stay gray. Headhunter portraits: 16 drawn in the Gemini app the way From Zero 0.8.2 drew its
+  foremen (six vanilla portraits blown up as the reference, one chat), `tools/art-maker/headhunter_portraits.py`
+  (prompts, `build` crops 84% to frame the face like vanilla and shrinks to 128x128 into
+  `graphics/landlordsector/portraits/headhunters/`, masters in art-source, settings.json `lls_headhunter_portraits`).
 
 ## Known limits
 

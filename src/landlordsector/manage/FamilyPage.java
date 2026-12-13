@@ -231,14 +231,14 @@ public class FamilyPage implements ManagePage {
                     : "Last visited " + Family.lastVisited(t) + ".", Misc.getTextColor(), tx, y + 46f, tw);
             traitRow(tenantTraits(t), tx, y + 68f, 24f, tw);
             PropertyStats st = p.stats();
-            text("Happiness", Misc.getGrayColor(), rx, y + 8f, 90f);
+            text("Happiness", fieldName(), rx, y + 8f, 90f);
             Color happy = st.happiness >= 50f ? Misc.getPositiveHighlightColor()
                     : (st.happiness >= 25f ? Misc.getHighlightColor() : Misc.getNegativeHighlightColor());
             bar(rx + 96f, y + 13f, 110f, 10f, st.happiness / 100f, happy);
             label(String.valueOf(Math.round(st.happiness)), Misc.getTextColor(), rx + 210f, y + 8f, 34f, 18f,
                     Alignment.RMID, Fonts.DEFAULT_SMALL);
             tipColored(rx, y + 8f, 244f, 20f, "Happiness: " + Math.round(st.happiness), st.happinessLines);
-            text("Health", Misc.getGrayColor(), rx, y + 30f, 90f);
+            text("Health", fieldName(), rx, y + 30f, 90f);
             Color healthy = st.health >= landlordsector.data.Levels.sickBelow() ? Misc.getPositiveHighlightColor()
                     : (st.health >= landlordsector.data.Levels.treatmentBelow() ? Misc.getHighlightColor()
                             : Misc.getNegativeHighlightColor());

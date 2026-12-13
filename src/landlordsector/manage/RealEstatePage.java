@@ -412,13 +412,13 @@ public class RealEstatePage implements ManagePage {
             if (chosen.forSale) {
                 landlordsector.data.BuildTable.Option price = landlordsector.data.BuildTable.price(chosen.salePrice);
                 java.util.List<landlordsector.data.BuildTable.Option> all = landlordsector.data.BuildTable.prices();
-                label("Price", Misc.getGrayColor(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
+                label("Price", fieldName(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
                 button("pricedown:" + chosen.id, "<", rx + 50f, cy, 30f, 28f, all.indexOf(price) > 0);
                 label(price.name, Misc.getHighlightColor(), rx + 84f, cy, 90f, 28f, Alignment.MID, Fonts.DEFAULT_SMALL);
                 button("priceup:" + chosen.id, ">", rx + 178f, cy, 30f, 28f, all.indexOf(price) < all.size() - 1);
                 tip(rx, cy, 210f, 28f, "Price", priceTip());
             } else if (!chosen.playerHome) {
-                label("Rent", Misc.getGrayColor(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
+                label("Rent", fieldName(), rx, cy, 50f, 28f, Alignment.LMID, Fonts.DEFAULT_SMALL);
                 button("lower:" + chosen.id, "<", rx + 50f, cy, 30f, 28f, set != RentSetting.FREE);
                 label(set.label, Misc.getHighlightColor(), rx + 84f, cy, 90f, 28f, Alignment.MID, Fonts.DEFAULT_SMALL);
                 button("higher:" + chosen.id, ">", rx + 178f, cy, 30f, 28f, set != RentSetting.GREEDY);
@@ -511,7 +511,7 @@ public class RealEstatePage implements ManagePage {
                 float ny = tenantCard(p.tenant, p, rx, y0, cw);
                 float months = Global.getSector().getClock().getElapsedDaysSince(p.tenant.since) / 30f;
                 text("Living here " + Math.max(0, Math.round(months)) + (Math.round(months) == 1 ? " month. " : " months. ")
-                        + landlordsector.Leases.cardLine(p.tenant), Misc.getGrayColor(), rx, ny + 4f, cw);
+                        + landlordsector.Leases.cardLine(p.tenant), fieldName(), rx, ny + 4f, cw);
                 if (isTyping("nick:" + p.id)) {
                     nicknameBox(rx, ny + 30f, cw);
                     return;
@@ -538,7 +538,7 @@ public class RealEstatePage implements ManagePage {
             // Screening buttons here. People apply to every empty home you rent out.
             int pool = Portfolio.get().tenantPool().size();
             text(pool > 0 ? pool + (pool == 1 ? " tenant waits" : " tenants wait") + " in your tenant pool." : "",
-                    Misc.getGrayColor(), rx, y0 + 36f, cw);
+                    fieldName(), rx, y0 + 36f, cw);
             declareButton(p, rx, y0);
             leaseButton(p, rx + 210f, y0, "Lease: ");
 
@@ -832,7 +832,7 @@ public class RealEstatePage implements ManagePage {
                 if (d != null) total += Actions.servicePrice(p, d);
             }
             text(p.services().isEmpty() ? "No services hired." : "Hired services cost " + Misc.getDGSCredits(total)
-                    + " a month.", Misc.getGrayColor(), rx, y, cw);
+                    + " a month.", p.services().isEmpty() ? Misc.getGrayColor() : fieldName(), rx, y, cw);
             y += 28f;
             for (landlordsector.data.Services.Def d : landlordsector.data.Services.all()) {
                 if (!landlordsector.data.Services.fits(d, p.tier().index, p.onStation())) continue;
@@ -841,7 +841,7 @@ public class RealEstatePage implements ManagePage {
                 float price = Actions.servicePrice(p, d);
                 text(d.name, traitColor(on ? Boolean.TRUE : null), rx, y + 5f, cw - 420f);
                 tipColored(rx, y + 5f, Math.min(cw - 420f, 260f), 18f, d.name, landlordsector.ui.Tips.service(d));
-                text(Misc.getDGSCredits(price) + " a month", Misc.getGrayColor(), rx + cw - 400f, y + 5f, 180f);
+                text(Misc.getDGSCredits(price) + " a month", fieldName(), rx + cw - 400f, y + 5f, 180f);
                 Btn b = button("service:" + p.id + ":" + d.id, on ? "Cancel" : "Hire", rx + cw - 200f, y, 200f, 26f,
                         true);
                 b.select(on);

@@ -1,3 +1,8 @@
+Version 2.11.0 (2026-12-13)
+- The Real estate, Family and Construction pages sit on a dark backing, so their text stays readable when you open them while docked at a market
+- Field names on the home sheet and the Tenants, Furniture, Upgrades and Services tabs (Value, Rent, Comfort, Traits, prices and so on) are white instead of gray
+- Every headhunter has a portrait of their own, drawn in the style of the game's portraits
+
 Version 2.10.0 (2026-12-13)
 - From Zero's furniture works in your homes too: its beds, pets, plants, rugs, lamps, games and more have home effects, show on the Furniture tab and say what they do "In a home" in their tooltip
 - Ship-only From Zero pieces (cryo bunk, squadron pennant, fuel still, flight simulator, captain's logbook, chart table) do nothing in a home and stay off the Furniture tab

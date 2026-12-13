@@ -298,16 +298,16 @@ public abstract class PropertyView extends Canvas {
         factionColored(title(head, tx, y, tw), t);
         String letter = landlordsector.TenantRules.wealthLetter(t.wealth);
         String wl = landlordsector.PropertyStats.graded("Wealth", letter);
-        com.fs.starfarer.api.ui.LabelAPI o = text(wl, Misc.getGrayColor(), tx, y + 28f, tw);
+        com.fs.starfarer.api.ui.LabelAPI o = text(wl, fieldName(), tx, y + 28f, tw);
         o.setHighlight("[" + letter + "]");
         o.setHighlightColors(Misc.getHighlightColor());
         tip(tx, y + 28f, Math.max(80f, o.computeTextWidth(wl) + 8f), 18f, wl, Tips.wealth(t.wealth, t.homeShift()));
-        text("Traits", Misc.getGrayColor(), tx, y + 48f, 60f);
+        text("Traits", fieldName(), tx, y + 48f, 60f);
         traitRow(tenantTraits(t), tx + 60f, y + 46f, 36f, tw - 60f);
         float ny = y + size + 8f;
         if (home != null) {
             landlordsector.PropertyStats st = landlordsector.PropertyStats.withTenant(home, t);
-            text("Happiness there", Misc.getGrayColor(), x, ny, 120f);
+            text("Happiness there", fieldName(), x, ny, 120f);
             Color happy = st.happiness >= 50f ? Misc.getPositiveHighlightColor()
                     : (st.happiness >= 25f ? Misc.getHighlightColor() : Misc.getNegativeHighlightColor());
             bar(x + 120f, ny + 5f, 110f, 10f, st.happiness / 100f, happy);
@@ -315,7 +315,7 @@ public abstract class PropertyView extends Canvas {
             tipColored(x, ny, 280f, ROW, "Happiness there: " + Math.round(st.happiness), visibleLines(t,
                     st.happinessLines));
             ny += ROW;
-            text("Health there", Misc.getGrayColor(), x, ny, 120f);
+            text("Health there", fieldName(), x, ny, 120f);
             Color healthy = st.health >= landlordsector.data.Levels.sickBelow() ? Misc.getPositiveHighlightColor()
                     : (st.health >= landlordsector.data.Levels.treatmentBelow() ? Misc.getHighlightColor()
                             : Misc.getNegativeHighlightColor());
@@ -600,7 +600,7 @@ public abstract class PropertyView extends Canvas {
         row("Value", s.valueLine, Misc.getHighlightColor(), lx, r, vw);
         if (s.valueLines != null) tipColored(lx, r, 260f, ROW, "Value", valueWithLocation(s));
         row("Rent", s.rentLine, Misc.getTextColor(), lx, r + ROW, vw);
-        text("Condition", Misc.getGrayColor(), lx, r + 2 * ROW, 120f);
+        text("Condition", fieldName(), lx, r + 2 * ROW, 120f);
         Color cond = s.condition < 0.35f ? Misc.getNegativeHighlightColor() : Misc.getPositiveHighlightColor();
         bar(lx + 120f, r + 2 * ROW + 5f, 110f, 10f, s.condition, cond);
         text(Math.round(s.condition * 100f) + "%", lx + 238f, r + 2 * ROW, 90f);
@@ -649,8 +649,8 @@ public abstract class PropertyView extends Canvas {
         // icons now, with the same tooltips.
         float er = r + 4 * ROW;
         float rowW = vw;
-        // 0.7.2 (Andrzej): the row shows in gray with 0 when nothing is built, like Furniture.
-        text("Upgrades", Misc.getGrayColor(), lx, er, 120f);
+        // 0.7.2 (the author): "0 built" in gray when nothing is built, like Furniture (2.11.0: the name is white).
+        text("Upgrades", fieldName(), lx, er, 120f);
         if (s.upgrades.isEmpty()) {
             text("0 built", Misc.getGrayColor(), lx + 120f, er, rowW);
         } else {
@@ -662,7 +662,7 @@ public abstract class PropertyView extends Canvas {
         }
         er += ROW;
         if (s.furnitureSlots > 0) {
-            text("Furniture", Misc.getGrayColor(), lx, er, 120f);
+            text("Furniture", fieldName(), lx, er, 120f);
             if (s.furniture.isEmpty()) {
                 text("0 of " + s.furnitureSlots + " slots", Misc.getGrayColor(), lx + 120f, er, rowW);
             } else {
@@ -706,12 +706,12 @@ public abstract class PropertyView extends Canvas {
     }
 
     private void row(String name, String value, Color color, float x, float y, float valueW) {
-        text(name, Misc.getGrayColor(), x, y, 120f);
+        text(name, fieldName(), x, y, 120f);
         text(value, color, x + 120f, y, Math.max(80f, valueW));
     }
 
     private void stat(String name, float value, Color color, float x, float y) {
-        text(name, Misc.getGrayColor(), x, y, 120f);
+        text(name, fieldName(), x, y, 120f);
         bar(x + 120f, y + 5f, 110f, 10f, value / 100f, color);
         text(String.valueOf(Math.round(value)), x + 238f, y, 40f);
     }

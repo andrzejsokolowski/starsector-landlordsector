@@ -284,7 +284,7 @@ public class ConstructionPage implements ManagePage {
             int rows = (pool.size() + perRow - 1) / perRow;
             out.add(new Block(20f + rows * (BH + 4f), 8f, y -> {
                 float px = scrollX0;
-                text("Builder", Misc.getGrayColor(), px, y, w);
+                text("Builder", fieldName(), px, y, w);
                 float hw = perRow == 2 ? (w - 4f) / 2f : w;
                 for (int i = 0; i < pool.size(); i++) {
                     BuilderDefs.Def d = pool.get(i);
@@ -303,7 +303,7 @@ public class ConstructionPage implements ManagePage {
             List<Tier> tiers = TierTable.all();
             out.add(new Block(20f + grid(tiers.size()), 8f, y -> {
                 float px = scrollX0;
-                text("Size", Misc.getGrayColor(), px, y, w);
+                text("Size", fieldName(), px, y, w);
                 for (int i = 0; i < tiers.size(); i++) {
                     Tier ti = tiers.get(i);
                     boolean ok = m.getSize() >= ti.minSize;
@@ -321,7 +321,7 @@ public class ConstructionPage implements ManagePage {
             List<String> nbs = Builds.neighbors(m);
             out.add(new Block(20f + grid(nbs.size()), 8f, y -> {
                 float px = scrollX0;
-                text("Next to", Misc.getGrayColor(), px, y, w);
+                text("Next to", fieldName(), px, y, w);
                 for (int i = 0; i < nbs.size(); i++) {
                     String id = nbs.get(i);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
@@ -337,7 +337,7 @@ public class ConstructionPage implements ManagePage {
             List<BuildTable.Option> finishes = BuildTable.finishes();
             out.add(new Block(20f + grid(finishes.size()), 8f, y -> {
                 float px = scrollX0;
-                text("Finish", Misc.getGrayColor(), px, y, w);
+                text("Finish", fieldName(), px, y, w);
                 for (int i = 0; i < finishes.size(); i++) {
                     BuildTable.Option o = finishes.get(i);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
@@ -349,7 +349,7 @@ public class ConstructionPage implements ManagePage {
             // Price.
             out.add(new Block(BH + 20f, 8f, y -> {
                 float px = scrollX0;
-                text("Price", Misc.getGrayColor(), px, y, w);
+                text("Price", fieldName(), px, y, w);
                 BuildTable.Option price = BuildTable.price(plan.salePrice);
                 List<BuildTable.Option> all = BuildTable.prices();
                 button("pricedown", "<", px, y + 20f, 30f, BH, all.indexOf(price) > 0);
@@ -821,7 +821,7 @@ public class ConstructionPage implements ManagePage {
                                 : Misc.getNegativeHighlightColor(), x + 10f, y + 30f, w - 560f);
             }
             float dx = x + w - 540f;
-            text("Desirability", Misc.getGrayColor(), dx, y + 6f, 110f);
+            text("Desirability", fieldName(), dx, y + 6f, 110f);
             bar(dx, y + 32f, 100f, 10f, d.score / 100f, desireColor(d.score));
             text(String.valueOf(Math.round(d.score)), Misc.getTextColor(), dx + 106f, y + 26f, 40f);
             tipColored(dx, y + 6f, 150f, 44f, "Desirability " + Math.round(d.score), d.lines);
