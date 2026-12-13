@@ -35,8 +35,6 @@ public class FamilyPage implements ManagePage {
     private static String showHome;
 
     private String selectedHome;
-    /** Blocks of the middle column scrolled out of sight. */
-    private int skip;
     private String message = "";
     private Color messageColor = Misc.getTextColor();
 
@@ -64,7 +62,6 @@ public class FamilyPage implements ManagePage {
         if (showHome != null) {
             selectedHome = showHome;
             showHome = null;
-            skip = 0;
         }
         message = "";
         View view = new View(width, height);
@@ -95,22 +92,7 @@ public class FamilyPage implements ManagePage {
         private static final float TOP = 96f;
         private static final float BLOCKS_TOP = 130f;
 
-        /** One piece of the middle column: its height, the gap after it and how it draws at a y. */
-        private final class Block {
-            final float h, gap;
-            final java.util.function.Consumer<Float> draw;
-
-            Block(float h, float gap, java.util.function.Consumer<Float> draw) {
-                this.h = h;
-                this.gap = gap;
-                this.draw = draw;
-            }
-        }
-
         private float midX, midW;
-        /** The scroll bar: shown when something is out of sight. */
-        private boolean bar;
-        private float barX, barTop, barH, thumbY, thumbH;
 
         View(float width, float height) {
             super(width, height);
@@ -128,7 +110,6 @@ public class FamilyPage implements ManagePage {
                         width - 20f);
             }
             text(message, messageColor, 10f, 74f, width - 20f);
-            bar = false;
             if (homes.isEmpty()) {
                 // 2.6.0: a centered notice, as on the other pages.
                 notice("No home of your own", "You don't live in any of your homes. Move into one on the Real estate page.");
@@ -141,7 +122,7 @@ public class FamilyPage implements ManagePage {
             homeList(homes, p);
             float eventsW = Math.max(240f, Math.min(360f, Math.round(width * 0.26f)));
             float eventsX = width - 8f - eventsW;
-            title("Events", eventsX, TOP, eventsW);
+            heading("Events", eventsX, TOP, eventsW);
             homeLog(p, eventsX, TOP + 30f, eventsW);
 
             midX = 8f + LIST_W + 16f;
@@ -202,14 +183,14 @@ public class FamilyPage implements ManagePage {
             List<Block> out = new ArrayList<>();
             Tenant t = p.partner();
             if (t != null) {
-                out.add(new Block(30f, 0f, y -> title("Your " + Family.noun(t), midX, y, midW)));
+                out.add(new Block(30f, 0f, y -> heading("Your " + Family.noun(t), midX, y, midW)));
                 List<Object[]> lines = childLines(p, t);
                 out.add(new Block(PARTNER_H + (lines.isEmpty() ? 0f : lines.size() * 18f + 4f), 20f,
                         y -> partnerCard(p, t, lines, midX, y, midW)));
             } else if (p.playerHome) {
                 List<PersonAPI> people = Family.candidates();
                 out.add(new Block(30f, 0f, y -> {
-                    title("Propose", midX, y, 200f);
+                    heading("Propose", midX, y, 200f);
                     label(people.size() + " in your service", Misc.getGrayColor(), midX + midW - 360f, y + 4f, 360f,
                             18f, Alignment.RMID, Fonts.DEFAULT_SMALL);
                 }));
@@ -223,64 +204,15 @@ public class FamilyPage implements ManagePage {
                 }
             }
             if (!p.children().isEmpty()) {
-                out.add(new Block(30f, 0f, y -> title("Kids", midX, y, midW)));
+                out.add(new Block(30f, 0f, y -> heading("Kids", midX, y, midW)));
                 for (Child c : p.children()) out.add(new Block(KID_H, 4f, y -> kidRow(p, c, midX, y, midW)));
             }
             return out;
         }
 
-        /** Draws the blocks from the scroll position while they fit, and works out the scroll bar. */
+        /** 2.8.0: the middle column scrolls smoothly in the game's scroller. */
         private void layOut(List<Block> blocks, float top, float bottom) {
-            float room = bottom - top;
-            int maxSkip = blocks.size();
-            float tail = 0f;
-            for (int i = blocks.size() - 1; i >= 0; i--) {
-                tail += blocks.get(i).h + blocks.get(i).gap;
-                if (tail - blocks.get(i).gap > room) break;
-                maxSkip = i;
-            }
-            if (blocks.isEmpty()) maxSkip = 0;
-            skip = Math.max(0, Math.min(skip, maxSkip));
-            float total = 0f, hidden = 0f, shown = 0f;
-            for (int i = 0; i < blocks.size(); i++) {
-                total += blocks.get(i).h + blocks.get(i).gap;
-                if (i < skip) hidden += blocks.get(i).h + blocks.get(i).gap;
-            }
-            float y = top;
-            boolean cut = false;
-            for (int i = skip; i < blocks.size(); i++) {
-                Block b = blocks.get(i);
-                if (y + b.h > bottom) {
-                    cut = true;
-                    break;
-                }
-                b.draw.accept(y);
-                shown += b.h + b.gap;
-                y += b.h + b.gap;
-            }
-            bar = skip > 0 || cut;
-            if (!bar || total <= 0f) return;
-            barX = midX + midW + 8f;
-            barTop = top;
-            barH = room;
-            thumbH = Math.min(barH, Math.max(16f, barH * shown / total));
-            thumbY = Math.min(barTop + barH - thumbH, barTop + barH * hidden / total);
-        }
-
-        @Override
-        protected boolean onScroll(int dir, float x, float y) {
-            if (!bar || x < midX || x > midX + midW + 16f || y < BLOCKS_TOP || y > height - 48f) return false;
-            skip -= dir;
-            rebuild();
-            return true;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            super.renderBelow(alphaMult);
-            if (!bar) return;
-            quad(barX, barTop, 4f, barH, Misc.getDarkPlayerColor(), 0.4f * alphaMult);
-            quad(barX, thumbY, 4f, thumbH, Misc.getBasePlayerColor(), 0.8f * alphaMult);
+            scrollColumn("family", blocks, midX, midW, top, bottom);
         }
 
         private static final float PARTNER_H = 102f;
@@ -487,7 +419,7 @@ public class FamilyPage implements ManagePage {
             switch (parts[0]) {
                 case "home":
                     selectedHome = parts[1];
-                    skip = 0;
+                    resetScroll("family");
                     message = "";
                     break;
                 case "moveout":

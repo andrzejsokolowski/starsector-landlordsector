@@ -1,3 +1,8 @@
+Version 2.8.0 (2026-12-13)
+- Every Landlordsector screen takes the game's own look: your faction's colours, the game's buttons, tab rows and section headings, and the game's hover tooltips. What each button does is unchanged
+- Long lists scroll smoothly with the game's scroll bar: applicants and the tenant pool, headhunters, the Build plan, the Upgrades tab's build list, companies, homes for sale and the Family page
+- Fits smaller screens: on the Build tab the plan column narrows and the reason a home can't be ordered shows under the Order button, and the Upgrades tab no longer hides upgrades that don't fit
+
 Version 2.7.0 (2026-12-13)
 - No more build crews: every building company you hire works for you at the same time, each building one thing at a time. The local builders build one thing at a time on each of your colonies
 - The Build tab starts with a Builder pick, showing every company that works for you; the Areas tab has arrows to pick the company. The Crews tab is now Companies, with what each company is building

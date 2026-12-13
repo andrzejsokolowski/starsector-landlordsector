@@ -2,7 +2,9 @@ package landlordsector.ui;
 
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -13,47 +15,96 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.input.InputEventAPI;
 import com.fs.starfarer.api.ui.Alignment;
+import com.fs.starfarer.api.ui.ButtonAPI;
 import com.fs.starfarer.api.ui.CustomPanelAPI;
+import com.fs.starfarer.api.ui.CutStyle;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.ui.LabelAPI;
 import com.fs.starfarer.api.ui.PositionAPI;
+import com.fs.starfarer.api.ui.ScrollPanelAPI;
+import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.ui.UIComponentAPI;
 import com.fs.starfarer.api.util.Misc;
 
 /**
- * A panel that draws and hit-tests its own buttons. Buttons made from tooltips inside custom panels can
- * look right and still never report a click (Gambling Den 0.1.0), so every control here is a rectangle
- * this class draws, with a label on top, and clicks are read from the mouse in {@link #advance}.
+ * A page of Landlordsector's UI. {@link #build} lays out labels, buttons, boxes, pictures, bars and hover tooltips at
+ * coordinates from the panel's top left, y growing downwards; boxes, pictures and bars are drawn under the rest.
  *
- * <p>Coordinates passed in are from the panel's top left, y growing downwards. {@link #build} lays out
- * labels, buttons, boxes, pictures and bars; they are drawn in that order under the labels.
+ * <p>2.8.0 UI pass (the author, 2026-12-13, after Kaysaar's UI guide: "mostly the LOOK is what I want, not the
+ * behavior as much"): the game's look. Panels are near black, frames take the player's own colours (they follow the
+ * player's faction colours), part titles are the game's section headings, every button is the game's button, hover
+ * tooltips are the game's own and long columns scroll smoothly with the game's scroll bar. What is clickable and what
+ * a click does stay the same. Claude Information "UI: Kaysaar's guide and the vanilla look" has the rules.
+ *
+ * <p>Until 2.7.0 this class drew and hit-tested its own buttons and tooltips (buttons in a custom panel did not take
+ * clicks in Gambling Den 0.1.0). The game's buttons take clicks when the element holding them covers its panel from
+ * the top left corner, as OddiszCommons' Manage tabs do, so every set of buttons sits on one such element.
  */
 public abstract class Canvas implements CustomUIPanelPlugin {
 
-    public static final Color BG = new Color(10, 14, 22, 235);
-    public static final Color CARD = new Color(22, 30, 44, 255);
-    public static final Color CARD_EDGE = new Color(70, 84, 110, 255);
-    public static final Color BTN = new Color(30, 44, 66, 255);
-    public static final Color BTN_HOVER = new Color(46, 66, 98, 255);
-    public static final Color BTN_SELECTED = new Color(70, 62, 30, 255);
-    public static final Color BTN_OFF = new Color(26, 28, 34, 255);
-    public static final Color GOLD = new Color(200, 170, 80, 255);
+    public static final Color BG = new Color(0, 0, 0, 235);
+    public static final Color CARD = new Color(0, 0, 0, 215);
+    /** The empty part of a bar. */
+    public static final Color TROUGH = new Color(16, 16, 16, 255);
 
-    /** A control this panel draws itself. */
+    /** Frames: the player's dark colour. */
+    public static Color edge() {
+        return Misc.getDarkPlayerColor();
+    }
+
+    /** Page titles and the drop-zone frame: the player's base colour. */
+    public static Color accent() {
+        return Misc.getBasePlayerColor();
+    }
+
+    /** What a button is: an action, a tab in a row of tabs, or a clickable area with labels on it. */
+    protected enum Kind { ACTION, TAB, AREA }
+
+    /**
+     * A button. Laid out during build and made into the game's own button after it: tabs are cut-corner tab buttons,
+     * buttons given a selected state (picks) are the game's area checkboxes, the rest the game's buttons. Clicks come
+     * back through {@link #buttonPressed}.
+     */
     protected static final class Btn {
         public final Object action;
         public final float x, y, w, h;
         public boolean enabled = true;
-        public boolean selected;
-        public boolean hovered;
-        public LabelAPI label;
+        final String caption;
+        final Kind kind;
+        private boolean selected;
+        private boolean pick;
+        ButtonAPI api;
 
-        Btn(Object action, float x, float y, float w, float h) {
+        Btn(Object action, String caption, Kind kind, float x, float y, float w, float h) {
             this.action = action;
+            this.caption = caption;
+            this.kind = kind;
             this.x = x;
             this.y = y;
             this.w = w;
             this.h = h;
+        }
+
+        /** Marks this button as one of a set of picks (it stays checked while chosen). */
+        public void select(boolean on) {
+            selected = on;
+            pick = true;
+        }
+
+        public boolean isSelected() {
+            return selected;
+        }
+    }
+
+    /** One piece of a scrolling column: its height, the gap after it and how it draws at a y. */
+    protected static final class Block {
+        final float h, gap;
+        final java.util.function.Consumer<Float> draw;
+
+        public Block(float h, float gap, java.util.function.Consumer<Float> draw) {
+            this.h = h;
+            this.gap = gap;
+            this.draw = draw;
         }
     }
 
@@ -99,16 +150,6 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         }
     }
 
-    protected CustomPanelAPI panel;
-    protected PositionAPI p;
-    protected final float width;
-    protected final float height;
-    private final List<Btn> buttons = new ArrayList<>();
-    private final List<UIComponentAPI> components = new ArrayList<>();
-    private final List<Box> boxes = new ArrayList<>();
-    private final List<Pic> pics = new ArrayList<>();
-    private final List<Bar> bars = new ArrayList<>();
-
     /** A hover area and what its tooltip says. */
     private static final class Tip {
         final float x, y, w, h;
@@ -122,6 +163,44 @@ public abstract class Canvas implements CustomUIPanelPlugin {
             this.h = h;
             this.title = title;
             this.lines = lines;
+        }
+    }
+
+    /**
+     * 2.8.0: where build calls go: the page itself, or a scrolling column ({@link #scrollColumn}), which is a panel of
+     * its own inside the game's scroller. Coordinates kept here are the sink's own; ox and oy are the sink's top left in
+     * page coordinates as if nothing were scrolled.
+     */
+    private final class Sink {
+        final CustomPanelAPI panel;
+        final float ox, oy, w, h;
+        final List<Btn> buttons = new ArrayList<>();
+        final List<UIComponentAPI> components = new ArrayList<>();
+        final List<Box> boxes = new ArrayList<>();
+        final List<Pic> pics = new ArrayList<>();
+        final List<Bar> bars = new ArrayList<>();
+        final List<Tip> tips = new ArrayList<>();
+        PositionAPI pos;
+        /** A column only: the scroller showing it, and its key for keeping the scroll position. */
+        TooltipMakerAPI viewport;
+        CustomPanelAPI box;
+        String key;
+
+        Sink(CustomPanelAPI panel, float ox, float oy, float w, float h) {
+            this.panel = panel;
+            this.ox = ox;
+            this.oy = oy;
+            this.w = w;
+            this.h = h;
+        }
+
+        void clear() {
+            buttons.clear();
+            components.clear();
+            boxes.clear();
+            pics.clear();
+            bars.clear();
+            tips.clear();
         }
     }
 
@@ -145,15 +224,25 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         }
     }
 
+    protected CustomPanelAPI panel;
+    protected PositionAPI p;
+    protected final float width;
+    protected final float height;
+    private Sink main;
+    private Sink sink;
+    private final List<Sink> columns = new ArrayList<>();
+    /** Scroll positions of the columns, by key, kept across rebuilds. */
+    private final Map<String, Float> scrolls = new HashMap<>();
     private final List<Drag> draggables = new ArrayList<>();
     private final List<Drag> dropZones = new ArrayList<>();
     private Drag dragging;
     private float mouseX, mouseY;
+    /** Where the drawing helpers draw from: the page, or a column while it renders. */
+    private PositionAPI drawPos;
 
     private static final float TIP_W = 380f;
-    private final List<Tip> tips = new ArrayList<>();
-    private Tip shownTip;
-    private CustomPanelAPI tipPanel;
+    /** Room for the game's scroll bar right of a column. */
+    private static final float SCROLL_BAR = 16f;
     private LabelAPI probe;
     private boolean wasDown = true;
 
@@ -173,31 +262,261 @@ public abstract class Canvas implements CustomUIPanelPlugin {
     /** Hands the panel over and builds the contents. */
     public void attach(CustomPanelAPI panel) {
         this.panel = panel;
+        this.main = new Sink(panel, 0f, 0f, width, height);
         // A mouse button already held (the click that opened this panel) is not a new click.
         wasDown = Mouse.isButtonDown(0);
         rebuild();
     }
 
-    /** Throws away everything and asks the subclass to lay it out again. */
+    /** Throws away everything and asks the subclass to lay it out again. Scrolled columns keep their place. */
     public final void rebuild() {
         if (panel == null) return;
-        for (UIComponentAPI c : components) panel.removeComponent(c);
-        components.clear();
-        buttons.clear();
-        boxes.clear();
-        pics.clear();
-        bars.clear();
-        tips.clear();
+        for (Sink c : columns) {
+            ScrollPanelAPI sp = c.viewport != null ? c.viewport.getExternalScroller() : null;
+            if (sp != null && c.key != null) scrolls.put(c.key, sp.getYOffset());
+        }
+        columns.clear();
+        for (UIComponentAPI c : main.components) panel.removeComponent(c);
+        main.clear();
+        sink = main;
         draggables.clear();
         dropZones.clear();
         dragging = null;
-        hideTip();
         build();
+        sink = main;
+        materialize(main);
+        // The columns go on top of the page's own button layer, so their buttons and the scroll wheel reach them.
+        for (Sink c : columns) panel.bringComponentToTop(c.box);
+    }
+
+    /** Forgets where a column was scrolled to (a new colony picked, say). */
+    protected void resetScroll(String key) {
+        scrolls.remove(key);
     }
 
     protected abstract void build();
 
     protected abstract void onAction(Object action);
+
+    /**
+     * Every button laid out for a sink becomes the game's own button, all on one element that covers the sink from its
+     * top left corner. Labels and headings go back on top, so text over a clickable row stays readable. Then the hover
+     * tooltips: the game's own, on the button they belong to or on an invisible spot over the text.
+     */
+    private void materialize(Sink s) {
+        List<UIComponentAPI> rest = new ArrayList<>(s.components);
+        if (!s.buttons.isEmpty()) {
+            TooltipMakerAPI ui = s.panel.createUIElement(s.w, s.h, false);
+            Color base = Misc.getBasePlayerColor(), dark = Misc.getDarkPlayerColor(), bright = Misc.getBrightPlayerColor();
+            for (Btn b : s.buttons) {
+                ButtonAPI api;
+                if (b.kind == Kind.TAB) {
+                    // As the Manage screen's own tab row (OddiszCommons): cut at the top, the player's colours.
+                    api = ui.addButton(b.caption, b.action, bright, dark, Alignment.MID, CutStyle.TOP, b.w, b.h, 0f);
+                } else if (b.kind == Kind.AREA) {
+                    // See-through fills: pictures drawn under a clickable card (the Areas tab) stay visible.
+                    api = ui.addAreaCheckbox("", b.action, base, alpha(dark, 70), alpha(bright, 60), b.w, b.h, 0f);
+                } else if (b.pick) {
+                    api = ui.addAreaCheckbox(b.caption, b.action, base, dark, bright, b.w, b.h, 0f);
+                } else {
+                    api = ui.addButton(b.caption, b.action, base, dark, Alignment.MID, CutStyle.TL_BR, b.w, b.h, 0f);
+                }
+                api.getPosition().inTL(b.x, b.y);
+                api.setEnabled(b.enabled);
+                if (b.selected) {
+                    api.setChecked(true);
+                    if (b.kind == Kind.TAB) api.highlight();
+                }
+                b.api = api;
+            }
+            s.panel.addUIElement(ui).inTL(0f, 0f);
+            s.components.add(ui);
+            for (UIComponentAPI c : rest) s.panel.bringComponentToTop(c);
+        }
+        if (s.tips.isEmpty()) return;
+        TooltipMakerAPI layer = s.panel.createUIElement(s.w, s.h, false);
+        boolean spots = false;
+        for (Tip t : s.tips) {
+            TooltipMakerAPI.TooltipCreator creator = creator(t);
+            Btn on = buttonUnder(s, t);
+            if (on != null && on.api != null) {
+                layer.addTooltipTo(creator, on.api, TooltipMakerAPI.TooltipLocation.BELOW);
+                continue;
+            }
+            UIComponentAPI spot = Global.getSettings().createCustom(Math.max(1f, t.w), Math.max(1f, t.h), null);
+            layer.addCustom(spot, 0f);
+            spot.getPosition().inTL(t.x, t.y);
+            layer.addTooltipTo(creator, spot, TooltipMakerAPI.TooltipLocation.BELOW);
+            spots = true;
+        }
+        if (spots) {
+            s.panel.addUIElement(layer).inTL(0f, 0f);
+            s.components.add(layer);
+        }
+    }
+
+    private static Color alpha(Color c, int a) {
+        return new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
+    }
+
+    /** The button a tooltip belongs to: the one it covers exactly, give or take a couple of pixels. */
+    private static Btn buttonUnder(Sink s, Tip t) {
+        for (Btn b : s.buttons) {
+            if (Math.abs(b.x - t.x) <= 2f && Math.abs(b.y - t.y) <= 2f && Math.abs(b.w - t.w) <= 2f
+                    && Math.abs(b.h - t.h) <= 2f) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    /** The game's own hover tooltip with our title and lines (coloured lines and coloured parts as before). */
+    private TooltipMakerAPI.TooltipCreator creator(Tip t) {
+        return new TooltipMakerAPI.TooltipCreator() {
+            @Override
+            public boolean isTooltipExpandable(Object tooltipParam) {
+                return false;
+            }
+
+            @Override
+            public float getTooltipWidth(Object tooltipParam) {
+                return TIP_W;
+            }
+
+            @Override
+            public void createTooltip(TooltipMakerAPI tooltip, boolean expanded, Object tooltipParam) {
+                float pad = 0f;
+                // addPara(text, colour, pad) wraps to the tooltip's width and, unlike the versions with highlights,
+                // does not read % signs as format codes (checked in the game's code, 0.98.5a).
+                if (t.title != null && !t.title.isEmpty()) {
+                    tooltip.addPara(t.title, Misc.getHighlightColor(), 0f);
+                    pad = 6f;
+                }
+                for (String[] line : t.lines) {
+                    if (line == null || line[0] == null) continue;
+                    LabelAPI l = tooltip.addPara(line[0], colorOf(line[1]), pad);
+                    highlight(l, line[0], line);
+                    pad = 3f;
+                }
+            }
+        };
+    }
+
+    // ---- 2.8.0 scrolling columns ----
+
+    /**
+     * Blocks in a column that scrolls smoothly with the game's own scroll bar: x and w are the column, top and bottom
+     * the part of the page it shows. Blocks draw at page coordinates as if nothing were scrolled (the first at top).
+     * When everything fits, the blocks are drawn on the page with no scroller.
+     */
+    protected void scrollColumn(String key, List<Block> blocks, float x, float w, float top, float bottom) {
+        float total = 0f;
+        for (Block b : blocks) total += b.h + b.gap;
+        float view = bottom - top;
+        if (total <= view + 0.5f) {
+            float y = top;
+            for (Block b : blocks) {
+                b.draw.accept(y);
+                y += b.h + b.gap;
+            }
+            return;
+        }
+        // As Achievements - Renewed does (it works): a container at the column's place holds the scroller at its top
+        // left, and the content panel is made from the container, then added to the scroller with its full height.
+        CustomPanelAPI box = panel.createCustomPanel(w + SCROLL_BAR, view, null);
+        ColumnPlugin plugin = new ColumnPlugin();
+        CustomPanelAPI cp = box.createCustomPanel(w, total, plugin);
+        Sink col = new Sink(cp, x, top, w, total);
+        col.key = key;
+        plugin.sink = col;
+        Sink before = sink;
+        sink = col;
+        try {
+            float y = top;
+            for (Block b : blocks) {
+                b.draw.accept(y);
+                y += b.h + b.gap;
+            }
+            materialize(col);
+        } finally {
+            sink = before;
+        }
+        TooltipMakerAPI scroller = box.createUIElement(w + SCROLL_BAR, view, true);
+        scroller.addCustom(cp, 0f);
+        scroller.setHeightSoFar(total);
+        box.addUIElement(scroller).inTL(0f, 0f);
+        panel.addComponent(box).inTL(x, top);
+        col.viewport = scroller;
+        col.box = box;
+        main.components.add(box);
+        columns.add(col);
+        Float was = scrolls.get(key);
+        ScrollPanelAPI sp = scroller.getExternalScroller();
+        if (sp != null && was != null) sp.setYOffset(Math.max(0f, Math.min(was, total - view)));
+    }
+
+    /** Draws a column's boxes, pictures and bars, kept inside the visible part of the column; takes its clicks. */
+    private final class ColumnPlugin implements CustomUIPanelPlugin {
+        Sink sink;
+
+        @Override
+        public void positionChanged(PositionAPI position) {
+            if (sink != null) sink.pos = position;
+        }
+
+        @Override
+        public void renderBelow(float alphaMult) {
+            if (sink == null || sink.pos == null || sink.viewport == null) return;
+            PositionAPI view = sink.viewport.getPosition();
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT
+                    | GL11.GL_TEXTURE_BIT | GL11.GL_STENCIL_BUFFER_BIT);
+            try {
+                startStencil(view.getX(), view.getY(), view.getWidth(), view.getHeight());
+                drawSink(sink, alphaMult);
+            } finally {
+                GL11.glDisable(GL11.GL_STENCIL_TEST);
+                GL11.glPopAttrib();
+            }
+        }
+
+        @Override
+        public void render(float alphaMult) {
+        }
+
+        @Override
+        public void advance(float amount) {
+        }
+
+        @Override
+        public void processInput(List<InputEventAPI> events) {
+        }
+
+        @Override
+        public void buttonPressed(Object buttonId) {
+            pressed = buttonId;
+        }
+    }
+
+    /** Only pixels inside this rectangle (screen coordinates) are drawn until the stencil test is turned off. */
+    private static void startStencil(float x, float y, float w, float h) {
+        GL11.glClearStencil(0);
+        GL11.glStencilMask(0xff);
+        GL11.glClear(GL11.GL_STENCIL_BUFFER_BIT);
+        GL11.glColorMask(false, false, false, false);
+        GL11.glEnable(GL11.GL_STENCIL_TEST);
+        GL11.glStencilFunc(GL11.GL_ALWAYS, 1, 0xff);
+        GL11.glStencilOp(GL11.GL_REPLACE, GL11.GL_REPLACE, GL11.GL_REPLACE);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glBegin(GL11.GL_QUADS);
+        GL11.glVertex2f(x, y);
+        GL11.glVertex2f(x + w, y);
+        GL11.glVertex2f(x + w, y + h);
+        GL11.glVertex2f(x, y + h);
+        GL11.glEnd();
+        GL11.glStencilOp(GL11.GL_KEEP, GL11.GL_KEEP, GL11.GL_KEEP);
+        GL11.glColorMask(true, true, true, true);
+        GL11.glStencilFunc(GL11.GL_EQUAL, 1, 0xff);
+    }
 
     // ---- 1.8.0: typing a line (a tenant's nickname) ----
 
@@ -272,19 +591,19 @@ public abstract class Canvas implements CustomUIPanelPlugin {
     protected void onDrop(Object dragKey, Object dropKey) {
     }
 
-    /** An area the player can pick up and drag; {@code icon} follows the mouse while it is held. */
+    /** An area the player can pick up and drag; {@code icon} follows the mouse while it is held. Page only. */
     protected void draggable(Object key, String icon, float x, float y, float w, float h) {
         draggables.add(new Drag(key, icon, x, y, w, h));
     }
 
-    /** An area things can be dropped on. */
+    /** An area things can be dropped on. Page only. */
     protected void dropZone(Object key, float x, float y, float w, float h) {
         dropZones.add(new Drag(key, null, x, y, w, h));
     }
 
     /**
-     * The mouse wheel over the panel (0.8.0): {@code dir} 1 up, -1 down, at x, y from the panel's top left. True when
-     * used.
+     * The mouse wheel over the page (0.8.0): {@code dir} 1 up, -1 down, at x, y from the panel's top left. True when
+     * used. Scrolling columns take the wheel themselves.
      */
     protected boolean onScroll(int dir, float x, float y) {
         return false;
@@ -295,12 +614,13 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         return false;
     }
 
-    /** A button whose caption ends in a hotkey, "Homes (H)", the "(H)" in gold like the game's own. */
+    /**
+     * A tab in a row of tabs, its caption ending in its hotkey, "Homes (H)". 2.8.0: the game's cut-corner tab button,
+     * as the Manage screen's own tabs above it.
+     */
     protected Btn hotkeyButton(Object action, String caption, String key, float x, float y, float w, float h) {
-        String full = caption + " (" + key + ")";
-        Btn b = button(action, full, x, y, w, h, true);
-        b.label.setHighlight("(" + key + ")");
-        b.label.setHighlightColors(Misc.getHighlightColor());
+        Btn b = new Btn(action, caption + " (" + key + ")", Kind.TAB, x - sink.ox, y - sink.oy, w, h);
+        sink.buttons.add(b);
         return b;
     }
 
@@ -315,8 +635,8 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         LabelAPI label = Global.getSettings().createLabel(text == null ? "" : text, font);
         label.setColor(color);
         label.setAlignment(align);
-        panel.addComponent((UIComponentAPI) label).inTL(x, y).setSize(w, h);
-        components.add((UIComponentAPI) label);
+        sink.panel.addComponent((UIComponentAPI) label).inTL(x - sink.ox, y - sink.oy).setSize(w, h);
+        sink.components.add((UIComponentAPI) label);
         return label;
     }
 
@@ -328,44 +648,53 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         return label(text, color, x, y, w, 18f, Alignment.LMID, Fonts.DEFAULT_SMALL);
     }
 
+    /** A page title or a name over a sheet, in Orbitron and the player's colour (2.8.0, was gold). */
     protected LabelAPI title(String text, float x, float y, float w) {
-        return label(text, GOLD, x, y, w, 26f, Alignment.LMID, Fonts.ORBITRON_20AA);
+        return label(text, accent(), x, y, w, 26f, Alignment.LMID, Fonts.ORBITRON_20AA);
+    }
+
+    /**
+     * 2.8.0: the game's section heading (the banded title of the industry tooltips) for a part of a page: Applicants,
+     * Events, Services. About 20 pixels tall.
+     */
+    protected void heading(String text, float x, float y, float w) {
+        TooltipMakerAPI t = sink.panel.createUIElement(w, 22f, false);
+        t.addSectionHeading(text, Alignment.MID, 0f);
+        sink.panel.addUIElement(t).inTL(x - sink.ox, y - sink.oy);
+        sink.components.add(t);
     }
 
     protected Btn button(Object action, String caption, float x, float y, float w, float h, boolean enabled) {
-        Btn b = new Btn(action, x, y, w, h);
+        Btn b = new Btn(action, caption == null ? "" : caption, Kind.ACTION, x - sink.ox, y - sink.oy, w, h);
         b.enabled = enabled;
-        b.label = label(caption, enabled ? Misc.getButtonTextColor() : Misc.getGrayColor(), x, y, w, h,
-                Alignment.MID, Fonts.DEFAULT_SMALL);
-        buttons.add(b);
+        sink.buttons.add(b);
         return b;
     }
 
     /** A clickable area with no caption of its own: put labels on top of it. */
     protected Btn area(Object action, float x, float y, float w, float h, boolean selected) {
-        Btn b = new Btn(action, x, y, w, h);
+        Btn b = new Btn(action, "", Kind.AREA, x - sink.ox, y - sink.oy, w, h);
         b.selected = selected;
-        buttons.add(b);
+        sink.buttons.add(b);
         return b;
     }
 
     protected void box(float x, float y, float w, float h) {
-        boxes.add(new Box(x, y, w, h, CARD, CARD_EDGE));
+        sink.boxes.add(new Box(x - sink.ox, y - sink.oy, w, h, CARD, edge()));
     }
 
     /**
      * 2.6.0 (the author: an empty page's message should be "prominent in the center with a backdrop", readable while
-     * docked with the market picture behind the screen): a solid panel in the middle of the page with a gold edge, a
-     * title in the game's Orbitron font and the message under it.
+     * docked with the market picture behind the screen): a solid panel in the middle of the page, a title in the
+     * game's Orbitron font and the message under it. 2.8.0: near black, framed and titled in the player's colour.
      */
     protected void notice(String title, String message) {
         float w = Math.min(680f, width - 40f);
         List<String> lines = noticeLines(message, w - 60f);
         float lineH = 24f, h = 76f + lines.size() * lineH + 16f;
         float x = (width - w) / 2f, y = Math.max(60f, (height - h) / 2f);
-        boxes.add(new Box(x, y, w, h, CARD, GOLD));
-        boxes.add(new Box(x + 4f, y + 4f, w - 8f, h - 8f, CARD, CARD_EDGE));
-        label(title, GOLD, x + 20f, y + 20f, w - 40f, 30f, Alignment.MID, Fonts.ORBITRON_24AABOLD);
+        sink.boxes.add(new Box(x - sink.ox, y - sink.oy, w, h, new Color(0, 0, 0, 240), accent()));
+        label(title, accent(), x + 20f, y + 20f, w - 40f, 30f, Alignment.MID, Fonts.ORBITRON_24AABOLD);
         // One label per line, so every line is centered (a wrapped label centers only its block).
         for (int i = 0; i < lines.size(); i++) {
             label(lines.get(i), Misc.getTextColor(), x + 30f, y + 64f + i * lineH, w - 60f, lineH, Alignment.MID,
@@ -397,34 +726,33 @@ public abstract class Canvas implements CustomUIPanelPlugin {
 
     /** A 16 by 10 picture, cropped from the middle to fit the box. */
     protected void picture(String path, float x, float y, float w, float h) {
-        if (path != null) pics.add(new Pic(path, x, y, w, h, PICTURE_ASPECT));
+        if (path != null) sink.pics.add(new Pic(path, x - sink.ox, y - sink.oy, w, h, PICTURE_ASPECT));
     }
 
     /** A small icon (1.5.0): any shape, loaded on first use and kept. */
     protected void icon(String path, float x, float y, float w, float h, float aspect) {
         if (path == null) return;
         landlordsector.Art.ensure(path);
-        pics.add(new Pic(path, x, y, w, h, aspect));
+        sink.pics.add(new Pic(path, x - sink.ox, y - sink.oy, w, h, aspect));
     }
 
     /** A square picture (a portrait). */
     protected void portrait(String path, float x, float y, float size) {
-        if (path != null) pics.add(new Pic(path, x, y, size, size, 1f));
+        if (path != null) sink.pics.add(new Pic(path, x - sink.ox, y - sink.oy, size, size, 1f));
     }
 
-    /** A bar filled to {@code share} (0 to 1). */
     // ---- Tooltips ----
 
     /** Plain tooltip lines. */
     protected void tip(float x, float y, float w, float h, String title, String... lines) {
         List<String[]> l = new ArrayList<>();
         for (String s : lines) if (s != null && !s.isEmpty()) l.add(new String[] {s, null});
-        tips.add(new Tip(x, y, w, h, title, l));
+        sink.tips.add(new Tip(x - sink.ox, y - sink.oy, w, h, title, l));
     }
 
     /** Tooltip lines with a color each: {text, "+"} green, {text, "-"} red, {text, null} plain. */
     protected void tipColored(float x, float y, float w, float h, String title, List<String[]> lines) {
-        tips.add(new Tip(x, y, w, h, title, lines));
+        sink.tips.add(new Tip(x - sink.ox, y - sink.oy, w, h, title, lines));
     }
 
     /** "+" green, "-" red, "g" gold, anything else the plain text color. */
@@ -463,102 +791,6 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         }
         label.setHighlight(parts);
         label.setHighlightColors(colors);
-    }
-
-    private void hideTip() {
-        if (tipPanel != null && panel != null) panel.removeComponent(tipPanel);
-        tipPanel = null;
-        shownTip = null;
-    }
-
-    private void showTip(Tip t, float mx, float my) {
-        hideTip();
-        List<String[]> rows = new ArrayList<>();
-        List<String[]> rowLines = new ArrayList<>();
-        for (String[] line : t.lines) {
-            for (String part : wrap(line[0], TIP_W - 20f)) {
-                rows.add(new String[] {part, line[1]});
-                rowLines.add(line);
-            }
-        }
-        float h = 12f + (t.title == null ? 0f : 22f) + rows.size() * 18f + 6f;
-        tipPanel = panel.createCustomPanel(TIP_W, h, new TipPlugin());
-        float y = 6f;
-        if (t.title != null) {
-            LabelAPI l = Global.getSettings().createLabel(t.title, Fonts.DEFAULT_SMALL);
-            l.setColor(Misc.getHighlightColor());
-            tipPanel.addComponent((UIComponentAPI) l).inTL(10f, y).setSize(TIP_W - 20f, 20f);
-            y += 22f;
-        }
-        for (int i = 0; i < rows.size(); i++) {
-            String[] r = rows.get(i);
-            LabelAPI l = Global.getSettings().createLabel(r[0], Fonts.DEFAULT_SMALL);
-            l.setColor(colorOf(r[1]));
-            highlight(l, r[0], rowLines.get(i));
-            tipPanel.addComponent((UIComponentAPI) l).inTL(10f, y).setSize(TIP_W - 20f, 18f);
-            y += 18f;
-        }
-        float px = Math.min(mx + 18f, width - TIP_W - 4f);
-        float py = my + 18f;
-        if (py + h > height - 4f) py = Math.max(4f, my - h - 8f);
-        panel.addComponent(tipPanel).inTL(Math.max(4f, px), py);
-        panel.bringComponentToTop(tipPanel);
-        shownTip = t;
-    }
-
-    /** Draws its own dark box under the tooltip's labels. */
-    private static final class TipPlugin implements CustomUIPanelPlugin {
-        private PositionAPI pos;
-
-        @Override
-        public void positionChanged(PositionAPI position) {
-            pos = position;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            if (pos == null) return;
-            GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT);
-            try {
-                GL11.glDisable(GL11.GL_TEXTURE_2D);
-                GL11.glEnable(GL11.GL_BLEND);
-                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                box(pos.getX(), pos.getY(), pos.getWidth(), pos.getHeight(), new Color(8, 12, 20, 245), alphaMult);
-                Color g = GOLD;
-                box(pos.getX(), pos.getY(), pos.getWidth(), 1f, g, alphaMult);
-                box(pos.getX(), pos.getY() + pos.getHeight() - 1f, pos.getWidth(), 1f, g, alphaMult);
-                box(pos.getX(), pos.getY(), 1f, pos.getHeight(), g, alphaMult);
-                box(pos.getX() + pos.getWidth() - 1f, pos.getY(), 1f, pos.getHeight(), g, alphaMult);
-            } finally {
-                GL11.glPopAttrib();
-            }
-        }
-
-        private static void box(float x, float y, float w, float h, Color c, float a) {
-            GL11.glColor4f(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, c.getAlpha() / 255f * a);
-            GL11.glBegin(GL11.GL_QUADS);
-            GL11.glVertex2f(x, y);
-            GL11.glVertex2f(x + w, y);
-            GL11.glVertex2f(x + w, y + h);
-            GL11.glVertex2f(x, y + h);
-            GL11.glEnd();
-        }
-
-        @Override
-        public void render(float alphaMult) {
-        }
-
-        @Override
-        public void advance(float amount) {
-        }
-
-        @Override
-        public void processInput(List<InputEventAPI> events) {
-        }
-
-        @Override
-        public void buttonPressed(Object buttonId) {
-        }
     }
 
     // ---- Wrapped text ----
@@ -609,8 +841,9 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         return yy - y;
     }
 
+    /** A bar filled to {@code share} (0 to 1). */
     protected void bar(float x, float y, float w, float h, float share, Color fill) {
-        bars.add(new Bar(x, y, w, h, share, fill));
+        sink.bars.add(new Bar(x - sink.ox, y - sink.oy, w, h, share, fill));
     }
 
     // ---- Engine callbacks ----
@@ -618,21 +851,36 @@ public abstract class Canvas implements CustomUIPanelPlugin {
     @Override
     public void positionChanged(PositionAPI position) {
         this.p = position;
+        if (main != null) main.pos = position;
+    }
+
+    /** 2.8.0: a game button was pressed; acted on in the next advance, outside the button's own click handling. */
+    private Object pressed;
+
+    @Override
+    public void buttonPressed(Object buttonId) {
+        pressed = buttonId;
     }
 
     @Override
     public void advance(float amount) {
         if (p == null || panel == null) return;
+        if (pressed != null) {
+            Object action = pressed;
+            pressed = null;
+            // 1.9.1: a click on a button closes an open text box (it kept taking every key with nothing on screen).
+            stopTyping();
+            onAction(action);
+            return;
+        }
         float scale = Global.getSettings().getScreenScaleMult();
         float mx = Mouse.getX() / scale - p.getX();
         float my = p.getY() + p.getHeight() - Mouse.getY() / scale;
         boolean inside = mx >= 0 && my >= 0 && mx <= p.getWidth() && my <= p.getHeight();
         mouseX = mx;
         mouseY = my;
-        for (Btn b : buttons) b.hovered = inside && b.enabled && contains(b, mx, my);
         boolean held = Mouse.isButtonDown(0);
         if (dragging != null) {
-            hideTip();
             if (!held) {
                 // Let go: over a drop zone, or anywhere else.
                 Drag drag = dragging;
@@ -644,17 +892,6 @@ public abstract class Canvas implements CustomUIPanelPlugin {
             }
             return;
         }
-        Tip over = null;
-        if (inside) {
-            for (Tip t : tips) {
-                if (mx >= t.x && mx <= t.x + t.w && my >= t.y && my <= t.y + t.h) over = t;
-            }
-        }
-        if (over != shownTip) {
-            if (over == null) hideTip();
-            else showTip(over, mx, my);
-        }
-
         boolean down = held;
         boolean clicked = down && !wasDown;
         wasDown = down;
@@ -662,26 +899,9 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         for (Drag d : draggables) {
             if (!d.contains(mx, my)) continue;
             dragging = d;
-            hideTip();
             Global.getSoundPlayer().playUISound("ui_cargo_special_industrial_pickup", 1f, 1f);
             return;
         }
-        for (Btn b : new ArrayList<>(buttons)) {
-            if (!contains(b, mx, my)) continue;
-            if (!b.enabled) {
-                Global.getSoundPlayer().playUISound("ui_button_disabled_pressed", 1f, 1f);
-                return;
-            }
-            Global.getSoundPlayer().playUISound("ui_button_pressed", 1f, 1f);
-            // 1.9.1: a click anywhere closes an open text box (it kept taking every key with nothing on screen).
-            stopTyping();
-            onAction(b.action);
-            return;
-        }
-    }
-
-    private static boolean contains(Btn b, float x, float y) {
-        return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     }
 
     @Override
@@ -711,19 +931,16 @@ public abstract class Canvas implements CustomUIPanelPlugin {
     }
 
     @Override
-    public void buttonPressed(Object buttonId) {
-    }
-
-    @Override
     public void render(float alphaMult) {
         if (p == null || dragging == null) return;
+        drawPos = p;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT
                 | GL11.GL_TEXTURE_BIT);
         try {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             for (Drag z : dropZones) {
-                if (z.contains(mouseX, mouseY)) frame(z.x, z.y, z.w, z.h, GOLD, alphaMult);
+                if (z.contains(mouseX, mouseY)) frame(z.x, z.y, z.w, z.h, accent(), alphaMult);
             }
             if (dragging.icon != null) {
                 sprite(dragging.icon, mouseX - dragging.w / 2f, mouseY - dragging.h / 2f, dragging.w, dragging.h,
@@ -741,7 +958,9 @@ public abstract class Canvas implements CustomUIPanelPlugin {
 
     @Override
     public void renderBelow(float alphaMult) {
-        if (p == null) return;
+        if (p == null || main == null) return;
+        main.pos = p;
+        drawPos = p;
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_CURRENT_BIT
                 | GL11.GL_TEXTURE_BIT);
         try {
@@ -749,44 +968,50 @@ public abstract class Canvas implements CustomUIPanelPlugin {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             drawBackground(alphaMult);
-            for (Box b : boxes) {
-                quad(b.x, b.y, b.w, b.h, b.fill, alphaMult);
-                frame(b.x, b.y, b.w, b.h, b.edge, alphaMult * 0.8f);
-            }
-            for (Btn b : buttons) {
-                Color fill;
-                if (!b.enabled) fill = BTN_OFF;
-                else if (b.selected) fill = BTN_SELECTED;
-                else if (b.hovered) fill = BTN_HOVER;
-                else fill = BTN;
-                quad(b.x, b.y, b.w, b.h, fill, alphaMult);
-                boolean lit = b.enabled && (b.hovered || b.selected);
-                frame(b.x, b.y, b.w, b.h, b.enabled ? GOLD : CARD_EDGE, alphaMult * (lit ? 1f : 0.5f));
-            }
-            for (Pic pic : pics) {
-                sprite(pic.path, pic.x, pic.y, pic.w, pic.h, alphaMult, pic.aspect);
-                GL11.glDisable(GL11.GL_TEXTURE_2D);
-                frame(pic.x, pic.y, pic.w, pic.h, CARD_EDGE, alphaMult);
-            }
-            GL11.glDisable(GL11.GL_TEXTURE_2D);
-            for (Bar b : bars) {
-                quad(b.x, b.y, b.w, b.h, BTN_OFF, alphaMult);
-                quad(b.x, b.y, b.w * Math.max(0f, Math.min(1f, b.share)), b.h, b.fill, alphaMult);
-                frame(b.x, b.y, b.w, b.h, CARD_EDGE, alphaMult);
-            }
+            drawSink(main, alphaMult);
         } finally {
             GL11.glPopAttrib();
         }
     }
 
-    // ---- Drawing helpers, all in top-down panel coordinates ----
+    /** A sink's boxes, pictures and bars, from its own top left. */
+    private void drawSink(Sink s, float alphaMult) {
+        PositionAPI was = drawPos;
+        drawPos = s.pos;
+        try {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            for (Box b : s.boxes) {
+                quad(b.x, b.y, b.w, b.h, b.fill, alphaMult);
+                frame(b.x, b.y, b.w, b.h, b.edge, alphaMult * 0.8f);
+            }
+            for (Pic pic : s.pics) {
+                sprite(pic.path, pic.x, pic.y, pic.w, pic.h, alphaMult, pic.aspect);
+                GL11.glDisable(GL11.GL_TEXTURE_2D);
+                frame(pic.x, pic.y, pic.w, pic.h, edge(), alphaMult);
+            }
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            for (Bar b : s.bars) {
+                quad(b.x, b.y, b.w, b.h, TROUGH, alphaMult);
+                quad(b.x, b.y, b.w * Math.max(0f, Math.min(1f, b.share)), b.h, b.fill, alphaMult);
+                frame(b.x, b.y, b.w, b.h, edge(), alphaMult);
+            }
+        } finally {
+            drawPos = was;
+        }
+    }
+
+    // ---- Drawing helpers, all in top-down coordinates of what is being drawn (the page or a column) ----
 
     protected float glX(float x) {
-        return p.getX() + x;
+        PositionAPI at = drawPos != null ? drawPos : p;
+        return at.getX() + x;
     }
 
     protected float glY(float y, float h) {
-        return p.getY() + p.getHeight() - y - h;
+        PositionAPI at = drawPos != null ? drawPos : p;
+        return at.getY() + at.getHeight() - y - h;
     }
 
     protected void quad(float x, float y, float w, float h, Color c, float alpha) {

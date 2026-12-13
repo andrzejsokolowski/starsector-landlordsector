@@ -2,9 +2,7 @@ package landlordsector.manage;
 
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
@@ -54,7 +52,6 @@ public class ConstructionPage implements ManagePage {
     /** The colony the plan was made for: another colony starts a fresh plan. */
     private String planColony;
     private final Builds.Plan plan = new Builds.Plan();
-    private final Map<Mode, Integer> skips = new EnumMap<>(Mode.class);
     private int colonyPage;
     private String message = "";
     private Color messageColor = Misc.getTextColor();
@@ -91,22 +88,13 @@ public class ConstructionPage implements ManagePage {
         private static final float ROW_H = 50f;
         private static final float TOP = 96f;
         private static final float PLAN_W = 470f;
+        /**
+         * 2.8.0: the plan column's width on this screen: PLAN_W, or less (down to 360) so the sheet beside it keeps
+         * room for its right column (at 1366x768 its bars were cut off).
+         */
+        private float planW = PLAN_W;
         private static final float BH = 26f;
 
-        /** One piece of a scrolling column: its height, the gap after it and how it draws at a y. */
-        private final class Block {
-            final float h, gap;
-            final java.util.function.Consumer<Float> draw;
-
-            Block(float h, float gap, java.util.function.Consumer<Float> draw) {
-                this.h = h;
-                this.gap = gap;
-                this.draw = draw;
-            }
-        }
-
-        private boolean bar;
-        private float barX, barTop, barH, thumbY, thumbH;
         private float scrollX0, scrollX1, scrollTop, scrollBottom;
 
         View(float width, float height) {
@@ -134,7 +122,6 @@ public class ConstructionPage implements ManagePage {
                     + Misc.getDGSCredits(c.lastSales) + ", property tax " + Misc.getDGSCredits(Portfolio.get().lastTax)
                     + ".", Misc.getGrayColor(), 10f, 56f, width - 20f);
             text(message, messageColor, 10f, 74f, width - 20f);
-            bar = false;
             switch (mode) {
                 case AREAS:
                     buildAreas(colonies);
@@ -152,7 +139,7 @@ public class ConstructionPage implements ManagePage {
 
         private void modeButton(Mode m, String caption, String key, float x) {
             Btn b = hotkeyButton("mode:" + m.name(), caption, key, x, 8f, 152f, 26f);
-            b.selected = mode == m;
+            b.select(mode == m);
         }
 
         /** B, A, C and S switch Build, Areas, Companies and For sale. */
@@ -171,82 +158,38 @@ public class ConstructionPage implements ManagePage {
             return true;
         }
 
-        // ---- Scrolling columns (as on the Family page) ----
+        // ---- Scrolling columns (2.8.0: the game's scroller, smooth, with its own scroll bar) ----
 
         private void layOut(List<Block> blocks, float x, float w, float top, float bottom) {
             scrollX0 = x;
             scrollX1 = x + w;
             scrollTop = top;
             scrollBottom = bottom;
-            float room = bottom - top;
-            int maxSkip = blocks.size();
-            float tail = 0f;
-            for (int i = blocks.size() - 1; i >= 0; i--) {
-                tail += blocks.get(i).h + blocks.get(i).gap;
-                if (tail - blocks.get(i).gap > room) break;
-                maxSkip = i;
-            }
-            if (blocks.isEmpty()) maxSkip = 0;
-            int skip = Math.max(0, Math.min(skips.getOrDefault(mode, 0), maxSkip));
-            skips.put(mode, skip);
-            float total = 0f, hidden = 0f, shown = 0f;
-            for (int i = 0; i < blocks.size(); i++) {
-                total += blocks.get(i).h + blocks.get(i).gap;
-                if (i < skip) hidden += blocks.get(i).h + blocks.get(i).gap;
-            }
-            float y = top;
-            boolean cut = false;
-            for (int i = skip; i < blocks.size(); i++) {
-                Block b = blocks.get(i);
-                if (y + b.h > bottom) {
-                    cut = true;
-                    break;
-                }
-                b.draw.accept(y);
-                shown += b.h + b.gap;
-                y += b.h + b.gap;
-            }
-            bar = skip > 0 || cut;
-            if (!bar || total <= 0f) return;
-            barX = x + w + 6f;
-            barTop = top;
-            barH = room;
-            thumbH = Math.min(barH, Math.max(16f, barH * shown / total));
-            thumbY = Math.min(barTop + barH - thumbH, barTop + barH * hidden / total);
+            scrollColumn("construction:" + mode.name(), blocks, x, w, top, bottom);
         }
 
-        @Override
-        protected boolean onScroll(int dir, float x, float y) {
-            if (!bar || x < scrollX0 || x > scrollX1 + 16f || y < scrollTop || y > scrollBottom) return false;
-            skips.put(mode, skips.getOrDefault(mode, 0) - dir);
-            rebuild();
-            return true;
-        }
+        /**
+         * Buttons to a row: three, or (2.8.0) two in a plan column narrower than 450 (at 1280x960 the longer upgrade
+         * names ran out of their buttons). Set before a column is laid out.
+         */
+        private int cols = 3;
 
-        @Override
-        public void renderBelow(float alphaMult) {
-            super.renderBelow(alphaMult);
-            if (!bar) return;
-            quad(barX, barTop, 4f, barH, Misc.getDarkPlayerColor(), 0.4f * alphaMult);
-            quad(barX, thumbY, 4f, thumbH, Misc.getBasePlayerColor(), 0.8f * alphaMult);
-        }
-
-        /** Buttons in rows of three: returns the height they take. */
+        /** Buttons in rows of {@link #cols}: returns the height they take. */
         private float grid(int count) {
-            int rows = (count + 2) / 3;
+            int rows = (count + cols - 1) / cols;
             return rows * (BH + 4f);
         }
 
         private float cellX(float x, float w, int i) {
-            return x + (i % 3) * ((w - 8f) / 3f + 4f);
+            return x + (i % cols) * ((w - 4f * (cols - 1)) / cols + 4f);
         }
 
         private float cellY(float y, int i) {
-            return y + (i / 3) * (BH + 4f);
+            return y + (i / cols) * (BH + 4f);
         }
 
         private float cellW(float w) {
-            return (w - 8f) / 3f;
+            return (w - 4f * (cols - 1)) / cols;
         }
 
         // ---- Build ----
@@ -265,8 +208,10 @@ public class ConstructionPage implements ManagePage {
             float x0 = 8f + LIST_W + 16f;
             colonyHeader(m, x0, TOP, width - x0 - 8f);
             float planX = x0;
-            float sheetX = planX + PLAN_W + 24f;
-            layOut(planBlocks(m), planX, PLAN_W, TOP + 54f, height - 10f);
+            planW = Math.max(360f, Math.min(PLAN_W, width - planX - 24f - 8f - (RIGHT_COL + RIGHT_W)));
+            cols = planW >= 450f ? 3 : 2;
+            float sheetX = planX + planW + 24f;
+            layOut(planBlocks(m), planX, planW, TOP + 54f, height - 10f);
             planSheet(m, sheetX, TOP + 54f, width - sheetX - 8f);
         }
 
@@ -327,24 +272,26 @@ public class ConstructionPage implements ManagePage {
 
         private List<Block> planBlocks(MarketAPI m) {
             List<Block> out = new ArrayList<>();
-            float w = PLAN_W;
+            float w = planW;
             float cw = cellW(w);
             // 2.7.0 (the author: "you should be able to hire every single building company at once and choose from them
             // freely when building a home ... I made a house with local builders when I had the Saphiran course
             // ready"): every company that works for you, first in the plan, two to a row so the names fit.
             Construction cons = Portfolio.get().construction();
             List<BuilderDefs.Def> pool = Builders.pool();
-            int rows = (pool.size() + 1) / 2;
+            // 2.8.0: one to a row when two would cut the longest names.
+            int perRow = (w - 4f) / 2f >= 200f ? 2 : 1;
+            int rows = (pool.size() + perRow - 1) / perRow;
             out.add(new Block(20f + rows * (BH + 4f), 8f, y -> {
                 float px = scrollX0;
                 text("Builder", Misc.getGrayColor(), px, y, w);
-                float hw = (w - 4f) / 2f;
+                float hw = perRow == 2 ? (w - 4f) / 2f : w;
                 for (int i = 0; i < pool.size(); i++) {
                     BuilderDefs.Def d = pool.get(i);
-                    float bx = px + (i % 2) * (hw + 4f), by = y + 20f + (i / 2) * (BH + 4f);
+                    float bx = px + (i % perRow) * (hw + 4f), by = y + 20f + (i / perRow) * (BH + 4f);
                     int q = cons.queue(d.id, m.getId()).size();
                     Btn b = button("company:" + d.id, d.name + (q > 0 ? " (" + q + ")" : ""), bx, by, hw, BH, true);
-                    b.selected = d.id.equals(Construction.company(plan.company));
+                    b.select(d.id.equals(Construction.company(plan.company)));
                     tip(bx, by, hw, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id),
                             freeLine(cons.queue(d.id, m.getId())));
                 }
@@ -362,7 +309,7 @@ public class ConstructionPage implements ManagePage {
                     boolean ok = m.getSize() >= ti.minSize;
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
                     Btn b = button("tier:" + ti.id, ti.name, bx, by, cw, BH, ok);
-                    b.selected = ti.id.equals(plan.tierId);
+                    b.select(ti.id.equals(plan.tierId));
                     tip(bx, by, cw, BH, ti.name, ok ? "How much this colony's families want "
                             + PropertyStats.article(ti.name.toLowerCase()) + ": "
                             + Math.round(BuildTable.sizeDesire(ti.index, m.getSize())) + " of 100 for a plain one. A"
@@ -382,7 +329,7 @@ public class ConstructionPage implements ManagePage {
                     // 2.2.0: a building whose room is full can't take another home.
                     boolean room = Builds.slotsFree(m, id) > 0;
                     Btn b = button("nb:" + id, Surroundings.area(m, id), bx, by, cw, BH, on || room);
-                    b.selected = on;
+                    b.select(on);
                     tipColored(bx, by, cw, BH, Surroundings.nextTo(m, id), neighborLines(m, id));
                 }
             }));
@@ -395,7 +342,7 @@ public class ConstructionPage implements ManagePage {
                     BuildTable.Option o = finishes.get(i);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
                     Btn b = button("finish:" + o.id, o.name, bx, by, cw, BH, true);
-                    b.selected = o.id.equals(BuildTable.finish(plan.finish).id);
+                    b.select(o.id.equals(BuildTable.finish(plan.finish).id));
                     tip(bx, by, cw, BH, o.name + " finish", finishLine(o));
                 }
             }));
@@ -431,7 +378,7 @@ public class ConstructionPage implements ManagePage {
                     boolean useless = Builds.useless(m, d);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
                     Btn b = button("up:" + d.id, d.name, bx, by, cw, BH, on || (clash == null && !useless));
-                    b.selected = on;
+                    b.select(on);
                     List<String[]> lines = new ArrayList<>(Tips.upgrade(d));
                     if (clash != null) {
                         Upgrades.Def o = Upgrades.get(clash);
@@ -462,7 +409,7 @@ public class ConstructionPage implements ManagePage {
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
                     Btn b = button("fur:" + d.id, d.name + " (" + Portfolio.get().furnitureCount(d.id) + ")", bx, by, cw,
                             BH, ok);
-                    b.selected = on;
+                    b.select(on);
                     List<String[]> lines = new ArrayList<>(Tips.upgrade(d));
                     if (!fits) lines.add(new String[] {"Does not fit " + PropertyStats.article(t.name.toLowerCase())
                             + ".", "-"});
@@ -547,7 +494,8 @@ public class ConstructionPage implements ManagePage {
             valueLines.add(new String[] {"What the finished home is worth before its house traits. They roll when it"
                     + " is done and move the value up or down.", null});
             s.valueLines = valueLines;
-            s.rentLine = Misc.getDGSCredits(pv.rentAt(RentSetting.NORMAL)) + " a month, if you keep it and rent it out";
+            // 2.8.0: shorter, so it fits beside the right column on a narrow sheet.
+            s.rentLine = Misc.getDGSCredits(pv.rentAt(RentSetting.NORMAL)) + " a month if you rent it out";
             s.condition = 1f;
             s.occupancy = "Not built yet";
             s.stats = st;
@@ -597,13 +545,19 @@ public class ConstructionPage implements ManagePage {
             List<String[]> workLines = new ArrayList<>(Builds.workLines(plan));
             workLines.addAll(Builds.speedLines(m, company, plan.neighbor));
             s.extraTips.put("Work", workLines);
-            float maxImg = height - y - sheetTextHeight(s, w) - 48f;
-            float end = sheet(s, x, y, w, maxImg);
-            float by = Math.min(end + 8f, height - 34f);
+            // 2.8.0: why it can't be ordered goes under the Order button (beside it, it ran off the screen at
+            // 1280x720), with room kept for it under the sheet.
             String no = Builds.cannotOrder(m, plan);
+            List<String> noLines = no != null ? wrap(no, w) : new ArrayList<>();
+            float maxImg = height - y - sheetTextHeight(s, w) - 48f - noLines.size() * 18f;
+            float end = sheet(s, x, y, w, maxImg);
+            float by = Math.min(end + 8f, height - 34f - noLines.size() * 18f);
             button("order", "Order for " + Misc.getDGSCredits(cost.total), x, by, 300f, 28f, no == null);
-            if (no != null) text(no, Misc.getNegativeHighlightColor(), x + 310f, by + 4f, Math.max(100f, w - 310f));
-            else tip(x, by, 300f, 28f, "Order", "Pays now. " + builderName + " build it after the orders they already"
+            if (no != null) {
+                for (int i = 0; i < noLines.size(); i++) {
+                    text(noLines.get(i), Misc.getNegativeHighlightColor(), x, by + 32f + i * 18f, w);
+                }
+            } else tip(x, by, 300f, 28f, "Order", "Pays now. " + builderName + " build it after the orders they already"
                     + " have. Its house traits roll when it is done, and it goes up for sale"
                     + (price.keep ? " (at Not for sale: it is yours)." : "."));
         }
@@ -627,6 +581,7 @@ public class ConstructionPage implements ManagePage {
             colonyList(colonies, m);
             float x0 = 8f + LIST_W + 16f;
             float w = Math.min(width - x0 - 30f, 960f);
+            cols = 3;
             text(m.getName() + ": parks, schools and more, built next to a building. Every home there gets"
                     + " them: yours, those for sale and those you build later.", Misc.getGrayColor(), x0, TOP, w);
             // 2.7.0: the company and the order button.
@@ -681,7 +636,7 @@ public class ConstructionPage implements ManagePage {
             List<landlordsector.data.Areas.Def> choices = Builds.areaChoices(colony, place);
             out.add(new Block(24f + grid(choices.size()), 10f, y -> {
                 float px = scrollX0;
-                title(Surroundings.area(colony, place), px, y, w);
+                heading(Surroundings.area(colony, place), px, y, w);
                 for (int i = 0; i < choices.size(); i++) {
                     landlordsector.data.Areas.Def d = choices.get(i);
                     boolean built = Builds.areasAt(colony, place).contains(d.id);
@@ -689,7 +644,7 @@ public class ConstructionPage implements ManagePage {
                     float bx = cellX(px, w, i), by = cellY(y + 24f, i);
                     String caption = d.name + (built ? ": built" : (ordered ? ": ordered" : ""));
                     Btn b = button("apick:" + d.id + ":" + place, caption, bx, by, cw, BH, !built && !ordered);
-                    b.selected = built || d.id.equals(areaPick);
+                    b.select(built || d.id.equals(areaPick));
                     tipColored(bx, by, cw, BH, d.name + " " + Builds.placeName(colony, place), areaLines(colony, d));
                 }
             }));
@@ -752,7 +707,7 @@ public class ConstructionPage implements ManagePage {
             Construction c = Portfolio.get().construction();
             float x = 10f, w = Math.min(width - 30f, 1100f);
             List<Block> out = new ArrayList<>();
-            out.add(new Block(26f, 2f, y -> title("Working for you", x, y, w)));
+            out.add(new Block(26f, 2f, y -> heading("Working for you", x, y, w)));
             out.add(new Block(20f, 8f, y -> text("Each company builds one thing at a time, all of them at once. The"
                     + " local builders build one thing at a time on each of your colonies.", Misc.getGrayColor(), x, y,
                     w)));
@@ -773,7 +728,7 @@ public class ConstructionPage implements ManagePage {
                     }
                 }
             }
-            out.add(new Block(26f, 4f, y -> title("Building companies", x, y, w)));
+            out.add(new Block(26f, 4f, y -> heading("Building companies", x, y, w)));
             List<BuilderDefs.Def> all = new ArrayList<>();
             all.add(BuilderDefs.local());
             // 2.5.0: companies from mods you don't have (no world for them) are left out.
@@ -900,8 +855,8 @@ public class ConstructionPage implements ManagePage {
                     break;
                 case "colony":
                     selectedColony = parts[1];
-                    skips.put(Mode.BUILD, 0);
-                    skips.put(Mode.AREAS, 0);
+                    resetScroll("construction:" + Mode.BUILD.name());
+                    resetScroll("construction:" + Mode.AREAS.name());
                     areaPick = null;
                     areaPlace = null;
                     message = "";

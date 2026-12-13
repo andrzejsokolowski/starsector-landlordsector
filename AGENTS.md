@@ -333,6 +333,20 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   Sephira); Byzantium 1 best, 500,000 / 200,000. Headhunters tab scrolls (`finderSkip`, bar). Grades without E
   (`Environment.letter` D from 30, `Pricing` GRADE_EDGES D from 0.5, wealth F D C B A S). Console: lls_buildnow,
   lls_company (`Builders.hireFree`), lls_families, lls_loyalty.
+  2.8.0 UI pass (the author after Kaysaar's UI guide: "mostly the LOOK is what I want, not the behavior"; Claude
+  Information "UI: Kaysaar's guide and the vanilla look" is the rule for all UI work): `ui/Canvas` keeps its layout API
+  but builds the game's components. Colours from `Misc.getBasePlayerColor` / `getDarkPlayerColor` /
+  `getBrightPlayerColor` (`edge()`, `accent()`, near-black `CARD`). Part titles are `heading()` (the game's section
+  heading); page titles stay `title()`. Buttons are laid out as `Btn` and made into the game's buttons after build
+  (`materialize`), all on one element covering their panel from 0,0 (the click rule OddiszCommons uses): tabs
+  (`hotkeyButton`) `CutStyle.TOP`, buttons given `select(on)` are area checkboxes, `area()` is a see-through area
+  checkbox, the rest `CutStyle.TL_BR`. Clicks arrive in `buttonPressed` and run in the next `advance`. Hover tooltips
+  are the game's own (`addTooltipTo` on the matching button, else on an invisible spot); lines go through
+  `addPara(text, colour, pad)`, which wraps and does not read % as a format code. `scrollColumn(key, blocks, ...)`
+  puts a column in the game's scroller (container panel, content panel made from it, `setHeightSoFar`, as Achievements
+  - Renewed does; a stencil keeps its drawing inside), keeps its scroll offset across rebuilds; `Block` moved into
+  Canvas. Build tab: `planW` 360 to 470 so the sheet keeps its right column (`PropertyView.rightCol`), `cols` 2 or 3,
+  the Order reason under the button. Checked in the test game at 1366x768 and 1280x960 (screenshots on the ticket).
 
 ## Known limits
 

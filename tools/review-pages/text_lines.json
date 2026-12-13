@@ -5807,6 +5807,13 @@
 			"line": "Sindrian Housing Directorate works for you now. Pick them for a home or an area upgrade on the Construction page of the Manage screen.",
 			"version": "2.7.0",
 			"when": "Dialog line after hiring a building company (was \"Put them on a build crew ...\")."
+		},
+		{
+			"area": "UI pass: the game's look (2.8.0)",
+			"id": "c280_plan_rent",
+			"line": "Rent: 813 a month if you rent it out",
+			"version": "2.8.0",
+			"when": "Build tab, the planned home's sheet: the Rent row (was \"813 a month, if you keep it and rent it out\", shortened so it fits beside the bars on a narrow screen)."
 		}
 	]
 }

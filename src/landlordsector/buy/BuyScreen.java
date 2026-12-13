@@ -92,7 +92,7 @@ public class BuyScreen extends PropertyView implements CustomVisualDialogDelegat
     @Override
     protected void drawBackground(float alpha) {
         quad(0f, 0f, width, height, BG, alpha);
-        frame(0f, 0f, width, height, GOLD, alpha * 0.5f);
+        frame(0f, 0f, width, height, edge(), alpha);
     }
 
     @Override

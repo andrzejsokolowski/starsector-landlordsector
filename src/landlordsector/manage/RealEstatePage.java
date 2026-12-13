@@ -122,7 +122,6 @@ public class RealEstatePage implements ManagePage {
                     + Misc.getDGSCredits(portfolio.lastTax) + family + ".", Misc.getGrayColor(), 10f, 56f, width - 20f);
             text(message, messageColor, 10f, 74f, width - 20f);
 
-            finderBar = false;
             switch (mode) {
                 case POOL:
                     buildPool();
@@ -137,7 +136,7 @@ public class RealEstatePage implements ManagePage {
 
         private void modeButton(Mode m, String caption, String key, float x) {
             Btn b = hotkeyButton("mode:" + m.name(), caption, key, x, 8f, 152f, 26f);
-            b.selected = mode == m;
+            b.select(mode == m);
         }
 
         /** H, P, U switch Homes, Tenant pool, Headhunters; D, T, F, G, L the home's Details, Tenants, Furniture, Upgrades, Log. */
@@ -234,19 +233,19 @@ public class RealEstatePage implements ManagePage {
             float rx = rightX();
             boolean sideLog = sideLog();
             Btn d = hotkeyButton("sub:DETAILS", "Details", "D", rx, TOP, 124f, 24f);
-            d.selected = sub == Sub.DETAILS;
+            d.select(sub == Sub.DETAILS);
             Btn t = hotkeyButton("sub:TENANT", chosen.playerHome ? "Family" : (chosen.tenant != null ? "Tenants"
                     : "Tenants: " + chosen.applicants().size()), "T", rx + 128f, TOP, 124f, 24f);
-            t.selected = sub == Sub.TENANT;
+            t.select(sub == Sub.TENANT);
             Btn f = hotkeyButton("sub:FURNITURE", "Furniture", "F", rx + 256f, TOP, 124f, 24f);
-            f.selected = sub == Sub.FURNITURE;
+            f.select(sub == Sub.FURNITURE);
             Btn g = hotkeyButton("sub:UPGRADES", "Upgrades", "G", rx + 384f, TOP, 124f, 24f);
-            g.selected = sub == Sub.UPGRADES;
+            g.select(sub == Sub.UPGRADES);
             Btn sv = hotkeyButton("sub:SERVICES", "Services", "S", rx + 512f, TOP, 124f, 24f);
-            sv.selected = sub == Sub.SERVICES;
+            sv.select(sub == Sub.SERVICES);
             if (!sideLog) {
                 Btn l = hotkeyButton("sub:LOG", "Log", "L", rx + 640f, TOP, 124f, 24f);
-                l.selected = sub == Sub.LOG;
+                l.select(sub == Sub.LOG);
             } else if (sub == Sub.LOG) {
                 sub = Sub.DETAILS;
             }
@@ -273,7 +272,7 @@ public class RealEstatePage implements ManagePage {
             }
             if (sideLog) {
                 float lx = sideLogX();
-                title("Events", lx, TOP, width - 8f - lx);
+                heading("Events", lx, TOP, width - 8f - lx);
                 homeLog(chosen, lx, TOP + 34f, width - 8f - lx);
             }
         }
@@ -543,12 +542,11 @@ public class RealEstatePage implements ManagePage {
             declareButton(p, rx, y0);
             leaseButton(p, rx + 210f, y0, "Lease: ");
 
-            float y = y0 + 62f;
-            title("Applicants", rx, y, cw);
-            y += 30f;
+            // 2.8.0: applicants and the tenant pool in one column that scrolls (it ran off the bottom of the screen).
+            List<Block> blocks = new ArrayList<>();
+            blocks.add(new Block(22f, 8f, y -> heading("Applicants", rx, y, cw)));
             if (p.applicants().isEmpty()) {
-                text("No applicants yet.", Misc.getGrayColor(), rx, y, cw);
-                y += 26f;
+                blocks.add(new Block(18f, 8f, y -> text("No applicants yet.", Misc.getGrayColor(), rx, y, cw)));
             }
             // 2.6.0 (the author: "by default ... sort by happiness ... Happiness there"): the happiest first, those who
             // would not move in last.
@@ -560,25 +558,17 @@ public class RealEstatePage implements ManagePage {
                 return Float.compare(PropertyStats.withTenant(home, x2).happiness,
                         PropertyStats.withTenant(home, x1).happiness);
             });
-            for (Tenant a : sorted) {
-                applicantRow(p, a, rx, y, cw);
-                y += 72f;
-            }
+            for (Tenant a : sorted) blocks.add(new Block(66f, 6f, y -> applicantRow(home, a, rx, y, cw)));
             // The tenant pool in its own spot under the applicants (Andrzej, 0.3.8).
             List<Tenant> poolList = Portfolio.get().tenantPool();
-            y += 8f;
-            title("From your tenant pool", rx, y, cw);
-            y += 30f;
+            blocks.add(new Block(6f, 0f, y -> { }));
+            blocks.add(new Block(22f, 8f, y -> heading("From your tenant pool", rx, y, cw)));
             if (poolList.isEmpty()) {
-                text("Nobody waits in your tenant pool. Headhunters bring tenants there.", Misc.getGrayColor(), rx, y,
-                        cw);
-                return;
+                blocks.add(new Block(18f, 0f, y -> text("Nobody waits in your tenant pool. Headhunters bring tenants"
+                        + " there.", Misc.getGrayColor(), rx, y, cw)));
             }
-            for (Tenant a : poolList) {
-                if (y + 66f > height - 8f) break;
-                poolRow(p, a, rx, y, cw);
-                y += 72f;
-            }
+            for (Tenant a : poolList) blocks.add(new Block(66f, 6f, y -> poolRow(home, a, rx, y, cw)));
+            scrollColumn("applicants:" + p.id, blocks, rx, cw, y0 + 62f, height - 8f);
         }
 
         /** 1.18.0: the tooltip of "Invested thus far". */
@@ -618,7 +608,7 @@ public class RealEstatePage implements ManagePage {
         private void questionBox(Property p, float x, float y, float w) {
             landlordsector.data.TenantEvents.Def d = landlordsector.Choices.question(p);
             if (d == null || y + 60f > height - 8f) return;
-            title("Waiting for your answer", x, y, w);
+            heading("Waiting for your answer", x, y, w);
             float yy = y + 30f;
             yy += wrapped(p.decision.text, 0, Misc.getTextColor(), Misc.getTextColor(), x, yy, w) + 4f;
             if (p.decision.said != null) {
@@ -683,7 +673,7 @@ public class RealEstatePage implements ManagePage {
             for (landlordsector.Installed i : p.upgrades()) if (i.furniture) placed.add(i);
 
             float y = y0;
-            title("Furniture: " + placed.size() + " of " + slots, rx, y, cw);
+            heading("Furniture: " + placed.size() + " of " + slots, rx, y, cw);
             tip(rx, y, cw, 26f, "Furniture", "Drag a piece from your storage into an empty square. Drag it back to"
                     + " the storage to take it out. A home holds one of each piece.");
             y += 32f;
@@ -704,7 +694,7 @@ public class RealEstatePage implements ManagePage {
             java.util.Map<String, Integer> store = Portfolio.get().furniture();
             int total = 0;
             for (Integer n : store.values()) total += n;
-            title("Furniture storage: " + total, rx, y, cw);
+            heading("Furniture storage: " + total, rx, y, cw);
             tip(rx, y, cw, 26f, "Furniture storage", "Furniture you keep for your homes. Open markets on worlds with a"
                     + " property agent sell a few pieces, and salvage sometimes has some. Right-click a piece in your"
                     + " cargo to put it here.");
@@ -784,7 +774,7 @@ public class RealEstatePage implements ManagePage {
             float lx = rx, gx = rx + col + 16f;
 
             float y = y0;
-            title("Upgrades", lx, y, col);
+            heading("Upgrades", lx, y, col);
             tip(lx, y, col, 26f, "Upgrades", "Upgrades are permanent.");
             y += 30f;
             boolean any = false;
@@ -799,10 +789,9 @@ public class RealEstatePage implements ManagePage {
             }
             if (!any) text("None yet.", Misc.getGrayColor(), lx, y, col);
 
-            y = y0;
-            title("Build", gx, y, col);
-            y += 30f;
-            int hidden = 0;
+            // 2.8.0: the Build list scrolls (at 1366x768 six upgrades were cut off: "And 6 more that do not fit").
+            List<Block> blocks = new ArrayList<>();
+            blocks.add(new Block(22f, 8f, yy -> heading("Build", gx, yy, col)));
             for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(
                     landlordsector.data.Upgrades.Kind.RENOVATION)) {
                 if (p.has(d.id) || !landlordsector.data.Upgrades.fits(d, p)) {
@@ -811,22 +800,19 @@ public class RealEstatePage implements ManagePage {
                 // 1.0.1 (Andrzej: "just hide them conditionally from the upgrades panel"): no heated floors on a
                 // hot world.
                 if (landlordsector.PropertyStats.noUse(d, p.market(), p.features(false))) continue;
-                if (y > height - 40f) {
-                    hidden++;
-                    continue;
-                }
-                float cost = Actions.renovationCost(p, d);
-                String no = Actions.cannotBuild(p, d);
-                upgradeName(p, d, d.name, null, gx, y + 5f, col - 190f);
-                button("build:" + p.id + ":" + d.id, "Build for " + Misc.getDGSCredits(cost), gx + col - 180f, y, 180f,
-                        26f, no == null);
-                String costLine = "Costs " + Misc.getDGSCredits(d.minCost) + " plus " + Math.round(d.cost * 100f)
-                        + "% of the home's value.";
-                if (no != null) tip(gx + col - 180f, y, 180f, 26f, d.name, costLine, no);
-                else tip(gx + col - 180f, y, 180f, 26f, d.name, costLine);
-                y += 30f;
+                blocks.add(new Block(26f, 4f, yy -> {
+                    float cost = Actions.renovationCost(p, d);
+                    String no = Actions.cannotBuild(p, d);
+                    upgradeName(p, d, d.name, null, gx, yy + 5f, col - 190f);
+                    button("build:" + p.id + ":" + d.id, "Build for " + Misc.getDGSCredits(cost), gx + col - 180f, yy,
+                            180f, 26f, no == null);
+                    String costLine = "Costs " + Misc.getDGSCredits(d.minCost) + " plus " + Math.round(d.cost * 100f)
+                            + "% of the home's value.";
+                    if (no != null) tip(gx + col - 180f, yy, 180f, 26f, d.name, costLine, no);
+                    else tip(gx + col - 180f, yy, 180f, 26f, d.name, costLine);
+                }));
             }
-            if (hidden > 0) text("And " + hidden + " more that do not fit on the screen.", Misc.getGrayColor(), gx, y, col);
+            scrollColumn("upgrades:" + p.id, blocks, gx, col, y0, height - 8f);
         }
 
         /**
@@ -836,7 +822,7 @@ public class RealEstatePage implements ManagePage {
         private void buildServicesTab(Property p, float rx, float y0) {
             float cw = contentWidth(rightW());
             float y = y0;
-            title("Services", rx, y, cw);
+            heading("Services", rx, y, cw);
             tip(rx, y, cw, 26f, "Services", "Paid at the end of every month while hired, as a share of the home's Normal"
                     + " rent, also while it stands empty. Cancel at any time.");
             y += 30f;
@@ -858,7 +844,7 @@ public class RealEstatePage implements ManagePage {
                 text(Misc.getDGSCredits(price) + " a month", Misc.getGrayColor(), rx + cw - 400f, y + 5f, 180f);
                 Btn b = button("service:" + p.id + ":" + d.id, on ? "Cancel" : "Hire", rx + cw - 200f, y, 200f, 26f,
                         true);
-                b.selected = on;
+                b.select(on);
                 y += 30f;
             }
         }
@@ -1045,41 +1031,11 @@ public class RealEstatePage implements ManagePage {
             }
             list.sort((a, b) -> Boolean.compare(!hiredFinder(a), !hiredFinder(b)));
             // 2.7.0 (the author: "It would be nice if the headhunters were a scrollable list instead of a paginated
-            // page"): the mouse wheel moves the list one card at a time, with a bar on the right.
+            // page"). 2.8.0: the game's scroller, smooth, with its own scroll bar.
             float w = Math.min(width - 28f, 1280f);
-            float top = TOP, bottom = height - 8f;
-            int fit = Math.max(1, (int) ((bottom - top + 6f) / (FINDER_H + 6f)));
-            int maxSkip = Math.max(0, list.size() - fit);
-            finderSkip = Math.max(0, Math.min(finderSkip, maxSkip));
-            int last = Math.min(list.size(), finderSkip + fit);
-            for (int i = finderSkip; i < last; i++) finderCard(list.get(i), 8f, top + (i - finderSkip) * (FINDER_H + 6f), w);
-            finderBar = maxSkip > 0;
-            if (!finderBar) return;
-            fBarX = 8f + w + 6f;
-            fBarTop = top;
-            fBarH = (last - finderSkip) * (FINDER_H + 6f) - 6f;
-            fThumbH = Math.max(16f, fBarH * fit / list.size());
-            fThumbY = Math.min(fBarTop + fBarH - fThumbH, fBarTop + fBarH * finderSkip / list.size());
-        }
-
-        private int finderSkip;
-        private boolean finderBar;
-        private float fBarX, fBarTop, fBarH, fThumbY, fThumbH;
-
-        @Override
-        protected boolean onScroll(int dir, float x, float y) {
-            if (mode != Mode.FINDERS || !finderBar || y < TOP) return false;
-            finderSkip -= dir;
-            rebuild();
-            return true;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            super.renderBelow(alphaMult);
-            if (!finderBar || mode != Mode.FINDERS) return;
-            quad(fBarX, fBarTop, 4f, fBarH, Misc.getDarkPlayerColor(), 0.4f * alphaMult);
-            quad(fBarX, fThumbY, 4f, fThumbH, Misc.getBasePlayerColor(), 0.8f * alphaMult);
+            List<Block> cards = new ArrayList<>();
+            for (FinderDefs.Def d : list) cards.add(new Block(FINDER_H, 6f, y -> finderCard(d, 8f, y, w)));
+            scrollColumn("finders", cards, 8f, w, TOP, height - 8f);
         }
 
         private static final float FINDER_H = 66f;
@@ -1099,7 +1055,8 @@ public class RealEstatePage implements ManagePage {
             boolean hired = s != null && s.hired;
             box(x, y, w, FINDER_H);
             portrait(s != null && s.person != null ? s.person.getPortraitSprite() : null, x + 6f, y + 6f, 54f);
-            float tx = x + 68f, bw = 220f, pw = 230f, hw = w - 80f - bw - pw;
+            // 2.8.0: the button wide enough for "Hire on Port Tse Franchise Station".
+            float tx = x + 68f, bw = 260f, pw = 210f, hw = w - 80f - bw - pw;
             com.fs.starfarer.api.campaign.econ.MarketAPI home = Finders.homeMarket(d);
             String world = home != null ? home.getName() : null;
             // 2.6.0: the world in its faction's color, the name plain.

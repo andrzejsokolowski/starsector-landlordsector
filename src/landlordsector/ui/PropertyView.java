@@ -545,6 +545,13 @@ public abstract class PropertyView extends Canvas {
 
     /** Where the right column (the bars) starts, from the sheet's left edge (0.5.0: nearer the middle). */
     protected static final float RIGHT_COL = 430f;
+    /** The right column's own width: a name, a bar and its number. */
+    protected static final float RIGHT_W = 285f;
+
+    /** 2.8.0: where the right column starts on a sheet {@code w} wide: RIGHT_COL, or less so the bars still fit. */
+    protected static float rightCol(float w) {
+        return Math.max(310f, Math.min(RIGHT_COL, w - RIGHT_W));
+    }
 
     /**
      * Width the sheet uses (0.5.0, Andrzej: the picture about a third smaller): two thirds of the 0.4 width, at
@@ -585,8 +592,10 @@ public abstract class PropertyView extends Canvas {
 
         float r = ty + 30f;
         float lx = x;
-        float rx = x + RIGHT_COL;
-        float vw = RIGHT_COL - 130f;
+        // 2.8.0: the right column moves in on a narrow sheet (the Build tab at 1366x768 cut its bars off).
+        float rightCol = rightCol(w);
+        float rx = x + rightCol;
+        float vw = rightCol - 130f;
 
         row("Value", s.valueLine, Misc.getHighlightColor(), lx, r, vw);
         if (s.valueLines != null) tipColored(lx, r, 260f, ROW, "Value", valueWithLocation(s));
@@ -600,9 +609,9 @@ public abstract class PropertyView extends Canvas {
         float rightEnd = r;
         if (st != null) {
             rightEnd = r + (s.tenant != null ? 7 : 3) * ROW;
-            stat("Comfort", st.comfort, GOLD, rx, r);
+            stat("Comfort", st.comfort, Misc.getHighlightColor(), rx, r);
             tipColored(rx, r, 280f, ROW, "Comfort " + Math.round(st.comfort), st.comfortLines);
-            stat("Decor", st.decor, GOLD, rx, r + ROW);
+            stat("Decor", st.decor, Misc.getHighlightColor(), rx, r + ROW);
             tipColored(rx, r + ROW, 280f, ROW, "Decor " + Math.round(st.decor), st.decorLines);
             stat("Security", st.security, SECURITY, rx, r + 2 * ROW);
             tipColored(rx, r + 2 * ROW, 280f, ROW, "Security " + Math.round(st.security), st.securityLines);
