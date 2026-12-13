@@ -1,3 +1,7 @@
+Version 2.9.0 (2026-12-13)
+- Your furniture storage is now the one OddiszCommons keeps for every mod with furniture. With From Zero, the same pieces go into your homes or your captain's cabin, and a piece's tooltip says what it does in each place
+- Needs OddiszCommons 1.3.0 or newer
+
 Version 2.8.0 (2026-12-13)
 - Every Landlordsector screen takes the game's own look: your faction's colours, the game's buttons, tab rows and section headings, and the game's hover tooltips. What each button does is unchanged
 - Long lists scroll smoothly with the game's scroll bar: applicants and the tenant pool, headhunters, the Build plan, the Upgrades tab's build list, companies, homes for sale and the Family page

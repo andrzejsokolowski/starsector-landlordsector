@@ -51,6 +51,8 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
             }
         }
         Art.loadFurnitureIcons();
+        // 2.9.0: the furniture storage is OddiszCommons's shared one; item tooltips say what a piece does in a home.
+        HomeFurniture.register();
         Manage.addPage(Settings.MOD_ID, "Real estate", new Color(200, 170, 80), new RealEstatePage());
         // 1.16.0 (LLS-46, from Landlordsector Renewed): the family has its own page next to Real estate.
         Manage.addPage(landlordsector.manage.FamilyPage.PAGE_ID, "Family", new Color(200, 170, 80),
@@ -198,7 +200,7 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
                 if (!i.furniture) continue;
                 if (!seen.add(i.id)) {
                     it.remove();
-                    p.addFurniture(i.id, 1);
+                    HomeFurniture.store(i.id, 1);
                 }
             }
         }

@@ -648,7 +648,7 @@ public final class Builds {
             Upgrades.Def d = Upgrades.get(id);
             if (d == null || !d.furniture()) return "That is not furniture.";
             if (!seen.add(id)) return "A home holds one of each piece of furniture.";
-            if (Portfolio.get().furnitureCount(id) <= 0) return "You have no " + d.name + " in your furniture storage.";
+            if (HomeFurniture.stored(id) <= 0) return "You have no " + d.name + " in your furniture storage.";
             if (!Upgrades.fits(d, preview)) return d.name + " does not fit " + PropertyStats.article(
                     t.name.toLowerCase()) + ".";
         }
@@ -664,7 +664,7 @@ public final class Builds {
         Construction c = Portfolio.get().construction();
         Cost cost = cost(m, plan);
         Actions.spend(cost.total);
-        for (String id : plan.furniture) Portfolio.get().addFurniture(id, -1);
+        for (String id : plan.furniture) HomeFurniture.take(id);
         Order o = new Order();
         o.id = c.newOrderId();
         o.marketId = m.getId();
@@ -708,7 +708,7 @@ public final class Builds {
         if (o == null || !c.orders().remove(o)) return "That order is gone.";
         float back = o.started() ? o.cost * 0.5f : o.cost;
         Global.getSector().getPlayerFleet().getCargo().getCredits().add(back);
-        for (String id : o.furniture()) Portfolio.get().addFurniture(id, 1);
+        for (String id : o.furniture()) HomeFurniture.store(id, 1);
         return "Cancelled: " + o.label() + " on " + o.marketName + ". " + Misc.getDGSCredits(back) + " back"
                 + (o.started() ? " (half: the work had started)." : ".");
     }
@@ -740,7 +740,7 @@ public final class Builds {
             // The author (22): the work stops and half the money comes back; it very rarely happens.
             float back = o.cost * 0.5f;
             Global.getSector().getPlayerFleet().getCargo().getCredits().add(back);
-            for (String id : o.furniture()) Portfolio.get().addFurniture(id, 1);
+            for (String id : o.furniture()) HomeFurniture.store(id, 1);
             Notify.news("Building stopped: " + o.marketName + " is no longer your colony. " + Misc.getDGSCredits(back)
                     + " of the " + o.label().toLowerCase() + "'s price came back.", "Building stopped", false);
         }

@@ -893,6 +893,24 @@ public final class RulesCheck {
             String[] c = line.split(",", -1);
             if (c.length > 15 && !c[1].isEmpty() && !"id".equals(c[1])) rows.put(c[1], c);
         }
+        // 2.9.0: the pieces are listed in the shared furniture list of OddiszCommons (id, kind, picture).
+        java.nio.file.Path shared = dir.resolve("../oddisz_commons/furniture.csv").normalize();
+        java.util.Set<String> listed = new java.util.LinkedHashSet<>();
+        java.util.List<String> sharedLines = java.nio.file.Files.readAllLines(shared,
+                java.nio.charset.StandardCharsets.UTF_8);
+        expect(!sharedLines.isEmpty() && "id,kind,picture".equals(sharedLines.get(0).trim()),
+                "oddisz_commons/furniture.csv starts with the header id,kind,picture");
+        for (String line : sharedLines.subList(Math.min(1, sharedLines.size()), sharedLines.size())) {
+            if (line.trim().isEmpty()) continue;
+            String[] c = line.split(",", -1);
+            expect(c.length == 3, "oddisz_commons/furniture.csv: three columns in " + line);
+            expect(listed.add(c[0].trim()), "oddisz_commons/furniture.csv lists " + c[0] + " twice");
+            expect(c[0].startsWith(landlordsector.data.Upgrades.ITEM_PREFIX), "oddisz_commons/furniture.csv: "
+                    + c[0] + " is not a Landlordsector piece");
+            expect(landlordsector.data.Upgrades.byItem(c[0].trim()) != null, "oddisz_commons/furniture.csv: "
+                    + c[0] + " is no furniture in upgrades.json");
+            expect(c.length < 2 || !c[1].trim().isEmpty(), "oddisz_commons/furniture.csv: " + c[0] + " has no kind");
+        }
         java.util.Set<String> eventIds = new java.util.HashSet<>();
         for (landlordsector.data.TenantEvents.Def e : landlordsector.data.TenantEvents.all()) eventIds.add(e.id);
         java.util.Set<String> likedTags = new java.util.HashSet<>();
@@ -923,9 +941,10 @@ public final class RulesCheck {
                 if (row != null) {
                     expect(row[0].equals(d.name), d.id + ": the item name must match " + d.name);
                     expect(row[2].contains(landlordsector.data.Upgrades.FURNITURE_TAG), d.id + ": item tag");
-                    expect("landlordsector.items.FurnitureItemPlugin".equals(row[12]), d.id + ": item plugin");
+                    expect("oddiszcommons.furniture.FurnitureItemPlugin".equals(row[12]), d.id + ": item plugin");
                     expect(row[15].trim().matches("\\d+"), d.id + ": item order must be a number");
                 }
+                expect(listed.contains(d.itemId()), d.id + ": not listed in oddisz_commons/furniture.csv");
             } else {
                 expect(d.minCost > 0f && d.cost > 0f, d.id + ": an upgrade has a cost");
                 expect(!(d.valueShare > 0f && d.effects.price != 1f), d.id + ": a flat value or a percent, not both");

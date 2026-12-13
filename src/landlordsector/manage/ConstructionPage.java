@@ -391,7 +391,7 @@ public class ConstructionPage implements ManagePage {
             // Furniture from your storage.
             List<Upgrades.Def> stored = new ArrayList<>();
             for (Upgrades.Def d : Upgrades.of(Upgrades.Kind.FURNITURE)) {
-                if (Portfolio.get().furnitureCount(d.id) > 0) stored.add(d);
+                if (landlordsector.HomeFurniture.stored(d.id) > 0) stored.add(d);
             }
             Property preview = Builds.preview(m, plan);
             out.add(new Block(20f + Math.max(20f, grid(stored.size())), 8f, y -> {
@@ -407,8 +407,8 @@ public class ConstructionPage implements ManagePage {
                     boolean fits = Upgrades.fits(d, preview);
                     boolean ok = on || (fits && plan.furniture.size() < t.slots);
                     float bx = cellX(px, w, i), by = cellY(y + 20f, i);
-                    Btn b = button("fur:" + d.id, d.name + " (" + Portfolio.get().furnitureCount(d.id) + ")", bx, by, cw,
-                            BH, ok);
+                    Btn b = button("fur:" + d.id, d.name + " (" + landlordsector.HomeFurniture.stored(d.id) + ")", bx,
+                            by, cw, BH, ok);
                     b.select(on);
                     List<String[]> lines = new ArrayList<>(Tips.upgrade(d));
                     if (!fits) lines.add(new String[] {"Does not fit " + PropertyStats.article(t.name.toLowerCase())

@@ -82,7 +82,8 @@ Requires LunaLib and OddiszCommons.
   they may move out to get treatment.
 - **Upgrades** (upgrades.json): furniture (items `lls_<id>` in special_items.csv, sold in open markets with a
   property agent and found in salvage; right-click one to put it in the furniture storage, then drag it into a
-  home's slots on the Furniture tab (F)) and upgrades (credits, built at once, no slots, `conflicts` only; Upgrades
+  home's slots on the Furniture tab (F); since 2.9.0 the storage is the shared one of OddiszCommons, so with From
+  Zero the same pieces also go into the captain's cabin) and upgrades (credits, built at once, no slots, `conflicts` only; Upgrades
   tab (G)). Both use the house trait effects plus `levels`, `env`, `kids` and `events`; `price` raises the value by
   a percent, `valueShare` by a flat share of the cost.
 - **Tenant happiness** (0 to 100): from comfort, decor (below 20 costs happiness), condition, security, the

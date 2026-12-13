@@ -691,7 +691,7 @@ public class RealEstatePage implements ManagePage {
             }
             y += size + 24f;
 
-            java.util.Map<String, Integer> store = Portfolio.get().furniture();
+            java.util.Map<String, Integer> store = landlordsector.HomeFurniture.storage();
             int total = 0;
             for (Integer n : store.values()) total += n;
             heading("Furniture storage: " + total, rx, y, cw);

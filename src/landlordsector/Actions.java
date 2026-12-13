@@ -88,7 +88,7 @@ public final class Actions {
      * family and questions go; the caller removes the home from the portfolio. Returns the line for the player.
      */
     public static String repossess(Property p) {
-        for (Installed i : p.upgrades()) if (i.furniture) Portfolio.get().addFurniture(i.id, 1);
+        for (Installed i : p.upgrades()) if (i.furniture) HomeFurniture.store(i.id, 1);
         Family.release(p);
         Choices.cancel(p);
         Mortgage.clear(p);
@@ -183,7 +183,7 @@ public final class Actions {
         if (!furnished) {
             for (Installed i : p.upgrades()) {
                 if (!i.furniture) continue;
-                Portfolio.get().addFurniture(i.id, 1);
+                HomeFurniture.store(i.id, 1);
                 back++;
             }
         }
@@ -228,14 +228,6 @@ public final class Actions {
         return n;
     }
 
-    /** Moves one piece of furniture from the cargo into the furniture storage (the item's right-click). */
-    public static String store(String upgradeId) {
-        landlordsector.data.Upgrades.Def d = landlordsector.data.Upgrades.get(upgradeId);
-        if (d == null || !d.furniture()) return "That is not furniture.";
-        Portfolio.get().addFurniture(d.id, 1);
-        return d.name + " is in your furniture storage. Place it from the Real estate tab of the Manage screen.";
-    }
-
     /** Null when this furniture can go into this home now, or the reason it cannot. */
     public static String cannotPlace(Property p, landlordsector.data.Upgrades.Def d) {
         if (p.market() == null) return "The colony is gone.";
@@ -244,7 +236,7 @@ public final class Actions {
         }
         if (p.hasFurniture(d.id)) return "There is already one in this home.";
         if (p.furnitureCount() >= p.tier().slots) return "All furniture slots are full.";
-        if (Portfolio.get().furnitureCount(d.id) <= 0) return "You have none in storage.";
+        if (HomeFurniture.stored(d.id) <= 0) return "You have none in storage.";
         return null;
     }
 
@@ -252,7 +244,7 @@ public final class Actions {
     public static String place(Property p, landlordsector.data.Upgrades.Def d) {
         String no = cannotPlace(p, d);
         if (no != null) return no;
-        Portfolio.get().addFurniture(d.id, -1);
+        HomeFurniture.take(d.id);
         p.upgrades().add(new Installed(d.id, true, 0f));
         p.addLog("Placed: " + d.name + ".", true, "Placed: " + d.name + ".");
         Global.getSoundPlayer().playUISound("ui_cargo_special_industrial_drop", 1f, 1f);
@@ -262,7 +254,7 @@ public final class Actions {
     /** Takes a piece of furniture out of the home and back into the storage. */
     public static String takeBack(Property p, Installed i) {
         if (i == null || !i.furniture || !p.upgrades().remove(i)) return "That furniture is not there.";
-        Portfolio.get().addFurniture(i.id, 1);
+        HomeFurniture.store(i.id, 1);
         p.addLog("Took back: " + i.name() + ".");
         Global.getSoundPlayer().playUISound("ui_cargo_special_industrial_pickup", 1f, 1f);
         return "Took back: " + i.name() + ".";

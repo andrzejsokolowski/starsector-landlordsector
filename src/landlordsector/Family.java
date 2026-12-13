@@ -1374,7 +1374,7 @@ public final class Family {
             List<Upgrades.Def> pieces = new ArrayList<>(Upgrades.of(Upgrades.Kind.FURNITURE));
             if (pieces.isEmpty()) continue;
             Upgrades.Def d = pieces.get(RANDOM_HOME.nextInt(pieces.size()));
-            portfolio.furniture().merge(d.id, 1, Integer::sum);
+            HomeFurniture.store(d.id, 1);
             Notify.news(c.name + " found " + article(d.name) + " in the mine and sent it home. It is in your furniture"
                     + " storage.", d.name, true);
         }

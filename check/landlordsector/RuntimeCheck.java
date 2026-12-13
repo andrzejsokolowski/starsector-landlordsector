@@ -377,19 +377,26 @@ public final class RuntimeCheck {
         expect(hot.levelLines.get("heat").get(0)[0].endsWith("Heat +1"), "the heat tooltip names its source");
         expect(!hot.levels.containsKey("light") && !hot.levels.containsKey("noise"), "no Light or Noise levels (0.5.0)");
 
-        // Furniture through the storage (0.5.0).
+        // Furniture through the storage (0.5.0). 2.9.0: the shared storage of OddiszCommons, keyed by the item id.
         landlordsector.data.Upgrades.Def fans = landlordsector.data.Upgrades.get("fans");
         expect(Actions.cannotPlace(home, fans) != null, "no placing furniture you do not have");
-        expect(Actions.store("fans").startsWith("Fans is in your furniture storage"), "right-click stores furniture");
-        Portfolio.get().addFurniture("fans", 1);
-        expect(Actions.place(home, fans).startsWith("Placed") && Portfolio.get().furnitureCount("fans") == 1,
+        HomeFurniture.store("fans", 2);
+        expect(oddiszcommons.furniture.Furniture.stored("lls_fans") == 2 && HomeFurniture.storage().get("fans") == 2,
+                "home furniture is in the shared storage under its item id");
+        oddiszcommons.furniture.Furniture.store("fz_cot", 1);
+        expect(!HomeFurniture.storage().containsKey("fz_cot") && !HomeFurniture.storage().containsKey("cot")
+                && HomeFurniture.stored("cot") == 0, "another mod's piece in the shared storage is not home furniture");
+        expect(oddiszcommons.furniture.Furniture.take("fz_cot") && !HomeFurniture.take("cot"),
+                "the other mod's piece stays its own");
+        expect(!HomeFurniture.describe("fz_cot", null, 0f), "the In a home tooltip skips another mod's piece");
+        expect(Actions.place(home, fans).startsWith("Placed") && HomeFurniture.stored("fans") == 1,
                 "placing takes one piece out of the storage");
         expect(home.stats().levels.get("heat") == 0, "fans take Heat 1 down to 0");
         expect(home.stats().health > hot.health, "a cooler home is healthier");
         expect("There is already one in this home.".equals(Actions.cannotPlace(home, fans)),
                 "a home holds one of each piece");
         Installed placed = home.upgrades().get(home.upgrades().size() - 1);
-        expect(Actions.takeBack(home, placed).startsWith("Took back") && Portfolio.get().furnitureCount("fans") == 2,
+        expect(Actions.takeBack(home, placed).startsWith("Took back") && HomeFurniture.stored("fans") == 2,
                 "taking furniture back puts it in the storage");
         expect(home.stats().levels.get("heat") == 1, "without the fans the heat is back");
 
@@ -446,12 +453,12 @@ public final class RuntimeCheck {
         home.upgrades().add(building);
         home.upgrades().add(new Installed("sofa", true, 0f));
         home.upgrades().add(new Installed("sofa", true, 0f));
-        int sofasStored = Portfolio.get().furnitureCount("sofa");
+        int sofasStored = HomeFurniture.stored("sofa");
         LandlordsectorModPlugin.upgradeTo050(Portfolio.get(), new Random(3));
         expect(building.ready() && building.days == 0f, "an old renovation still being built is done on load");
         int sofas = 0;
         for (Installed i : home.upgrades()) if (i.furniture && "sofa".equals(i.id)) sofas++;
-        expect(sofas == 1 && Portfolio.get().furnitureCount("sofa") == sofasStored + 1,
+        expect(sofas == 1 && HomeFurniture.stored("sofa") == sofasStored + 1,
                 "a second sofa in one home goes to the storage");
         expect(home.neighbor != null, "every home has a neighbour after loading");
         for (Installed i : new java.util.ArrayList<>(home.upgrades())) {
@@ -626,8 +633,13 @@ public final class RuntimeCheck {
                 "the portfolio survives a save");
         expect((back.properties().get(0).tenant != null) == (home.tenant != null)
                 && back.tenantPool().size() == Portfolio.get().tenantPool().size(), "tenants and the pool survive a save");
-        expect(back.furnitureCount("fans") == Portfolio.get().furnitureCount("fans")
+        // 2.9.0: the furniture storage is the shared map in the sector's persistent data, not in the portfolio.
+        HomeFurniture.store("sofa", 1);
+        Object storageBack = x.fromXML(x.toXML(persistent.get(oddiszcommons.furniture.Furniture.STORAGE_KEY)));
+        Object sofasBack = storageBack instanceof Map ? ((Map<?, ?>) storageBack).get("lls_sofa") : null;
+        expect(sofasBack instanceof Integer && (Integer) sofasBack == HomeFurniture.stored("sofa")
                 && "none".equals(back.properties().get(0).neighbor), "the storage and neighbours survive a save");
+        HomeFurniture.take("sofa");
         expect(back.properties().get(0).upgrades().size() == home.upgrades().size()
                 && back.properties().get(0).has("pool"), "upgrades survive a save");
 
@@ -635,11 +647,11 @@ public final class RuntimeCheck {
         before = credits.get();
         float sale = home.saleValue(false);
         expect(home.saleValue(true) > sale, "a furnished sale pays for the furniture");
-        int fansBefore = Portfolio.get().furnitureCount("fans");
+        int fansBefore = HomeFurniture.stored("fans");
         expect(Actions.sell(home).startsWith("Sold"), "selling works");
         expect(Math.abs(credits.get() - before - sale) < CREDIT_EPS, "the sale pays the sale value");
         expect(Math.abs(sale - home.value() * (1f - 0.05f)) < 1f, "sale minus the 5 percent fee, no tariff (1.12.3)");
-        expect(Portfolio.get().furnitureCount("fans") == fansBefore + 1, "selling a home puts its furniture in storage");
+        expect(HomeFurniture.stored("fans") == fansBefore + 1, "selling a home puts its furniture in storage");
 
         // A colony that is gone takes its homes with it.
         markets.remove(b.getId());

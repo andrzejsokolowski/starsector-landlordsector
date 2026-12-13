@@ -130,7 +130,7 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   slots, built at once (`Actions.build`), `conflicts`, `valueShare` (flat value, `Upgrades.flatValue`, added in
   `Property.fullValue` / `MarketRules.listingValue`). Furniture lives in `Portfolio.furniture` (id to count):
   `FurnitureItemPlugin` right-click stores it, the Furniture tab (F) uses `Canvas.draggable` / `dropZone` /
-  `onDrop`. Events have a `type`: house events (`rollEvent`, happiness-weighted) and tenant events
+  `onDrop` (2.9.0: the shared OddiszCommons storage through `HomeFurniture` instead). Events have a `type`: house events (`rollEvent`, happiness-weighted) and tenant events
   (`rollTenantEvent`, `TenantRules.tenantEventWeight`: health, security, traits; `dies`, `addTenantTrait`...).
   Marks (house traits with `mark`, Graffiti and Dirty) are cleaned by repairs. Homes per market:
   `MarketRules.housingSlots` = size, `listingRoll`. `upgradeTo050` rolls neighbours, finishes old renovations,
@@ -347,6 +347,16 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   - Renewed does; a stencil keeps its drawing inside), keeps its scroll offset across rebuilds; `Block` moved into
   Canvas. Build tab: `planW` 360 to 470 so the sheet keeps its right column (`PropertyView.rightCol`), `cols` 2 or 3,
   the Order reason under the button. Checked in the test game at 1366x768 and 1280x960 (screenshots on the ticket).
+  2.9.0 shared furniture (the LLS ticket "Shared furniture with From Zero (Landlordsector side of FZ-48)"): the
+  storage is the one in OddiszCommons 1.3.0 (`oddiszcommons.furniture.Furniture`, sector persistent data
+  `oddisz_furniture`, keyed by item id `lls_<id>`), so From Zero's captain's cabin and the homes draw on the same
+  pieces. `HomeFurniture` wraps it by upgrade id (`stored` / `store` / `take`, `storage()` leaves other mods' pieces
+  out) and registers the "In a home" place (`Furniture.addPlace("landlordsector_home", ...)`, the `Tips.upgrade` lines
+  in every piece's item tooltip). The 21 items use `oddiszcommons.furniture.FurnitureItemPlugin` (our own item plugin
+  is gone) and are listed in `data/config/oddisz_commons/furniture.csv` (id, kind, picture; blank picture = item icon).
+  `Portfolio.furniture` is unused but kept so older saves load; no migration (fresh saves). The pieces stay ours:
+  ids, icons, special_items.csv rows and `FurnitureSources`. RulesCheck pins the plugin and that furniture.csv lists
+  exactly the furniture in upgrades.json.
 
 ## Known limits
 
