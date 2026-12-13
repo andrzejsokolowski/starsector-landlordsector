@@ -60,12 +60,23 @@ public final class Upgrades {
         /** What it does, in the house trait format. */
         public final HouseTraits.Def effects = new HouseTraits.Def();
 
+        /**
+         * 2.10.0: another mod's furniture item this row gives home effects to (From Zero's {@code fz_cot}), or null
+         * for this mod's own {@code lls_<id>} item. Such a row's id is the item id, and its name is the item's name.
+         */
+        public String item;
+
         public boolean furniture() {
             return kind == Kind.FURNITURE;
         }
 
         public String itemId() {
-            return ITEM_PREFIX + id;
+            return item != null ? item : ITEM_PREFIX + id;
+        }
+
+        /** 2.10.0: a piece of another mod. Landlordsector never stocks, drops or buys it; its own mod does. */
+        public boolean foreign() {
+            return item != null;
         }
     }
 
@@ -83,11 +94,17 @@ public final class Upgrades {
         if (arr != null) {
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
-                if (o == null || o.optString("id", "").isEmpty()) continue;
+                if (o == null) continue;
+                // 2.10.0: a row may name another mod's item instead of an id; the item id is then its id.
+                String item = o.has("item") && !o.isNull("item") ? o.optString("item", "").trim() : "";
+                String id = o.has("id") && !o.isNull("id") ? o.optString("id", "").trim() : item;
+                if (id.isEmpty()) continue;
                 Def d = new Def();
-                d.id = o.optString("id");
+                d.id = id;
+                d.item = item.isEmpty() ? null : item;
                 String kind = o.optString("kind", "furniture");
                 d.kind = "renovation".equals(kind) || "upgrade".equals(kind) ? Kind.RENOVATION : Kind.FURNITURE;
+                if (d.item != null && d.kind != Kind.FURNITURE) continue;
                 d.name = o.optString("name", d.id);
                 d.cost = (float) o.optDouble("cost", 0);
                 d.minCost = (float) o.optDouble("minCost", 0);
@@ -152,9 +169,51 @@ public final class Upgrades {
 
     /** The upgrade a cargo item places, or null for any other item. */
     public static Def byItem(String itemId) {
-        if (itemId == null || !itemId.startsWith(ITEM_PREFIX)) return null;
+        if (itemId == null) return null;
+        for (Def d : defs.values()) {
+            if (d.item != null && d.item.equals(itemId)) return d;
+        }
+        if (!itemId.startsWith(ITEM_PREFIX)) return null;
         Def d = defs.get(itemId.substring(ITEM_PREFIX.length()));
-        return d != null && d.furniture() ? d : null;
+        return d != null && d.furniture() && d.item == null ? d : null;
+    }
+
+    /**
+     * 2.10.0: called once after {@link #load}. Rows for another mod's item stay only while that item exists (the mod
+     * is on and has the piece) and take the item's name; {@code nameOf} gives an item's name, or null when there is
+     * no such item. Returns how many such rows were kept.
+     */
+    public static int linkItems(java.util.function.Function<String, String> nameOf) {
+        Map<String, Def> map = new LinkedHashMap<>(defs);
+        int kept = 0;
+        java.util.Iterator<Def> it = map.values().iterator();
+        while (it.hasNext()) {
+            Def d = it.next();
+            if (d.item == null) continue;
+            String name = nameOf.apply(d.item);
+            if (name == null) {
+                it.remove();
+                continue;
+            }
+            d.name = name;
+            d.effects.name = name;
+            kept++;
+        }
+        for (Def d : map.values()) {
+            if (d.conflicts.isEmpty()) continue;
+            Set<String> s = new java.util.HashSet<>(d.conflicts);
+            s.retainAll(map.keySet());
+            d.conflicts = s;
+        }
+        defs = map;
+        return kept;
+    }
+
+    /** 2.10.0: this mod's own furniture: what its markets stock, loot holds and the family buys or finds. */
+    public static List<Def> ownFurniture() {
+        List<Def> out = new ArrayList<>();
+        for (Def d : defs.values()) if (d.furniture() && !d.foreign()) out.add(d);
+        return out;
     }
 
     public static Collection<Def> all() {

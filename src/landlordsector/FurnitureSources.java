@@ -67,9 +67,10 @@ public class FurnitureSources implements ColonyInteractionListener, ShowLootList
         p.shopStocked().put(market.getId(), Global.getSector().getClock().getTimestamp());
         CargoAPI cargo = open.getCargo();
         for (CargoStackAPI s : cargo.getStacksCopy()) {
-            if (s.isSpecialStack() && Upgrades.byItem(s.getSpecialDataIfSpecial().getId()) != null) {
-                cargo.removeStack(s);
-            }
+            if (!s.isSpecialStack()) continue;
+            Upgrades.Def d = Upgrades.byItem(s.getSpecialDataIfSpecial().getId());
+            // 2.10.0: only our own pieces; another mod's furniture is that mod's stock.
+            if (d != null && !d.foreign()) cargo.removeStack(s);
         }
         int n = Upgrades.shopMin() + random.nextInt(Upgrades.shopMax() - Upgrades.shopMin() + 1);
         for (int i = 0; i < n; i++) {
@@ -119,9 +120,9 @@ public class FurnitureSources implements ColonyInteractionListener, ShowLootList
         return e.getMemoryWithoutUpdate().getBoolean(MemFlags.MEMORY_KEY_NO_SHIP_RECOVERY);
     }
 
-    /** A random piece of furniture whose cargo item exists in this game. */
+    /** A random piece of our own furniture whose cargo item exists in this game (never another mod's piece). */
     static Upgrades.Def pick(Random random) {
-        List<Upgrades.Def> all = Upgrades.of(Upgrades.Kind.FURNITURE);
+        List<Upgrades.Def> all = Upgrades.ownFurniture();
         for (int tries = 0; tries < 10 && !all.isEmpty(); tries++) {
             Upgrades.Def d = all.get(random.nextInt(all.size()));
             try {

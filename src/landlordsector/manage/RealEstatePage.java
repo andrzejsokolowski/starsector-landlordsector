@@ -738,7 +738,7 @@ public class RealEstatePage implements ManagePage {
         /** A piece of furniture's icon: its item's own picture. */
         private String icon(String upgradeId) {
             try {
-                String n = Global.getSettings().getSpecialItemSpec(landlordsector.data.Upgrades.ITEM_PREFIX + upgradeId)
+                String n = Global.getSettings().getSpecialItemSpec(landlordsector.HomeFurniture.itemOf(upgradeId))
                         .getIconName();
                 if (n != null && !n.isEmpty()) return n;
             } catch (Throwable ignored) {

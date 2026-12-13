@@ -1,3 +1,7 @@
+Version 2.10.0 (2026-12-13)
+- From Zero's furniture works in your homes too: its beds, pets, plants, rugs, lamps, games and more have home effects, show on the Furniture tab and say what they do "In a home" in their tooltip
+- Ship-only From Zero pieces (cryo bunk, squadron pennant, fuel still, flight simulator, captain's logbook, chart table) do nothing in a home and stay off the Furniture tab
+
 Version 2.9.0 (2026-12-13)
 - Your furniture storage is now the one OddiszCommons keeps for every mod with furniture. With From Zero, the same pieces go into your homes or your captain's cabin, and a piece's tooltip says what it does in each place
 - Needs OddiszCommons 1.3.0 or newer

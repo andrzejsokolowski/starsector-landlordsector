@@ -205,8 +205,9 @@ public class Property {
         for (Installed i : upgrades()) {
             if (!i.furniture) continue;
             try {
-                v += Global.getSettings().getSpecialItemSpec(landlordsector.data.Upgrades.ITEM_PREFIX + i.id)
-                        .getBasePrice();
+                landlordsector.data.Upgrades.Def d = landlordsector.data.Upgrades.get(i.id);
+                String item = d != null ? d.itemId() : landlordsector.data.Upgrades.ITEM_PREFIX + i.id;
+                v += Global.getSettings().getSpecialItemSpec(item).getBasePrice();
             } catch (Throwable ignored) {
                 // An item from a mod that is gone is worth nothing.
             }

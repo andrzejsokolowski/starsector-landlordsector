@@ -725,6 +725,8 @@ public final class Family {
             if (!s.isSpecialStack() || s.getSpecialDataIfSpecial() == null) continue;
             String id = s.getSpecialDataIfSpecial().getId();
             if (id == null || id.startsWith(Upgrades.ITEM_PREFIX) || "wormhole_anchor".equals(id)) continue;
+            // 2.10.0: no furniture of any mod (the shared OddiszCommons list).
+            if (oddiszcommons.furniture.Furniture.isPiece(id) || Upgrades.byItem(id) != null) continue;
             if (s.getSpecialItemSpecIfSpecial() != null && (s.getSpecialItemSpecIfSpecial().hasTag("mission_item")
                     || s.getSpecialItemSpecIfSpecial().hasTag("mission"))) {
                 continue;
@@ -1371,7 +1373,7 @@ public final class Family {
         // 1.8.0: miners who took extra classes sometimes find a piece of furniture and send it home.
         for (Child c : portfolio.adultKids()) {
             if (c.pay <= 0f || !c.classes || RANDOM_HOME.nextFloat() >= MINER_FIND_CHANCE) continue;
-            List<Upgrades.Def> pieces = new ArrayList<>(Upgrades.of(Upgrades.Kind.FURNITURE));
+            List<Upgrades.Def> pieces = new ArrayList<>(Upgrades.ownFurniture());
             if (pieces.isEmpty()) continue;
             Upgrades.Def d = pieces.get(RANDOM_HOME.nextInt(pieces.size()));
             HomeFurniture.store(d.id, 1);
@@ -1420,7 +1422,8 @@ public final class Family {
             });
             p.addLog("Repaired with " + c.name + "'s money.", true, "Repaired");
         }
-        List<Upgrades.Def> furniture = new ArrayList<>(Upgrades.of(Upgrades.Kind.FURNITURE));
+        // 2.10.0: our own pieces only; another mod's furniture comes from that mod.
+        List<Upgrades.Def> furniture = new ArrayList<>(Upgrades.ownFurniture());
         Collections.shuffle(furniture, random);
         for (Upgrades.Def d : furniture) {
             if (p.furnitureCount() >= p.tier().slots) break;

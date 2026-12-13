@@ -356,7 +356,17 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   is gone) and are listed in `data/config/oddisz_commons/furniture.csv` (id, kind, picture; blank picture = item icon).
   `Portfolio.furniture` is unused but kept so older saves load; no migration (fresh saves). The pieces stay ours:
   ids, icons, special_items.csv rows and `FurnitureSources`. RulesCheck pins the plugin and that furniture.csv lists
-  exactly the furniture in upgrades.json.
+  exactly our own furniture in upgrades.json.
+  2.10.0 (same ticket, the author: "it would be nice if some of the items in both landlordsector and fronzero could be
+  used in both"): upgrades.json furniture rows with `"item"` (no "id") give another mod's item home effects:
+  `Upgrades.Def.item`, `itemId()` returns it, `foreign()`, the id is the item id. `Upgrades.linkItems` (onApplicationLoad,
+  right after `load`) drops rows whose item does not exist (From Zero off, or an older one without that piece) and
+  names the rest as their items. 44 From Zero pieces have home effects; ship-only ones are left out (cryo bunk, squadron
+  pennant, fuel still, flight simulator, captain's logbook, chart table). Our sources never hand out another mod's
+  pieces: `Upgrades.ownFurniture()` feeds `FurnitureSources.pick`, the restock only clears our own pieces, the miners'
+  finds and the family's purchases; gifts skip every shared furniture piece. `HomeFurniture.itemOf`, `Property.furnitureValue`
+  and the Furniture tab icons use the def's item id. RulesCheck reads `../From Zero/data/config/oddisz_commons/furniture.csv`
+  when it is there and fails on a row naming a piece From Zero does not have.
 
 ## Known limits
 

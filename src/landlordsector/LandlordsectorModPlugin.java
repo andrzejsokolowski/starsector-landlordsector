@@ -29,6 +29,17 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         FinderDefs.load(Global.getSettings().getMergedJSON(FinderDefs.PATH));
         landlordsector.data.Names.load(Global.getSettings().getMergedJSON(landlordsector.data.Names.PATH));
         landlordsector.data.Upgrades.load(Global.getSettings().getMergedJSON(landlordsector.data.Upgrades.PATH));
+        // 2.10.0: home effects for other mods' furniture (From Zero) stay only for pieces that mod really has.
+        int linked = landlordsector.data.Upgrades.linkItems(item -> {
+            try {
+                com.fs.starfarer.api.campaign.SpecialItemSpecAPI spec = Global.getSettings().getSpecialItemSpec(item);
+                return spec == null ? null : spec.getName();
+            } catch (RuntimeException e) {
+                return null;
+            }
+        });
+        Global.getLogger(LandlordsectorModPlugin.class).info("Landlordsector: home effects for " + linked
+                + " pieces of other mods' furniture");
         landlordsector.data.Levels.load(Global.getSettings().getMergedJSON(landlordsector.data.Levels.PATH));
         landlordsector.data.Environment.load(
                 Global.getSettings().getMergedJSON(landlordsector.data.Environment.PATH));

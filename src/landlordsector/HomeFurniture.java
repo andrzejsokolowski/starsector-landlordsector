@@ -44,24 +44,30 @@ public final class HomeFurniture {
         return true;
     }
 
+    /** The shared storage's item id of a piece: {@code lls_<id>}, or another mod's item (2.10.0). */
+    public static String itemOf(String upgradeId) {
+        Upgrades.Def d = Upgrades.get(upgradeId);
+        return d != null ? d.itemId() : Upgrades.ITEM_PREFIX + upgradeId;
+    }
+
     /** How many of this piece (an upgrade id) are in the storage. */
     public static int stored(String upgradeId) {
-        return upgradeId == null ? 0 : Furniture.stored(Upgrades.ITEM_PREFIX + upgradeId);
+        return upgradeId == null ? 0 : Furniture.stored(itemOf(upgradeId));
     }
 
     /** Puts pieces (an upgrade id) into the storage. */
     public static void store(String upgradeId, int count) {
-        if (upgradeId != null) Furniture.store(Upgrades.ITEM_PREFIX + upgradeId, count);
+        if (upgradeId != null) Furniture.store(itemOf(upgradeId), count);
     }
 
     /** Takes one piece (an upgrade id) out of the storage. False when there is none. */
     public static boolean take(String upgradeId) {
-        return upgradeId != null && Furniture.take(Upgrades.ITEM_PREFIX + upgradeId);
+        return upgradeId != null && Furniture.take(itemOf(upgradeId));
     }
 
     /**
-     * The home furniture in the storage, by upgrade id, in the shared list's order. Pieces of other mods (From Zero's
-     * cabin pieces) are left out: they do nothing in a home.
+     * The home furniture in the storage, by upgrade id, in the shared list's order. Pieces that do nothing in a home
+     * are left out (2.10.0: other mods' pieces count when upgrades.json gives them home effects).
      */
     public static Map<String, Integer> storage() {
         Map<String, Integer> out = new LinkedHashMap<>();

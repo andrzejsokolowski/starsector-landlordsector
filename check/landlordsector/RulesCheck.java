@@ -911,6 +911,16 @@ public final class RulesCheck {
                     + c[0] + " is no furniture in upgrades.json");
             expect(c.length < 2 || !c[1].trim().isEmpty(), "oddisz_commons/furniture.csv: " + c[0] + " has no kind");
         }
+        // 2.10.0: From Zero's pieces, when its project sits next to this one (the workspace); else not checked.
+        java.util.Set<String> otherPieces = new java.util.HashSet<>();
+        java.nio.file.Path fz = dir.resolve("../../../../From Zero/data/config/oddisz_commons/furniture.csv").normalize();
+        if (java.nio.file.Files.isRegularFile(fz)) {
+            for (String line : java.nio.file.Files.readAllLines(fz, java.nio.charset.StandardCharsets.UTF_8)) {
+                String id = line.split(",", -1)[0].trim();
+                if (!id.isEmpty() && !"id".equals(id)) otherPieces.add(id);
+            }
+        }
+        int foreign = 0;
         java.util.Set<String> eventIds = new java.util.HashSet<>();
         for (landlordsector.data.TenantEvents.Def e : landlordsector.data.TenantEvents.all()) eventIds.add(e.id);
         java.util.Set<String> likedTags = new java.util.HashSet<>();
@@ -935,7 +945,17 @@ public final class RulesCheck {
             for (String t : d.needs) expect(landlordsector.data.HouseTraits.isTrait(t), d.id + " needs unknown trait " + t);
             for (String t : d.fixes) expect(landlordsector.data.HouseTraits.isTrait(t), d.id + " fixes unknown trait " + t);
             for (String c : d.conflicts) expect(landlordsector.data.Upgrades.get(c) != null, d.id + " conflicts with unknown " + c);
-            if (d.furniture()) {
+            if (d.furniture() && d.foreign()) {
+                // 2.10.0: another mod's piece. Its item and its row in the shared list are that mod's.
+                foreign++;
+                expect(d.id.equals(d.item), d.id + ": another mod's piece is keyed by its item id");
+                expect(!rows.containsKey(d.item) && !listed.contains(d.item), d.id + ": not an item of ours");
+                expect(!d.item.startsWith(landlordsector.data.Upgrades.ITEM_PREFIX), d.id + ": lls_ items are ours");
+                expect(otherPieces.isEmpty() || otherPieces.contains(d.item), d.id
+                        + ": no such piece in From Zero's oddisz_commons/furniture.csv");
+                expect(landlordsector.data.Upgrades.byItem(d.item) == d, d.id + ": byItem finds it");
+                expect(!landlordsector.data.Upgrades.ownFurniture().contains(d), d.id + ": never stocked by us");
+            } else if (d.furniture()) {
                 String[] row = rows.get(d.itemId());
                 expect(row != null, d.id + ": no special_items.csv row " + d.itemId());
                 if (row != null) {
@@ -950,6 +970,9 @@ public final class RulesCheck {
                 expect(!(d.valueShare > 0f && d.effects.price != 1f), d.id + ": a flat value or a percent, not both");
             }
         }
+        expect(foreign >= 40 && landlordsector.data.Upgrades.ownFurniture().size() == 21,
+                "From Zero pieces with home effects: " + foreign + ", our own furniture: "
+                        + landlordsector.data.Upgrades.ownFurniture().size());
         // Andrzej's names (0.5.0).
         expect("Better insulation".equals(landlordsector.data.Upgrades.get("insulation").name)
                 && "Fire sprinkler system".equals(landlordsector.data.Upgrades.get("sprinklers").name),

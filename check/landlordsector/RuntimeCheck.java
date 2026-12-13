@@ -383,12 +383,24 @@ public final class RuntimeCheck {
         HomeFurniture.store("fans", 2);
         expect(oddiszcommons.furniture.Furniture.stored("lls_fans") == 2 && HomeFurniture.storage().get("fans") == 2,
                 "home furniture is in the shared storage under its item id");
-        oddiszcommons.furniture.Furniture.store("fz_cot", 1);
-        expect(!HomeFurniture.storage().containsKey("fz_cot") && !HomeFurniture.storage().containsKey("cot")
-                && HomeFurniture.stored("cot") == 0, "another mod's piece in the shared storage is not home furniture");
-        expect(oddiszcommons.furniture.Furniture.take("fz_cot") && !HomeFurniture.take("cot"),
+        oddiszcommons.furniture.Furniture.store("zz_other_piece", 1);
+        expect(!HomeFurniture.storage().containsKey("zz_other_piece") && HomeFurniture.stored("other_piece") == 0,
+                "another mod's piece without home effects is not home furniture");
+        expect(oddiszcommons.furniture.Furniture.take("zz_other_piece") && !HomeFurniture.take("other_piece"),
                 "the other mod's piece stays its own");
-        expect(!HomeFurniture.describe("fz_cot", null, 0f), "the In a home tooltip skips another mod's piece");
+        expect(!HomeFurniture.describe("zz_other_piece", null, 0f), "the In a home tooltip skips a piece with no home effects");
+        // 2.10.0: From Zero's pieces with home effects (upgrades.json "item" rows), keyed by their own item id.
+        landlordsector.data.Upgrades.Def cot = landlordsector.data.Upgrades.byItem("fz_cot");
+        expect(cot != null && "fz_cot".equals(cot.id) && "fz_cot".equals(cot.itemId()) && cot.foreign()
+                && cot.effects.health > 0f, "From Zero's cot is home furniture under its own item id");
+        expect(landlordsector.data.Upgrades.byItem("fz_cryo_bunk") == null, "the ship-only cryo bunk is not");
+        oddiszcommons.furniture.Furniture.store("fz_cot", 1);
+        expect(HomeFurniture.storage().get("fz_cot") == 1 && HomeFurniture.stored("fz_cot") == 1,
+                "From Zero's cot shows in the home storage");
+        for (int k = 0; k < 20; k++) {
+            landlordsector.data.Upgrades.Def picked = FurnitureSources.pick(new Random(k));
+            expect(picked == null || !picked.foreign(), "markets and loot never hold another mod's piece");
+        }
         expect(Actions.place(home, fans).startsWith("Placed") && HomeFurniture.stored("fans") == 1,
                 "placing takes one piece out of the storage");
         expect(home.stats().levels.get("heat") == 0, "fans take Heat 1 down to 0");
@@ -399,6 +411,21 @@ public final class RuntimeCheck {
         expect(Actions.takeBack(home, placed).startsWith("Took back") && HomeFurniture.stored("fans") == 2,
                 "taking furniture back puts it in the storage");
         expect(home.stats().levels.get("heat") == 1, "without the fans the heat is back");
+        // 2.10.0: a From Zero piece goes into a home and back like our own.
+        float healthBefore = home.stats().health;
+        expect(Actions.place(home, cot).startsWith("Placed") && home.hasFurniture("fz_cot")
+                && oddiszcommons.furniture.Furniture.stored("fz_cot") == 0, "From Zero's cot goes into a home");
+        expect(home.stats().health > healthBefore, "the cot's health counts in the home");
+        Installed cotIn = home.upgrades().get(home.upgrades().size() - 1);
+        expect(Actions.takeBack(home, cotIn).startsWith("Took back")
+                && oddiszcommons.furniture.Furniture.stored("fz_cot") == 1, "taking it back returns From Zero's item");
+        oddiszcommons.furniture.Furniture.take("fz_cot");
+        // Without From Zero (or with an older one) a row whose item is missing goes; kept rows take the item's name.
+        int kept = landlordsector.data.Upgrades.linkItems(item -> "fz_cot".equals(item) ? "Folding cot" : null);
+        expect(kept == 1 && "Folding cot".equals(landlordsector.data.Upgrades.byItem("fz_cot").name)
+                && landlordsector.data.Upgrades.byItem("fz_bonsai") == null
+                && landlordsector.data.Upgrades.get("sofa") != null && landlordsector.data.Upgrades.ownFurniture().size() == 21,
+                "only other mods' pieces that exist keep home effects, named as their items");
 
         // Upgrades: at once, no slots.
         landlordsector.data.Upgrades.Def alarm = landlordsector.data.Upgrades.get("alarm");
