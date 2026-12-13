@@ -1,6 +1,6 @@
 {
 	# 2.3.0 area upgrades (the author: "I would make the area upgrades, hell yea. Schools, parks, etc"): built once next
-	# to a building on your colony (or in its residential area) by a build crew, like a home. Every home next to that
+	# to a building on your colony (or in its residential area) by a building company, like a home. Every home next to that
 	# building gets the effects: yours, those for sale and those built later.
 	# name: the button. near: the name in the home's tooltips ("Park nearby"). cost: credits, times the colony size's
 	# price (the same size multiplier home prices use), the hazard, the company and the rules. days: days of work.

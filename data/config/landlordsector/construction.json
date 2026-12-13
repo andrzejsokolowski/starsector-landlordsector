@@ -46,8 +46,6 @@
 	"speedTags":{"heavyindustry":0.2, "lightindustry":0.1, "mining":0.1, "refining":0.15},
 	"speedMax":0.6,
 
-	# Build crews: you start with one. The next ones cost these, in order (the author: 150k, 400k, 1 million, 4 million).
-	"crewPrices":[150000, 400000, 1000000, 4000000],
 
 	# The finish you pay for when you plan a home: cost multiplier, bad trait chance, extra good trait rolls, and
 	# (2.2.0, the author: "better finishes should also take more time") the days of work multiplier.

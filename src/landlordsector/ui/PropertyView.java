@@ -134,10 +134,10 @@ public abstract class PropertyView extends Canvas {
         return out;
     }
 
-    /** S and A green, D, E and F red, B and C plain. */
+    /** S and A green, D and F red, B and C plain. */
     public static Boolean gradeGood(String letter) {
         if (letter.startsWith("S") || letter.startsWith("A")) return Boolean.TRUE;
-        if (letter.startsWith("D") || letter.startsWith("E") || letter.startsWith("F")) return Boolean.FALSE;
+        if (letter.startsWith("D") || letter.startsWith("F")) return Boolean.FALSE;
         return null;
     }
 

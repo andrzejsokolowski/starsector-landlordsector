@@ -122,6 +122,7 @@ public class RealEstatePage implements ManagePage {
                     + Misc.getDGSCredits(portfolio.lastTax) + family + ".", Misc.getGrayColor(), 10f, 56f, width - 20f);
             text(message, messageColor, 10f, 74f, width - 20f);
 
+            finderBar = false;
             switch (mode) {
                 case POOL:
                     buildPool();
@@ -1032,26 +1033,53 @@ public class RealEstatePage implements ManagePage {
             List<FinderDefs.Def> list = new ArrayList<>();
             for (FinderDefs.Def d : FinderDefs.all()) {
                 Finders.State s = Finders.byFlag(d.id);
-                if ((s != null && s.hired) || Finders.homeMarket(d) != null) list.add(d);
+                boolean hired = s != null && s.hired;
+                // 2.7.0 (the author: "I want the Sephiran headhunter to be hidden. It's supposed to be like a hidden
+                // faction"): a hidden headhunter has no card until you hire them.
+                if (!hired && d.hidden) continue;
+                if (hired || Finders.homeMarket(d) != null) list.add(d);
             }
             if (list.isEmpty()) {
                 notice("No headhunters", "None of their worlds is in this sector.");
                 return;
             }
             list.sort((a, b) -> Boolean.compare(!hiredFinder(a), !hiredFinder(b)));
-            float w = Math.min(width - 16f, 1280f);
-            int perPage = Math.max(1, (int) ((height - TOP - 44f) / (FINDER_H + 6f)));
-            int pages = Math.max(1, (list.size() + perPage - 1) / perPage);
-            page = Math.max(0, Math.min(page, pages - 1));
-            if (pages > 1) {
-                float fy = height - 36f;
-                button("prev", "<", 8f, fy, 40f, 28f, page > 0);
-                label("Page " + (page + 1) + " of " + pages, Misc.getTextColor(), 52f, fy, LIST_W - 88f, 28f,
-                        Alignment.MID, Fonts.DEFAULT_SMALL);
-                button("next", ">", 8f + LIST_W - 40f, fy, 40f, 28f, page < pages - 1);
-            }
-            int first = page * perPage, last = Math.min(list.size(), first + perPage);
-            for (int i = first; i < last; i++) finderCard(list.get(i), 8f, TOP + (i - first) * (FINDER_H + 6f), w);
+            // 2.7.0 (the author: "It would be nice if the headhunters were a scrollable list instead of a paginated
+            // page"): the mouse wheel moves the list one card at a time, with a bar on the right.
+            float w = Math.min(width - 28f, 1280f);
+            float top = TOP, bottom = height - 8f;
+            int fit = Math.max(1, (int) ((bottom - top + 6f) / (FINDER_H + 6f)));
+            int maxSkip = Math.max(0, list.size() - fit);
+            finderSkip = Math.max(0, Math.min(finderSkip, maxSkip));
+            int last = Math.min(list.size(), finderSkip + fit);
+            for (int i = finderSkip; i < last; i++) finderCard(list.get(i), 8f, top + (i - finderSkip) * (FINDER_H + 6f), w);
+            finderBar = maxSkip > 0;
+            if (!finderBar) return;
+            fBarX = 8f + w + 6f;
+            fBarTop = top;
+            fBarH = (last - finderSkip) * (FINDER_H + 6f) - 6f;
+            fThumbH = Math.max(16f, fBarH * fit / list.size());
+            fThumbY = Math.min(fBarTop + fBarH - fThumbH, fBarTop + fBarH * finderSkip / list.size());
+        }
+
+        private int finderSkip;
+        private boolean finderBar;
+        private float fBarX, fBarTop, fBarH, fThumbY, fThumbH;
+
+        @Override
+        protected boolean onScroll(int dir, float x, float y) {
+            if (mode != Mode.FINDERS || !finderBar || y < TOP) return false;
+            finderSkip -= dir;
+            rebuild();
+            return true;
+        }
+
+        @Override
+        public void renderBelow(float alphaMult) {
+            super.renderBelow(alphaMult);
+            if (!finderBar || mode != Mode.FINDERS) return;
+            quad(fBarX, fBarTop, 4f, fBarH, Misc.getDarkPlayerColor(), 0.4f * alphaMult);
+            quad(fBarX, fThumbY, 4f, fThumbH, Misc.getBasePlayerColor(), 0.8f * alphaMult);
         }
 
         private static final float FINDER_H = 66f;
@@ -1084,7 +1112,8 @@ public class RealEstatePage implements ManagePage {
                 nl.setHighlightColors(fc);
             }
             text(d.perk, hired ? Misc.getTextColor() : Misc.getGrayColor(), tx, y + 23f, hw);
-            text(d.tenants + " tenants in " + Math.round(d.days) + " days", Misc.getGrayColor(), tx, y + 42f, hw);
+            text(d.tenants + (d.tenants == 1 ? " tenant in " : " tenants in ") + Math.round(d.days) + " days",
+                    Misc.getGrayColor(), tx, y + 42f, hw);
             tipColored(tx, y + 4f, hw, 56f, d.name(), landlordsector.ui.Tips.headhunter(d));
             // 2.6.0 (the author: "display the price of hiring each hunter there"): the prices on the right.
             float px = x + w - 16f - bw - pw;

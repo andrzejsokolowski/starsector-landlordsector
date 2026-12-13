@@ -1120,8 +1120,8 @@
 		},
 		{
 			"id": "con_lls_wealth",
-			"version": "1.6.0",
-			"line": "lls_wealth [home] <1-6>: Sets the tenant's wealth, from E (1) to S (6).",
+			"version": "2.7.0",
+			"line": "lls_wealth [home] <1-6>: Sets the tenant's wealth, from F (1) to S (6).",
 			"when": "Console Commands: the help text of lls_wealth (help lls_wealth in the console).",
 			"area": "Console"
 		},
@@ -5639,6 +5639,174 @@
 			"line": "Moves in the best applicant when the home is empty",
 			"version": "2.6.0",
 			"when": "Tenant manager tooltip (Services tab). Was \"Advertises the home when it is empty and moves in the best applicant\"."
+		},
+		{
+			"area": "Console commands for construction (2.7.0)",
+			"id": "con_lls_buildnow",
+			"line": "lls_buildnow: Finishes every home and area upgrade being built, now. New homes go up for sale (or are yours, at Not for sale).",
+			"version": "2.7.0",
+			"when": "Console Commands: the help text of lls_buildnow (help lls_buildnow in the console)."
+		},
+		{
+			"area": "Console commands for construction (2.7.0)",
+			"id": "con_lls_company",
+			"line": "lls_company [company id|all]: Hires a building company, or every one in this game, for free without visiting. With nothing named, lists the companies and their ids.",
+			"version": "2.7.0",
+			"when": "Console Commands: the help text of lls_company (help lls_company in the console)."
+		},
+		{
+			"area": "Console commands for construction (2.7.0)",
+			"id": "con_lls_families",
+			"line": "lls_families [number]: Shows or sets how many families look for a home on the colony of yours you are docked at.",
+			"version": "2.7.0",
+			"when": "Console Commands: the help text of lls_families (help lls_families in the console)."
+		},
+		{
+			"area": "Console commands for construction (2.7.0)",
+			"id": "con_lls_loyalty",
+			"line": "lls_loyalty <company id|local> <homes>: Sets how many homes a building company has built for you, which sets its loyalty level.",
+			"version": "2.7.0",
+			"when": "Console Commands: the help text of lls_loyalty (help lls_loyalty in the console)."
+		},
+		{
+			"area": "Headhunters (2.7.0)",
+			"id": "c270_hh_count",
+			"line": "Each search: 1 screened tenant in 12 days. / 1 tenant in 12 days",
+			"version": "2.7.0",
+			"when": "Headhunter card and tooltip for one who brings a single tenant (Livia Castellan). Every headhunter brings half as many as before, rounded up."
+		},
+		{
+			"area": "Headhunters (2.7.0)",
+			"id": "c270_hh_best",
+			"line": "Always the richest tenants, with no bad traits",
+			"version": "2.7.0",
+			"when": "Headhunter tooltip line (green) for Selwyn Arkady (Sephira) and Livia Castellan (Byzantium), in place of the wealth and bad trait lines."
+		},
+		{
+			"area": "Headhunters (2.7.0)",
+			"id": "c270_hh_perk_sephira",
+			"line": "Conclave engineers and pilots: two at a time, always the richest, with no bad traits.",
+			"version": "2.7.0",
+			"when": "Selwyn Arkady's perk line on his card (Sephira Conclave). His card only shows once you hired him."
+		},
+		{
+			"area": "Headhunters (2.7.0)",
+			"id": "c270_hh_perk_imperium",
+			"line": "One imperial noble at a time: the richest tenant there is, with no bad traits, fit for an estate.",
+			"version": "2.7.0",
+			"when": "Livia Castellan's perk line on her card (Interstellar Imperium)."
+		},
+		{
+			"area": "Headhunters (2.7.0)",
+			"id": "c270_hh_found_one",
+			"line": "Livia Castellan found 1 tenant. They wait in your tenant pool on the Real estate tab.",
+			"version": "2.7.0",
+			"when": "Message when a one-tenant search ends (\"tenants\" for more)."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_mode",
+			"line": "Companies: 6 (C)",
+			"version": "2.7.0",
+			"when": "Construction page tab button (was \"Crews: 1\")."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_header",
+			"line": "Companies working for you: 6. 2 orders being built. Homes for sale: 2. Credits: 10,320.",
+			"version": "2.7.0",
+			"when": "Construction page, line under the title (was \"Crews: 1 of 5, ...\")."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_builder",
+			"line": "Builder",
+			"version": "2.7.0",
+			"when": "Build tab: the label over the company buttons, first in the plan. One button per company working for you, two to a row, with the number of orders waiting in brackets."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_free",
+			"line": "2 orders in the queue, free in about 38 days. / Free now.",
+			"version": "2.7.0",
+			"when": "Tooltip of a company button on the Build tab and the Areas tab, and the Companies tab header line."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_ordered",
+			"line": "Ordered: Studio on Tetra for 17,885. Sindrian Housing Directorate: work starts at once. / ... Sindrian Housing Directorate: number 2 in the queue.",
+			"version": "2.7.0",
+			"when": "Message after ordering a home or an area upgrade."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_not_hired",
+			"line": "That company does not work for you yet.",
+			"version": "2.7.0",
+			"when": "Red reason by the Order button when the chosen company is not hired (only reachable after a company is lost)."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_work",
+			"line": "Work: 38 days, after 38 days of other orders",
+			"version": "2.7.0",
+			"when": "Build tab sheet: Work row when the chosen company already has orders (was \"of crew 1's queue\")."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_order_tip",
+			"line": "Pays now. Sindrian Housing Directorate build it after the orders they already have. Its house traits roll when it is done, and it goes up for sale.",
+			"version": "2.7.0",
+			"when": "Tooltip of the Order button on the Build tab."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_area_days",
+			"line": "About 23 days of work, after the orders Local builders already have.",
+			"version": "2.7.0",
+			"when": "Areas tab: a line of the order button's tooltip."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_area_intro",
+			"line": "Tetra: parks, schools and more, built next to a building. Every home there gets them: yours, those for sale and those you build later.",
+			"version": "2.7.0",
+			"when": "Areas tab, top line (\"by a crew\" removed)."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_companies_title",
+			"line": "Working for you / Each company builds one thing at a time, all of them at once. The local builders build one thing at a time on each of your colonies.",
+			"version": "2.7.0",
+			"when": "Companies tab (was Crews): title and the line under it."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_idle",
+			"line": "Idle. Pick them for a home on the Build tab.",
+			"version": "2.7.0",
+			"when": "Companies tab, under a company with nothing to build."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_many",
+			"line": "Building on 2 colonies.",
+			"version": "2.7.0",
+			"when": "Companies tab: the local builders' line when they build on more than one colony."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_cost_local",
+			"line": "Local prices: x0.36",
+			"version": "2.7.0",
+			"when": "Build cost tooltip: a colony whose homes are worth less than usual (small, unstable, hazardous) builds for less by the same share. Not shown when it is x1."
+		},
+		{
+			"area": "Building companies without crews (2.7.0)",
+			"id": "c270_hired_line",
+			"line": "Sindrian Housing Directorate works for you now. Pick them for a home or an area upgrade on the Construction page of the Manage screen.",
+			"version": "2.7.0",
+			"when": "Dialog line after hiring a building company (was \"Put them on a build crew ...\")."
 		}
 	]
 }

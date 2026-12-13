@@ -103,7 +103,8 @@
 	"byTag":[
 		{"tag":"mining", "slots":1.5, "build":1.1, "commute":-15, "noise":-25, "air":-15, "price":0.82, "tags":["noise", "dust"]},
 		{"tag":"refining", "slots":1.5, "build":1.1, "commute":-10, "noise":-20, "air":-20, "price":0.83, "tags":["noise", "smog"]},
-		{"tag":"heavyindustry", "slots":1.5, "build":1.1, "commute":-5, "noise":-25, "air":-20, "price":0.82, "tags":["noise", "smog"]},
+		# 2.7.0 (the author: "Heavy industry nearby should be building speed times 1.5 instead of 1.1").
+		{"tag":"heavyindustry", "slots":1.5, "build":1.5, "commute":-5, "noise":-25, "air":-20, "price":0.82, "tags":["noise", "smog"]},
 		{"tag":"fuelprod", "slots":1.5, "build":1.1, "commute":-10, "noise":-15, "air":-20, "price":0.85, "tags":["smog"]},
 		{"tag":"organfarm", "slots":1, "noise":-5, "air":-5, "price":0.92},
 		{"tag":"cryoharvester", "slots":1, "noise":-10, "price":0.95},

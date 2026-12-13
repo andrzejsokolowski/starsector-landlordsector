@@ -71,7 +71,7 @@ public class LLS_HireBuilder extends BaseCommandPlugin {
     private void hired(InteractionDialogAPI dialog, BuilderDefs.Def d) {
         Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         dialog.getTextPanel().addPara("You paid " + Misc.getDGSCredits(d.hire) + ". " + d.name
-                + " works for you now. Put them on a build crew from the Construction page of the Manage screen.",
+                + " works for you now. Pick them for a home or an area upgrade on the Construction page of the Manage screen.",
                 Misc.getTextColor(), Misc.getHighlightColor(), Misc.getDGSCredits(d.hire));
     }
 }

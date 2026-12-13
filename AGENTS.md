@@ -323,6 +323,16 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   white, colony in `hm.getFaction().getBaseUIColor()`. `Builders.color` colors company names. Headhunter portraits:
   settings.json graphics `lls_headhunter_portraits` keyed by headhunter id (`Finders.portrait`, refreshed on load);
   none painted yet. The Everything Shop 1.3.0 sells every `lls_` item on its Home Furnishings station.
+  2.7.0 (the author's notes after 2.6.0): no crews (`Construction.crews` / `crewCompany` / `Order.crew` stay unused for
+  older saves; construction.json `crewPrices` gone). Orders queue by company: `Construction.queueKey` (a hired company
+  anywhere, the local builders per colony), `queue(companyId, marketId)`, `queue(Order)`, `queues()`; `Builds.daily` works
+  the first order of each queue. `Builds.Plan.company` picks the builder (Build tab buttons first in the plan, Areas tab
+  arrows); the Crews tab is Companies (`buildCompanies`). `Builds.localPrices` = min(1, `MarketRules.mult`) in the build
+  cost, so poor colonies build cheaper. environment.json heavyindustry neighbour build x1.5. Headhunters: tenants halved
+  (rounded up), `FinderDefs.Def.best` (top wealth, no bad traits: `Finders.best`) and `hidden` (no card until hired:
+  Sephira); Byzantium 1 best, 500,000 / 200,000. Headhunters tab scrolls (`finderSkip`, bar). Grades without E
+  (`Environment.letter` D from 30, `Pricing` GRADE_EDGES D from 0.5, wealth F D C B A S). Console: lls_buildnow,
+  lls_company (`Builders.hireFree`), lls_families, lls_loyalty.
 
 ## Known limits
 

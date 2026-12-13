@@ -213,14 +213,29 @@ public final class Finders {
             if (!s.searching || d == null || s.daysLeft() > 0f) continue;
             s.searching = false;
             for (int i = 0; i < d.tenants; i++) {
-                Tenant t = Tenants.create(d.profile, null, d.badTraits, true, d.id, random, d.wealthShift, d.traitBoost);
+                Tenant t = Tenants.create(d.profile, null, d.best ? 0f : d.badTraits, true, d.id, random,
+                        d.wealthShift, d.traitBoost);
+                if (d.best) best(t);
                 Portfolio.get().tenantPool().add(t);
             }
             // 1.15.0: the headhunters you have used (an achievement).
             if (!Portfolio.get().headhuntersUsed().contains(d.id)) Portfolio.get().headhuntersUsed().add(d.id);
             Feats.atLeast("headhunters", Portfolio.get().headhuntersUsed().size());
-            String found = d.name() + " found " + d.tenants + " tenants";
+            String found = d.name() + " found " + d.tenants + (d.tenants == 1 ? " tenant" : " tenants");
             Notify.news(found + ". They wait in your tenant pool on the Real estate tab.", found, true);
         }
+    }
+
+    /**
+     * 2.7.0 (the author: Sephira's "always going to be the best guys", Byzantium "should always find the best guy for a
+     * big estate"): the top wealth and no bad traits, unless Rule Book asks for bad traits only.
+     */
+    static void best(Tenant t) {
+        t.wealth = TenantRules.MAX_WEALTH;
+        if (RuleHooks.onlyBadTraits() || t.traits == null) return;
+        t.traits.removeIf(id -> {
+            landlordsector.data.TenantTraits.Def d = landlordsector.data.TenantTraits.get(id);
+            return d != null && Boolean.FALSE.equals(d.good);
+        });
     }
 }

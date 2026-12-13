@@ -43,7 +43,6 @@ public final class BuildTable {
     private static final Map<String, Float> speedIds = new LinkedHashMap<>();
     private static final Map<String, Float> speedTags = new LinkedHashMap<>();
     private static final TreeMap<Integer, Integer> peak = new TreeMap<>();
-    private static final List<Float> crewPrices = new ArrayList<>();
     private static final List<Option> finishes = new ArrayList<>();
     private static final List<Option> prices = new ArrayList<>();
     private static float[] curve = {15, 61, 92, 82, 53, 7};
@@ -87,9 +86,6 @@ public final class BuildTable {
         floats(j.optJSONObject("speedIds"), speedIds);
         floats(j.optJSONObject("speedTags"), speedTags);
         speedMax = num(j, "speedMax", speedMax);
-        crewPrices.clear();
-        JSONArray cp = j.optJSONArray("crewPrices");
-        if (cp != null) for (int i = 0; i < cp.length(); i++) crewPrices.add((float) cp.optDouble(i, 0));
         options(j.optJSONArray("finishes"), finishes, true);
         options(j.optJSONArray("prices"), prices, false);
         JSONObject d = j.optJSONObject("desire");
@@ -171,17 +167,6 @@ public final class BuildTable {
         float best = 0f;
         if (tags != null) for (String t : tags) best = Math.max(best, speedTags.getOrDefault(t, 0f));
         return best;
-    }
-
-    /** The most crews you can have. */
-    public static int maxCrews() {
-        return 1 + crewPrices.size();
-    }
-
-    /** The price of the next crew when you have {@code have}, or -1 at the most. */
-    public static float crewPrice(int have) {
-        int i = have - 1;
-        return i >= 0 && i < crewPrices.size() ? crewPrices.get(i) : -1f;
     }
 
     // ---- Cost ----

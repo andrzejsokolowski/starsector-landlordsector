@@ -9,7 +9,7 @@ import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import landlordsector.*;
 import landlordsector.data.*;
 
-/** lls_wealth [home] <1-6>: sets the tenant's wealth, E (1) to S (6). */
+/** lls_wealth [home] <1-6>: sets the tenant's wealth, F (1) to S (6). */
 public class LlsWealth implements BaseCommand {
     @Override
     public CommandResult runCommand(String args, CommandContext context) {

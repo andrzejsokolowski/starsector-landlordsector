@@ -22,7 +22,7 @@ import landlordsector.data.BuilderDefs;
 /**
  * 2.0.0 building companies (the author: "hire companies across the sector to fill out your build queues ... They would
  * work kinda like headhunters"): one person each, in the comm directory of their own market until hired. A hired
- * company can work one of your build crews.
+ * company works for you (2.7.0: all you hired at once).
  */
 public final class Builders {
 
@@ -151,7 +151,7 @@ public final class Builders {
         return s != null && s.hired;
     }
 
-    /** The companies you can put on a crew: the local builders first, then the ones you hired. */
+    /** The companies that work for you: the local builders first, then the ones you hired. */
     public static List<BuilderDefs.Def> pool() {
         List<BuilderDefs.Def> out = new ArrayList<>();
         out.add(BuilderDefs.local());
@@ -166,6 +166,26 @@ public final class Builders {
         if (s.hired) return d.name + " already works for you.";
         if (Actions.credits() < d.hire) return "Not enough credits.";
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(d.hire);
+        s.hired = true;
+        leave(s);
+        return null;
+    }
+
+    /**
+     * 2.7.0, for the console (lls_company): this company works for you for free, without a visit. Null when done, or
+     * why not.
+     */
+    public static String hireFree(BuilderDefs.Def d) {
+        if (d == null || d.isLocal()) return "The local builders always work for you.";
+        if (isHired(d.id)) return d.name + " already works for you.";
+        if (homeMarket(d) == null) return d.name + ": their world is not in this game.";
+        Map<String, State> states = Portfolio.get().construction().companies();
+        State s = states.get(d.id);
+        if (s == null) {
+            s = new State();
+            s.id = d.id;
+            states.put(d.id, s);
+        }
         s.hired = true;
         leave(s);
         return null;

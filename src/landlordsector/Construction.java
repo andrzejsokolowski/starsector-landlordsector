@@ -11,9 +11,12 @@ import java.util.Map;
  */
 public class Construction {
 
-    /** Build crews you have, 1 to BuildTable.maxCrews(). */
+    /**
+     * 2.0.0 to 2.6.0 build crews and the company on each. Unused since 2.7.0 (the author: "you should be able to hire
+     * every single building company at once and choose from them freely when building a home"); kept so older saves
+     * load. Every hired company now works its own queue ({@link #queue(Order)}).
+     */
     public int crews = 1;
-    /** The company on each crew, by crew index; missing or null is the local builders. */
     public List<String> crewCompany;
     /** Every home ordered and not finished, all queues together, in order. */
     public List<Order> orders;
@@ -51,12 +54,6 @@ public class Construction {
     /** Last month: homes sold to families and what they paid. */
     public int lastSold;
     public float lastSales;
-
-    public List<String> crewCompany() {
-        if (crewCompany == null) crewCompany = new ArrayList<>();
-        while (crewCompany.size() < crews) crewCompany.add(null);
-        return crewCompany;
-    }
 
     public List<Order> orders() {
         if (orders == null) orders = new ArrayList<>();
@@ -116,19 +113,42 @@ public class Construction {
         return n == null ? 0 : n;
     }
 
-    /** The company on this crew: its builders.json id, "local" for the local builders. */
-    public String companyOf(int crew) {
-        if (crew < 0 || crew >= crews) return landlordsector.data.BuilderDefs.LOCAL;
-        String id = crewCompany().get(crew);
-        return id == null || landlordsector.data.BuilderDefs.get(id) == null ? landlordsector.data.BuilderDefs.LOCAL
-                : id;
+    /** A company id that is in builders.json, else "local" (a removed mod's company counts as the local builders). */
+    public static String company(String companyId) {
+        return companyId == null || landlordsector.data.BuilderDefs.get(companyId) == null
+                ? landlordsector.data.BuilderDefs.LOCAL : companyId;
     }
 
-    /** This crew's queue, first in line first. */
-    public List<Order> queue(int crew) {
+    /**
+     * 2.7.0: the queue an order waits in. Each hired company builds one thing at a time anywhere; the local builders
+     * build one thing at a time on each colony.
+     */
+    public static String queueKey(String companyId, String marketId) {
+        String id = company(companyId);
+        return landlordsector.data.BuilderDefs.LOCAL.equals(id) ? id + "@" + marketId : id;
+    }
+
+    /** The queue of this company (on this colony, for the local builders), first in line first. */
+    public List<Order> queue(String companyId, String marketId) {
+        return queueOf(queueKey(companyId, marketId));
+    }
+
+    /** The queue this order is in. */
+    public List<Order> queue(Order o) {
+        return queueOf(queueKey(o.companyId, o.marketId));
+    }
+
+    private List<Order> queueOf(String key) {
         List<Order> out = new ArrayList<>();
-        for (Order o : orders()) if (o.crew == crew) out.add(o);
+        for (Order o : orders()) if (key.equals(queueKey(o.companyId, o.marketId))) out.add(o);
         return out;
+    }
+
+    /** Every queue with something in it, in order of their first order. */
+    public List<List<Order>> queues() {
+        java.util.LinkedHashMap<String, List<Order>> map = new java.util.LinkedHashMap<>();
+        for (Order o : orders()) map.computeIfAbsent(queueKey(o.companyId, o.marketId), k -> new ArrayList<>()).add(o);
+        return new ArrayList<>(map.values());
     }
 
     public String newOrderId() {

@@ -231,7 +231,8 @@ public final class Kids {
     }
 
     private static boolean badGrade(String grade) {
-        return "E".equals(grade) || "F".equals(grade);
+        // 2.7.0: F is the lowest grade (no E).
+        return "F".equals(grade);
     }
 
     /** Adds a trait unless the kid has it or one it conflicts with. */

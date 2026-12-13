@@ -14,7 +14,7 @@ import org.json.JSONObject;
 public final class BuilderDefs {
 
     public static final String PATH = "data/config/landlordsector/builders.json";
-    /** The local builders every colony has: no hiring, any number of crews. */
+    /** The local builders every colony has: no hiring, one thing at a time on each colony (2.7.0). */
     public static final String LOCAL = "local";
 
     /** One building company. */

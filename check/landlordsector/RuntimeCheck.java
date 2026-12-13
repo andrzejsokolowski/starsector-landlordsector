@@ -326,7 +326,8 @@ public final class RuntimeCheck {
         int poolBefore = Portfolio.get().tenantPool().size();
         now += 11 * DAY;
         Finders.deliver(days);
-        expect(Portfolio.get().tenantPool().size() == poolBefore + 6, "the Kanta's Den headhunter brings back 6 tenants");
+        expect(Portfolio.get().tenantPool().size() == poolBefore + 3, "the Kanta's Den headhunter brings back 3 tenants"
+                + " (2.7.0: half of 6, rounded up)");
         int hardy = 0;
         // Six tenants are too few to judge a perk: roll many with Rook's boost and without (0.5.0, more traits).
         Random hr = new Random(9);
@@ -341,6 +342,21 @@ public final class RuntimeCheck {
         boolean allScreened = true;
         for (Tenant t : Portfolio.get().tenantPool()) allScreened &= t.screened && "pirates".equals(t.factionId);
         expect(allScreened, "finder tenants come screened, from the finder's faction");
+        // 2.7.0: a "best" headhunter's tenants (Sephira, Byzantium) have the top wealth and no bad traits.
+        String badId = null;
+        for (landlordsector.data.TenantTraits.Def d : landlordsector.data.TenantTraits.all()) {
+            if (Boolean.FALSE.equals(d.good) && !d.kidOnly && !d.teenOnly) badId = d.id;
+        }
+        Tenant bestOne = Tenants.create("pirates", null, 0f, true, "hh_sephira", hr, 0, java.util.Collections.emptyMap());
+        if (badId != null) bestOne.traits().add(badId);
+        bestOne.wealth = 1;
+        Finders.best(bestOne);
+        boolean noBad = true;
+        for (String id : bestOne.traits()) {
+            landlordsector.data.TenantTraits.Def d = landlordsector.data.TenantTraits.get(id);
+            noBad &= d == null || !Boolean.FALSE.equals(d.good);
+        }
+        expect(bestOne.wealth == TenantRules.MAX_WEALTH && noBad, "the best tenants: wealth S, no bad traits");
         Finders.place(days);
         expect(!pir.directory.contains(rook.person), "a hired finder does not come back to the directory");
 
@@ -1374,6 +1390,7 @@ public final class RuntimeCheck {
         Builds.Cost cost = Builds.cost(m, plan);
         expect(Math.abs(cost.total - 100_000f) < 1f, "a small house costs half its middle price (100,000), got "
                 + cost.total);
+        expect(Builds.localPrices(m) == 1f, "a good colony builds at full price (2.7.0)");
         plan.finish = "fine";
         expect(Math.abs(Builds.cost(m, plan).total - 140_000f) < 1f, "a Fine finish costs 40% more");
         plan.finish = "basic";
@@ -1381,7 +1398,12 @@ public final class RuntimeCheck {
         hf.id = "fake_build_hot"; hf.name = "Cinder"; hf.factionId = "player"; hf.size = 6;
         hf.stability = 7f; hf.hazard = 3f; hf.own = true;
         MarketAPI hot = market(hf);
-        expect(Math.abs(Builds.cost(hot, plan).total - 250_000f) < 1f, "300% hazard makes it cost 2.5 times as much");
+        // 2.7.0: a poor colony (its homes worth less) builds for less by the same share; 300% hazard still x2.5.
+        float hotLocal = Builds.localPrices(hot);
+        expect(hotLocal < 1f && Math.abs(hotLocal - MarketRules.mult(hot)) < 0.0001f, "a 300% hazard colony has cheaper"
+                + " local prices, its price multiplier: " + hotLocal);
+        expect(Math.abs(Builds.cost(hot, plan).total - 250_000f * hotLocal) < 1f, "300% hazard makes it cost 2.5 times as"
+                + " much, times the local prices: " + Builds.cost(hot, plan).total);
         // Mining and Heavy Industry build 30% faster; 2.2.0: the local builders take 50% longer.
         expect(Math.abs(Builds.speed(m, "local") - 1.3f / 1.5f) < 0.001f, "local builders with Mining and Heavy"
                 + " Industry: x1.3 / 1.5, got " + Builds.speed(m, "local"));
@@ -1416,19 +1438,14 @@ public final class RuntimeCheck {
                 + " parts");
         bf.deficits = null;
 
-        // Order it on crew 1.
+        // Order it from the local builders.
         float before = credits.get();
         String ordered = Builds.order(m, plan);
         expect(ordered.startsWith("Ordered") && Math.abs(before - credits.get() - 100_000f) < CREDIT_EPS,
                 "ordering pays at once: " + ordered);
         expect(Builds.homesOn(m) == 1 && Portfolio.get().construction().orders().size() == 1, "the order takes room");
 
-        // Crews and a company: the Sindrian one, hired on Sindria.
-        before = credits.get();
-        expect(Builds.hireCrew().startsWith("Hired") && Portfolio.get().construction().crews == 2
-                && Math.abs(before - credits.get() - 150_000f) < CREDIT_EPS, "the second crew costs 150,000");
-        expect(Builds.hireCrew().startsWith("Hired") && Portfolio.get().construction().crews == 3,
-                "a third crew (400,000)");
+        // 2.7.0: no crews. A company: the Sindrian one, hired on Sindria, works beside the local builders.
         FakeMarket sf = new FakeMarket();
         sf.id = "sindria"; sf.name = "Sindria"; sf.factionId = "sindrian_diktat"; sf.size = 6;
         sf.stability = 7f; sf.hazard = 1f;
@@ -1436,15 +1453,17 @@ public final class RuntimeCheck {
         Builders.place(new Random(3));
         Builders.State sindria = Portfolio.get().construction().companies().get("bc_sindria");
         expect(sindria != null && sf.directory.contains(sindria.person), "the Sindrian builders wait on Sindria");
-        expect(Builds.assign(1, "bc_sindria").startsWith("That company"), "a company you did not hire can't work a crew");
+        plan.company = "bc_sindria";
+        String notHired = Builds.cannotOrder(m, plan);
+        expect(notHired != null && notHired.contains("does not work for you"), "a company you did not hire can't build: "
+                + notHired);
         expect(Builders.hire(sindria) == null && sindria.hired && !sf.directory.contains(sindria.person),
                 "hiring the company takes it out of the directory");
-        expect(Builds.cannotAssign(0, "bc_sindria") != null, "a crew with homes in its queue keeps its company");
-        expect(Builds.assign(1, "bc_sindria").contains("works crew 2"), "the company works crew 2");
-        expect(Builds.cannotAssign(2, "bc_sindria") != null, "one company works one crew");
-        plan.crew = 1;
         expect(Math.abs(Builds.cost(m, plan).total - 70_000f) < 1f, "the Sindrian builders are 30% cheaper");
-        plan.crew = 0;
+        expect(Builders.pool().size() == 2 && Portfolio.get().construction().queue("bc_sindria", m.getId()).isEmpty()
+                && Portfolio.get().construction().queue("local", m.getId()).size() == 1,
+                "every company has its own queue; the local builders' has the first home");
+        plan.company = "local";
 
         // The days of work: 60 at 1.3 / 1.5 a day (2.2.0: the local builders are slow).
         int days = 0;
@@ -1559,24 +1578,24 @@ public final class RuntimeCheck {
         expect(Builds.cannotOrder(m, full) == null, "next to Mining there is room");
         Portfolio.get().construction().npcSlots(m.getId()).merge("none", -free, Integer::sum);
 
-        // 2.3.0 area upgrades: a park in the residential area, ordered and built by a crew; every home there gets it.
+        // 2.3.0 area upgrades: a park in the residential area, ordered and built like a home; every home there gets it.
         Builds.Plan here = new Builds.Plan();
         here.tierId = "small_house";
         Property before0 = Builds.preview(m, here);
         float v0 = before0.value(), dPark0 = Desirability.of(before0), air0 = before0.stats().env.get("air");
-        expect(Builds.cannotOrderArea(m, "none", "area_sound_walls", 0) != null, "no sound walls where it is quiet");
-        expect(Builds.cannotOrderArea(m, "aotd_capital_complex", "area_tram", 0) != null, "no tram in the capital");
+        expect(Builds.cannotOrderArea(m, "none", "area_sound_walls", "local") != null, "no sound walls where it is quiet");
+        expect(Builds.cannotOrderArea(m, "aotd_capital_complex", "area_tram", "local") != null, "no tram in the capital");
         landlordsector.data.BuilderDefs.Level localLevel = Builds.level("local");
         float parkCost = 100_000f * Pricing.sizeMult(6) * (localLevel != null ? localLevel.cost : 1f);
-        expect(Math.abs(Builds.areaCost(m, "area_park", 0).total - parkCost) < 1f, "a park on a size 6 colony costs "
-                + parkCost + ", got " + Builds.areaCost(m, "area_park", 0).total);
+        expect(Math.abs(Builds.areaCost(m, "area_park", "local").total - parkCost) < 1f, "a park on a size 6 colony costs "
+                + parkCost + ", got " + Builds.areaCost(m, "area_park", "local").total);
         int homesQueued = Builds.queued(m);
         before = credits.get();
-        String parkOrder = Builds.orderArea(m, "none", "area_park", 0);
+        String parkOrder = Builds.orderArea(m, "none", "area_park", "local");
         expect(parkOrder.startsWith("Ordered: Park in the residential area") && Math.abs(before - credits.get() - parkCost)
                 < CREDIT_EPS, "ordering a park pays at once: " + parkOrder);
         expect(Builds.queued(m) == homesQueued && Builds.areaQueued(m, "none", "area_park")
-                && Builds.cannotOrderArea(m, "none", "area_park", 0) != null, "a park on order is not a home, and"
+                && Builds.cannotOrderArea(m, "none", "area_park", "local") != null, "a park on order is not a home, and"
                         + " can't be ordered twice");
         Order park = null;
         for (Order k : Portfolio.get().construction().orders()) if ("area_park".equals(k.areaId)) park = k;
@@ -1601,14 +1620,14 @@ public final class RuntimeCheck {
 
         // Cancelling: the full price before work starts, half after.
         plan.tierId = "shack";
-        plan.crew = 1;
+        plan.company = "bc_sindria";
         before = credits.get();
         Builds.order(m, plan);
-        Order shack = Portfolio.get().construction().queue(1).get(0);
+        Order shack = Portfolio.get().construction().queue("bc_sindria", m.getId()).get(0);
         expect(Builds.cancel(shack).startsWith("Cancelled") && Math.abs(credits.get() - before) < CREDIT_EPS,
                 "cancelling before the work starts gives the full price back");
         Builds.order(m, plan);
-        shack = Portfolio.get().construction().queue(1).get(0);
+        shack = Portfolio.get().construction().queue("bc_sindria", m.getId()).get(0);
         now += DAY;
         Builds.daily(new Random(1));
         before = credits.get();
@@ -1624,9 +1643,9 @@ public final class RuntimeCheck {
         Portfolio.get().construction().companies().clear();
         Construction back = (Construction) x.fromXML(x.toXML(Portfolio.get().construction()));
         Portfolio.get().construction().companies().putAll(companies);
-        expect(back.crews == 3 && back.orders().size() == 1 && "bc_sindria".equals(back.companyOf(1))
+        expect(back.orders().size() == 1 && "bc_sindria".equals(back.orders().get(0).companyId)
                 && back.families(m.getId()) == Portfolio.get().construction().families(m.getId()),
-                "crews, orders, companies and families survive a save");
+                "orders, their companies and families survive a save");
         expect(back.areas(m.getId(), "none").contains("area_park") && back.areas(m.getId(), "none").contains("area_taller"),
                 "area upgrades survive a save");
         Builds.putUpForSale(q);
@@ -1667,7 +1686,7 @@ public final class RuntimeCheck {
         Construction cons = Portfolio.get().construction();
         Builds.Plan sp = new Builds.Plan();
         sp.tierId = "small_house";
-        sp.crew = 1;
+        sp.company = "bc_sindria";
         cons.companyHomes().put("bc_sindria", 14);
         expect(Math.abs(Builds.cost(m, sp).total - 70_000f * 0.95f) < 1f, "Regular (5+ homes): 5% off, got "
                 + Builds.cost(m, sp).total);
@@ -1683,7 +1702,8 @@ public final class RuntimeCheck {
         Portfolio.get().properties().remove(sindrian);
         // 2.4.0 (the author: "Once a group is your contractor, they never leave"): a year on, they still work for you.
         for (int i = 0; i < 12; i++) month(tick);
-        expect(Builders.isHired("bc_sindria") && "bc_sindria".equals(cons.companyOf(1)), "contractors never leave");
+        expect(Builders.isHired("bc_sindria") && Builders.pool().stream().anyMatch(d -> "bc_sindria".equals(d.id)),
+                "contractors never leave");
         // 2.5.0 Sephira Conclave: Berrec Lamarre lends the Sephiran builders at relationship 66 and up.
         float[] berrecRel = {0.5f};
         com.fs.starfarer.api.characters.RelationshipAPI rel = mock(com.fs.starfarer.api.characters.RelationshipAPI.class,

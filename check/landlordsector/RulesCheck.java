@@ -172,7 +172,7 @@ public final class RulesCheck {
         expect(Pricing.damageMult(100f) > 0.3f && Pricing.damageMult(0f) == 1f, "security cuts damage, never to zero");
         expect("S+".equals(Pricing.grade(4f)) && "S".equals(Pricing.grade(2f)) && "A".equals(Pricing.grade(1.6f))
                 && "B".equals(Pricing.grade(1.1f)) && "C".equals(Pricing.grade(1f)) && "D".equals(Pricing.grade(0.6f))
-                && "E".equals(Pricing.grade(0.45f)) && "F".equals(Pricing.grade(0.25f)), "location grades S+ to F");
+                && "F".equals(Pricing.grade(0.45f)) && "F".equals(Pricing.grade(0.25f)), "location grades S+ to F, no E");
         expect(Math.abs(Pricing.decorValueMult(100f) - 1.25f) < 1e-6, "decor adds up to a quarter to the value");
         for (int i = 1; i < s.length; i++) {
             expect(s[i].happiness < s[i - 1].happiness, s[i] + ": happiness must fall as rent rises");
@@ -195,8 +195,9 @@ public final class RulesCheck {
             if (n >= 0 && n <= 3) counts[n]++;
         }
         expect(counts[0] > 200 && counts[3] > 100, "homes with no traits and with three both happen: " + java.util.Arrays.toString(counts));
-        expect("E".equals(TenantRules.wealthLetter(1)) && "C".equals(TenantRules.wealthLetter(3))
-                && "S".equals(TenantRules.wealthLetter(6)), "wealth letters E to S");
+        expect("F".equals(TenantRules.wealthLetter(1)) && "D".equals(TenantRules.wealthLetter(2))
+                && "C".equals(TenantRules.wealthLetter(3)) && "S".equals(TenantRules.wealthLetter(6)),
+                "wealth letters F, D, C, B, A, S (no E)");
         // 2.5.0: New Aurora (was misspelled "uaf_new_auroria"), and six from other mods' worlds. 2.5.1: New Aurora's
         // market is uaf_eva_station_market ("uaf_new_aurora" is no market, so she sat on Favonius Station).
         String[] hhMarkets = {"chicomoztoc", "volturn", "sindria", "kantas_den", "uaf_eva_station_market", "eochu_bres", "mairaath",
@@ -209,6 +210,17 @@ public final class RulesCheck {
             landlordsector.data.FinderDefs.Def d = landlordsector.data.FinderDefs.get(id);
             expect(d != null && d.hire >= 900000f && d.badTraits <= 0.3f && d.wealthShift >= 2, id + ": costly and better");
         }
+        // 2.7.0 (the author: "cut each headhunter's tenant searches by half, rounding up"; Sephira "2 people ... always
+        // going to be the best guys", hidden; Byzantium "always find 1 guy ... the best", 500,000 to hire, 200,000 a search).
+        expect(landlordsector.data.FinderDefs.get("hh_mairaath").tenants == 4
+                && landlordsector.data.FinderDefs.get("hh_kantas_den").tenants == 3
+                && landlordsector.data.FinderDefs.get("hh_sindria").tenants == 2
+                && landlordsector.data.FinderDefs.get("hh_chicomoztoc").tenants == 3, "headhunters bring half, rounded up");
+        landlordsector.data.FinderDefs.Def sephHh = landlordsector.data.FinderDefs.get("hh_sephira");
+        landlordsector.data.FinderDefs.Def impHh = landlordsector.data.FinderDefs.get("hh_imperium");
+        expect(sephHh.tenants == 2 && sephHh.best && sephHh.hidden, "Sephira: 2 of the best, hidden until hired");
+        expect(impHh.tenants == 1 && impHh.best && !impHh.hidden && impHh.hire == 500000f && impHh.search == 200000f,
+                "Byzantium: 1 of the best, 500,000 to hire, 200,000 a search");
         for (String m : hhMarkets) {
             boolean found = false;
             for (landlordsector.data.FinderDefs.Def d : landlordsector.data.FinderDefs.all()) found |= d.markets.contains(m);
@@ -505,9 +517,6 @@ public final class RulesCheck {
         expect(BuildTable.finish("careful").days > 1f && BuildTable.finish("fine").days > BuildTable.finish("careful").days,
                 "Careful and Fine finishes take longer");
         // Crews: one, then 150k, 400k, 1 million, 4 million.
-        expect(BuildTable.maxCrews() == 5 && BuildTable.crewPrice(1) == 150_000f && BuildTable.crewPrice(2) == 400_000f
-                && BuildTable.crewPrice(3) == 1_000_000f && BuildTable.crewPrice(4) == 4_000_000f
-                && BuildTable.crewPrice(5) < 0f, "crews cost 150k, 400k, 1 million, 4 million, five at most");
         // Desirability: the size families want most moves with the colony (the author: "pivot it with size").
         int[][] peaks = {{3, 1}, {4, 1}, {5, 2}, {6, 2}, {7, 3}, {8, 3}, {9, 4}, {12, 4}};
         for (int[] p : peaks) {

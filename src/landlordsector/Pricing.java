@@ -215,12 +215,15 @@ public final class Pricing {
         return 1f + clamp(decor, 0f, 100f) / 100f;
     }
 
-    /** Lower edges of the grades S+ to E (Andrzej, 2026-11-12). Anything under the last is F. */
-    private static final float[] GRADE_EDGES = {3.0f, 2.0f, 1.5f, 1.05f, 0.75f, 0.55f, 0.4f};
-    private static final String[] GRADES = {"S+", "S", "A", "B", "C", "D", "E", "F"};
+    /**
+     * Lower edges of the grades S+ to D (author, 2026-11-12). Anything under the last is F. 2.7.0: no E
+     * (the author, 2026-12-13: "do letter gradings in other media skip the letter E? It's A, B, C, D, F"); D reaches down to 0.5.
+     */
+    private static final float[] GRADE_EDGES = {3.0f, 2.0f, 1.5f, 1.05f, 0.75f, 0.5f};
+    private static final String[] GRADES = {"S+", "S", "A", "B", "C", "D", "F"};
 
     /**
-     * The location grade S+, S, A, B, C, D, E or F from the market multiplier. A standard world (size 5
+     * The location grade S+, S, A, B, C, D or F from the market multiplier. A standard world (size 5
      * or 6, stability 5, hazard 100 percent) is C, an Earth-like one S.
      */
     public static String grade(float marketMult) {

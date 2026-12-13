@@ -3,11 +3,11 @@ package landlordsector;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 2.0.0: one home ordered from a build crew. Saved in the portfolio's construction. */
+/** 2.0.0: one home (2.3.0: or area upgrade) ordered from a building company. Saved in the portfolio's construction. */
 public class Order {
 
     public String id;
-    /** The crew (0 is the first) whose queue it is in. */
+    /** 2.0.0 to 2.6.0: the crew whose queue it was in. Unused since 2.7.0 (queues are by company). */
     public int crew;
     public String marketId;
     /** The colony's name when ordered, shown if the colony is gone. */

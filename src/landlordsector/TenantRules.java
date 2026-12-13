@@ -21,9 +21,10 @@ public final class TenantRules {
     }
 
     public static final int MAX_WEALTH = 6;
-    private static final String[] WEALTH = {"E", "D", "C", "B", "A", "S"};
+    // 2.7.0: F instead of E (the author, 2026-12-13: "do letter gradings in other media skip the letter E? It's A, B, C, D, F").
+    private static final String[] WEALTH = {"F", "D", "C", "B", "A", "S"};
 
-    /** Wealth 1 to 6 as a letter, E to S, like the location grades. */
+    /** Wealth 1 to 6 as a letter, F, D, C, B, A, S, like the location grades. */
     public static String wealthLetter(int wealth) {
         return WEALTH[Math.max(1, Math.min(MAX_WEALTH, wealth)) - 1];
     }

@@ -313,8 +313,8 @@ public final class Environment {
         if (score >= 65f) return "A";
         if (score >= 55f) return "B";
         if (score >= 45f) return "C";
-        if (score >= 35f) return "D";
-        if (score >= 25f) return "E";
+        // 2.7.0: no E (the author, 2026-12-13: "do letter gradings in other media skip the letter E? It's A, B, C, D, F").
+        if (score >= 30f) return "D";
         return "F";
     }
 

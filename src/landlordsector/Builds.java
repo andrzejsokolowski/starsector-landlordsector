@@ -29,7 +29,8 @@ import landlordsector.data.Upgrades;
 /**
  * 2.0.0 construction (author, 2026-12-11: "now it's time to become a construction simulator as well"). On your own
  * colonies the property agent sells nothing: you plan homes on the Construction page of the Manage screen and your
- * build crews build them one at a time. A finished home is up for sale to the colony's families, who buy by its
+ * building companies build them, each one at a time (2.7.0: no crews; the local builders one at a time on each
+ * colony). A finished home is up for sale to the colony's families, who buy by its
  * Desirability and the price you ask, or you keep it to rent out. Each of the strings returned is shown to the player.
  */
 public final class Builds {
@@ -240,7 +241,8 @@ public final class Builds {
         public String neighbor = Environment.NOTHING;
         public String finish = "basic";
         public String salePrice = "fair";
-        public int crew;
+        /** 2.7.0: the company that builds it ("local" for the local builders), picked on the Build and Areas tabs. */
+        public String company = BuilderDefs.LOCAL;
         public final List<String> upgrades = new ArrayList<>();
         public final List<String> furniture = new ArrayList<>();
         /**
@@ -324,7 +326,7 @@ public final class Builds {
         Cost c = new Cost();
         Tier t = TierTable.get(plan.tierId);
         if (t == null) t = TierTable.all().get(0);
-        BuilderDefs.Def company = BuilderDefs.get(Portfolio.get().construction().companyOf(plan.crew));
+        BuilderDefs.Def company = BuilderDefs.get(Construction.company(plan.company));
         if (company == null) company = BuilderDefs.local();
         BuildTable.Option finish = BuildTable.finish(plan.finish);
         float base = basePrice(t) * BuildTable.buildShare;
@@ -337,6 +339,8 @@ public final class Builds {
                 + Math.round(BuildTable.hostileRange) + " light years", hostile);
         float land = Surroundings.neighbor(m, plan.neighbor).price;
         factor(c, "Land: " + Surroundings.nextTo(m, plan.neighbor), land);
+        float local = localPrices(m);
+        factor(c, "Local prices", local);
         factor(c, finish.name + " finish", finish.mult);
         factor(c, company.name, company.cost);
         // 2.3.0: a company that has built many homes for you gives a discount.
@@ -345,7 +349,7 @@ public final class Builds {
         if (lv != null) factor(c, company.name + " (" + lv.name + ")", loyal);
         float rules = RuleHooks.buildCostMult();
         factor(c, "Rules", rules);
-        c.home = base * hazard * hostile * land * finish.mult * company.cost * loyal * rules;
+        c.home = base * hazard * hostile * land * local * finish.mult * company.cost * loyal * rules;
         Property preview = preview(m, plan);
         float value = preview.valueBeforeUpgrades(false);
         for (String id : plan.upgrades) {
@@ -359,6 +363,19 @@ public final class Builds {
         c.lines.add(new String[] {"Upgrades built with the home cost " + Math.round(BuildTable.upgradeShare * 100f)
                 + "% of their usual price.", null});
         return c;
+    }
+
+    /**
+     * 2.7.0 (the author: "even with greedy, I cannot even make back half of the money ... Why would you ever build this
+     * then"): on a colony whose homes are worth less than usual (small, unstable, hazardous), land and work cost less
+     * by the same share. The colony's price multiplier, never above 1.
+     */
+    public static float localPrices(MarketAPI m) {
+        try {
+            return Math.min(1f, MarketRules.mult(m));
+        } catch (Throwable t) {
+            return 1f;
+        }
     }
 
     private static void factor(Cost c, String name, float mult) {
@@ -606,8 +623,7 @@ public final class Builds {
             return "No room left " + placeName(m, plan.neighbor) + ": it has room for " + n
                     + (n == 1 ? " home." : " homes.") + " Pick another place.";
         }
-        Construction c = Portfolio.get().construction();
-        if (plan.crew < 0 || plan.crew >= c.crews) return "Pick a crew.";
+        if (!Builders.isHired(Construction.company(plan.company))) return "That company does not work for you yet.";
         Property preview = preview(m, plan);
         List<String> chosen = new ArrayList<>();
         for (String id : plan.upgrades) {
@@ -641,7 +657,7 @@ public final class Builds {
         return null;
     }
 
-    /** Orders the home: pays for it, takes its furniture from your storage and puts it in the crew's queue. */
+    /** Orders the home: pays for it, takes its furniture from your storage and puts it in its company's queue. */
     public static String order(MarketAPI m, Plan plan) {
         String no = cannotOrder(m, plan);
         if (no != null) return no;
@@ -651,14 +667,13 @@ public final class Builds {
         for (String id : plan.furniture) Portfolio.get().addFurniture(id, -1);
         Order o = new Order();
         o.id = c.newOrderId();
-        o.crew = plan.crew;
         o.marketId = m.getId();
         o.marketName = m.getName();
         o.tierId = plan.tierId;
         o.neighbor = plan.neighbor;
         o.finish = plan.finish;
         o.salePrice = plan.salePrice;
-        o.companyId = c.companyOf(plan.crew);
+        o.companyId = Construction.company(plan.company);
         o.upgrades().addAll(plan.upgrades);
         o.furniture().addAll(plan.furniture);
         o.cost = cost.total;
@@ -675,11 +690,16 @@ public final class Builds {
             Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         } catch (Throwable ignored) {
         }
-        int place = c.queue(plan.crew).size();
         String where = o.tier().name + " on " + m.getName();
-        return "Ordered: " + where + " for " + Misc.getDGSCredits(cost.total) + ". "
-                + (place == 1 ? "Crew " + (plan.crew + 1) + " starts on it at once."
-                        : "It is number " + place + " in crew " + (plan.crew + 1) + "'s queue.");
+        return "Ordered: " + where + " for " + Misc.getDGSCredits(cost.total) + ". " + queueLine(o);
+    }
+
+    /** "Halcyon Habitats: work starts at once." or "Halcyon Habitats: number 2 in the queue." */
+    private static String queueLine(Order o) {
+        int place = Portfolio.get().construction().queue(o).size();
+        BuilderDefs.Def d = BuilderDefs.get(Construction.company(o.companyId));
+        String who = d != null ? d.name : "Local builders";
+        return who + (place <= 1 ? ": work starts at once." : ": number " + place + " in the queue.");
     }
 
     /** Cancels an order: the full price back before work starts, half once it has (furniture always comes back). */
@@ -693,57 +713,17 @@ public final class Builds {
                 + (o.started() ? " (half: the work had started)." : ".");
     }
 
-    /** Days until this order is done, counting the homes before it in the crew's queue. */
+    /** Days until this order is done, counting the homes before it in its company's queue. */
     public static float daysLeft(Order target) {
         Construction c = Portfolio.get().construction();
         float days = 0f;
-        for (Order o : c.queue(target.crew)) {
+        for (Order o : c.queue(target)) {
             MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
             float speed = m != null ? speed(m, o.companyId, o.neighbor) : 1f;
             days += Math.max(0f, o.work - o.done) / Math.max(0.05f, speed);
             if (o == target) break;
         }
         return days;
-    }
-
-    // ---- Crews ----
-
-    /** Buys another crew. */
-    public static String hireCrew() {
-        Construction c = Portfolio.get().construction();
-        float price = BuildTable.crewPrice(c.crews);
-        if (price < 0f) return "You have the most crews there are: " + c.crews + ".";
-        if (Actions.credits() < price) return "Not enough credits: a new crew costs " + Misc.getDGSCredits(price) + ".";
-        Actions.spend(price);
-        c.crews++;
-        c.crewCompany();
-        return "Hired crew " + c.crews + " for " + Misc.getDGSCredits(price) + ". The local builders work it until you"
-                + " pick a company.";
-    }
-
-    /** Null when this company can work this crew now, or why not. */
-    public static String cannotAssign(int crew, String companyId) {
-        Construction c = Portfolio.get().construction();
-        if (crew < 0 || crew >= c.crews) return "No such crew.";
-        BuilderDefs.Def d = BuilderDefs.get(companyId);
-        if (d == null || !Builders.isHired(companyId)) return "That company does not work for you.";
-        if (companyId.equals(c.companyOf(crew))) return null;
-        if (!c.queue(crew).isEmpty()) return "Crew " + (crew + 1) + " is still building. Change its company when its"
-                + " queue is empty.";
-        if (!d.isLocal()) {
-            for (int i = 0; i < c.crews; i++) {
-                if (i != crew && companyId.equals(c.companyOf(i))) return d.name + " already works crew " + (i + 1) + ".";
-            }
-        }
-        return null;
-    }
-
-    public static String assign(int crew, String companyId) {
-        String no = cannotAssign(crew, companyId);
-        if (no != null) return no;
-        Portfolio.get().construction().crewCompany().set(crew, companyId);
-        BuilderDefs.Def d = BuilderDefs.get(companyId);
-        return d.name + " works crew " + (crew + 1) + " now.";
     }
 
     // ---- Every day ----
@@ -764,9 +744,8 @@ public final class Builds {
             Notify.news("Building stopped: " + o.marketName + " is no longer your colony. " + Misc.getDGSCredits(back)
                     + " of the " + o.label().toLowerCase() + "'s price came back.", "Building stopped", false);
         }
-        for (int crew = 0; crew < c.crews; crew++) {
-            List<Order> q = c.queue(crew);
-            if (q.isEmpty()) continue;
+        // 2.7.0: every company works the first order of its own queue (the local builders one on each colony).
+        for (List<Order> q : c.queues()) {
             Order o = q.get(0);
             MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
             if (m == null) continue;
@@ -809,12 +788,12 @@ public final class Builds {
         return (d != null ? d.days : 60f) * Math.max(0.05f, RuleHooks.buildTimeMult());
     }
 
-    /** The price of an area upgrade on this colony with this crew's company, with its parts for the tooltip. */
-    public static Cost areaCost(MarketAPI m, String areaId, int crew) {
+    /** The price of an area upgrade on this colony with this company, with its parts for the tooltip. */
+    public static Cost areaCost(MarketAPI m, String areaId, String companyId) {
         Cost c = new Cost();
         Areas.Def d = Areas.get(areaId);
         if (d == null) return c;
-        BuilderDefs.Def company = BuilderDefs.get(Portfolio.get().construction().companyOf(crew));
+        BuilderDefs.Def company = BuilderDefs.get(Construction.company(companyId));
         if (company == null) company = BuilderDefs.local();
         c.lines.add(new String[] {d.name + ": " + Misc.getDGSCredits(d.cost), null});
         float size = Pricing.sizeMult(m.getSize());
@@ -833,7 +812,7 @@ public final class Builds {
     }
 
     /** Null when this area upgrade can be ordered next to this building now, or why not. */
-    public static String cannotOrderArea(MarketAPI m, String neighbor, String areaId, int crew) {
+    public static String cannotOrderArea(MarketAPI m, String neighbor, String areaId, String companyId) {
         if (!canBuildOn(m)) return "You can only build on your own colonies, size 3 and up.";
         Areas.Def d = Areas.get(areaId);
         if (d == null) return "Pick an area upgrade.";
@@ -841,29 +820,27 @@ public final class Builds {
         if (!Areas.fits(d, Surroundings.neighbor(m, neighbor))) return d.name + " would do nothing " + place + ".";
         if (areasAt(m, neighbor).contains(areaId)) return d.name + ": already built " + place + ".";
         if (areaQueued(m, neighbor, areaId)) return d.name + ": already ordered " + place + ".";
-        Construction c = Portfolio.get().construction();
-        if (crew < 0 || crew >= c.crews) return "Pick a crew.";
-        float cost = areaCost(m, areaId, crew).total;
+        if (!Builders.isHired(Construction.company(companyId))) return "That company does not work for you yet.";
+        float cost = areaCost(m, areaId, companyId).total;
         if (Actions.credits() < cost) return "Not enough credits: it costs " + Misc.getDGSCredits(cost) + ".";
         return null;
     }
 
-    /** Orders an area upgrade: pays for it and puts it in the crew's queue like a home. */
-    public static String orderArea(MarketAPI m, String neighbor, String areaId, int crew) {
-        String no = cannotOrderArea(m, neighbor, areaId, crew);
+    /** Orders an area upgrade: pays for it and puts it in the company's queue like a home. */
+    public static String orderArea(MarketAPI m, String neighbor, String areaId, String companyId) {
+        String no = cannotOrderArea(m, neighbor, areaId, companyId);
         if (no != null) return no;
         Construction c = Portfolio.get().construction();
-        Cost cost = areaCost(m, areaId, crew);
+        Cost cost = areaCost(m, areaId, companyId);
         Actions.spend(cost.total);
         Order o = new Order();
         o.id = c.newOrderId();
-        o.crew = crew;
         o.marketId = m.getId();
         o.marketName = m.getName();
         o.tierId = TierTable.all().get(0).id;
         o.neighbor = Surroundings.current(m, neighbor);
         o.areaId = areaId;
-        o.companyId = c.companyOf(crew);
+        o.companyId = Construction.company(companyId);
         o.cost = cost.total;
         o.work = areaWork(areaId);
         o.orderedAt = Global.getSector().getClock().getTimestamp();
@@ -872,10 +849,8 @@ public final class Builds {
             Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         } catch (Throwable ignored) {
         }
-        int queue = c.queue(crew).size();
         return "Ordered: " + o.label() + " " + placeName(m, neighbor) + " on " + m.getName() + " for "
-                + Misc.getDGSCredits(cost.total) + ". " + (queue == 1 ? "Crew " + (crew + 1) + " starts on it at once."
-                        : "It is number " + queue + " in crew " + (crew + 1) + "'s queue.");
+                + Misc.getDGSCredits(cost.total) + ". " + queueLine(o);
     }
 
     /** A finished area upgrade: every home next to that building gets it from now on. */

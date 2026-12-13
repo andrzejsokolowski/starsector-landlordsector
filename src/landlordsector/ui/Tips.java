@@ -379,10 +379,16 @@ public final class Tips {
     public static List<String[]> headhunter(FinderDefs.Def d) {
         List<String[]> out = new ArrayList<>();
         add(out, d.perk, null);
-        add(out, "Each search: " + d.tenants + " screened tenants in " + Math.round(d.days) + " days.", null);
-        if (d.wealthShift != 0) add(out, "Tenant wealth " + signed(d.wealthShift), d.wealthShift > 0 ? "+" : "-");
-        if (d.badTraits < 1f) add(out, "Fewer bad traits (x" + round2(d.badTraits) + ")", "+");
-        if (d.badTraits > 1f) add(out, "More bad traits (x" + round2(d.badTraits) + ")", "-");
+        add(out, "Each search: " + d.tenants + (d.tenants == 1 ? " screened tenant in " : " screened tenants in ")
+                + Math.round(d.days) + " days.", null);
+        if (d.best) {
+            // 2.7.0: Sephira and Byzantium find only the best.
+            add(out, "Always the richest tenants, with no bad traits", "+");
+        } else {
+            if (d.wealthShift != 0) add(out, "Tenant wealth " + signed(d.wealthShift), d.wealthShift > 0 ? "+" : "-");
+            if (d.badTraits < 1f) add(out, "Fewer bad traits (x" + round2(d.badTraits) + ")", "+");
+            if (d.badTraits > 1f) add(out, "More bad traits (x" + round2(d.badTraits) + ")", "-");
+        }
         // 2.6.0 (the author: "loyal 2 times as likely ... is not highlighted in green"): the trait's name in green when
         // it is good, red when bad.
         for (java.util.Map.Entry<String, Float> e : d.traitBoost.entrySet()) {

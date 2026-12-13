@@ -1,8 +1,8 @@
 {
 	# 2.0.0 building companies (the author: hired like headhunters, "a rich building company on Hybrasil ... premium
 	# quality", and a cheap one on Sindria "that has cheap execution"). Each waits in the comm
-	# directory of its market until hired, then works one of your build crews at a time. Local builders need no hiring
-	# and can work any number of crews.
+	# directory of its market until hired, then works for you. 2.7.0: every company you hired builds one thing at a time,
+	# all at once; the local builders need no hiring and build one thing at a time on each of your colonies.
 	# markets: market ids to look for, names: market names when no id matches. A company whose market is not in the
 	# game does not appear.
 	# hire: paid once. cost: multiplies the price of every home it builds (its profit). speed: work done per day.

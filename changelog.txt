@@ -1,3 +1,15 @@
+Version 2.7.0 (2026-12-13)
+- No more build crews: every building company you hire works for you at the same time, each building one thing at a time. The local builders build one thing at a time on each of your colonies
+- The Build tab starts with a Builder pick, showing every company that works for you; the Areas tab has arrows to pick the company. The Crews tab is now Companies, with what each company is building
+- Building on a colony whose homes are worth less than usual (small, unstable, hazardous) costs less by the same share, so those homes can make money too
+- Homes next to heavy industry build 50% faster (was 10%)
+- Headhunters bring half as many tenants per search, rounded up
+- The Sephira Conclave headhunter finds 2 tenants per search, always the richest with no bad traits, and has no card on the Headhunters tab until you hire him
+- The Byzantium headhunter finds 1 tenant per search, always the richest with no bad traits; she costs 500,000 to hire and 200,000 per search
+- The Headhunters tab scrolls with the mouse wheel instead of pages
+- Letter grades skip E, as in school: S+, S, A, B, C, D, F. Tenant wealth goes F, D, C, B, A, S
+- New console commands: lls_buildnow, lls_company, lls_families and lls_loyalty
+
 Version 2.6.0 (2026-12-13)
 - Headhunter cards no longer show a wealth letter and trait icons as if the headhunter were a tenant. The card shows the hire price and the price of each search on the right
 - In a headhunter's tooltip, the traits they bring more often are green when good and red when bad

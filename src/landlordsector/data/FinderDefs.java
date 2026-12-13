@@ -23,6 +23,10 @@ public final class FinderDefs {
         public float hire, search, days, badTraits = 1f;
         public int tenants = 3;
         public int wealthShift;
+        /** 2.7.0: every tenant they find has the top wealth and no bad traits (Sephira, Byzantium). */
+        public boolean best;
+        /** 2.7.0: no card on the Headhunters tab until hired (Sephira, a hidden faction). */
+        public boolean hidden;
         public Map<String, Float> traitBoost = Collections.emptyMap();
 
         public String name() {
@@ -59,6 +63,8 @@ public final class FinderDefs {
                 d.tenants = Math.max(1, f.optInt("tenants", 3));
                 d.badTraits = (float) f.optDouble("badTraits", 1);
                 d.wealthShift = f.optInt("wealthShift", 0);
+                d.best = f.optBoolean("best", false);
+                d.hidden = f.optBoolean("hidden", false);
                 d.traitBoost = TenantTraits.floats(f.optJSONObject("traitBoost"));
                 map.put(d.id, d);
             }

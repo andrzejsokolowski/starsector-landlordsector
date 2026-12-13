@@ -36,10 +36,10 @@ import oddiszcommons.manage.ManagePage;
 
 /**
  * 2.0.0 (the author: "a dedicated screen under manage that lets you pick a planet to build on thats your colony"): the
- * Construction page of the Manage screen. Build: your colonies on the left, the home you plan in the middle (size,
- * the building it goes next to, finish, crew, price, upgrades, furniture) and its sheet on the right with what it
- * costs and how much the colony's families want it. Crews: the queues, more crews and the building companies. For
- * sale: every home of yours waiting for a family, with its price.
+ * Construction page of the Manage screen. Build: your colonies on the left, the home you plan in the middle (builder,
+ * size, the building it goes next to, finish, price, upgrades, furniture) and its sheet on the right with what it
+ * costs and how much the colony's families want it. Companies (2.7.0, was Crews): what each company works on and the
+ * building companies. For sale: every home of yours waiting for a family, with its price.
  */
 public class ConstructionPage implements ManagePage {
 
@@ -81,8 +81,7 @@ public class ConstructionPage implements ManagePage {
         plan.upgrades.clear();
         plan.furniture.clear();
         plan.reroll();
-        Construction c = Portfolio.get().construction();
-        if (plan.crew >= c.crews) plan.crew = 0;
+        if (!Builders.isHired(Construction.company(plan.company))) plan.company = BuilderDefs.LOCAL;
         planColony = m.getId();
     }
 
@@ -124,11 +123,12 @@ public class ConstructionPage implements ManagePage {
             float bx = width - 8f - 4 * 160f;
             modeButton(Mode.BUILD, "Build", "B", bx);
             modeButton(Mode.AREAS, "Areas", "A", bx + 160f);
-            modeButton(Mode.CREWS, "Crews: " + c.crews, "C", bx + 320f);
+            int working = Builders.pool().size();
+            modeButton(Mode.CREWS, "Companies: " + working, "C", bx + 320f);
             modeButton(Mode.SALE, "For sale: " + forSale, "S", bx + 480f);
             int building = c.orders().size();
-            text("Crews: " + c.crews + " of " + BuildTable.maxCrews() + ", " + building
-                    + (building == 1 ? " home" : " homes") + " ordered. Homes for sale: " + forSale + ". Credits: "
+            text("Companies working for you: " + working + ". " + building + (building == 1 ? " order" : " orders")
+                    + " being built. Homes for sale: " + forSale + ". Credits: "
                     + Misc.getDGSCredits(Actions.credits()) + ".", 10f, 38f, width - 20f);
             text("Last month: " + c.lastSold + (c.lastSold == 1 ? " home" : " homes") + " sold to families for "
                     + Misc.getDGSCredits(c.lastSales) + ", property tax " + Misc.getDGSCredits(Portfolio.get().lastTax)
@@ -140,7 +140,7 @@ public class ConstructionPage implements ManagePage {
                     buildAreas(colonies);
                     break;
                 case CREWS:
-                    buildCrews();
+                    buildCompanies();
                     break;
                 case SALE:
                     buildSale();
@@ -155,7 +155,7 @@ public class ConstructionPage implements ManagePage {
             b.selected = mode == m;
         }
 
-        /** B, C and S switch Build, Crews and For sale. */
+        /** B, A, C and S switch Build, Areas, Companies and For sale. */
         @Override
         protected boolean onKey(int key) {
             String a = null;
@@ -329,6 +329,26 @@ public class ConstructionPage implements ManagePage {
             List<Block> out = new ArrayList<>();
             float w = PLAN_W;
             float cw = cellW(w);
+            // 2.7.0 (the author: "you should be able to hire every single building company at once and choose from them
+            // freely when building a home ... I made a house with local builders when I had the Saphiran course
+            // ready"): every company that works for you, first in the plan, two to a row so the names fit.
+            Construction cons = Portfolio.get().construction();
+            List<BuilderDefs.Def> pool = Builders.pool();
+            int rows = (pool.size() + 1) / 2;
+            out.add(new Block(20f + rows * (BH + 4f), 8f, y -> {
+                float px = scrollX0;
+                text("Builder", Misc.getGrayColor(), px, y, w);
+                float hw = (w - 4f) / 2f;
+                for (int i = 0; i < pool.size(); i++) {
+                    BuilderDefs.Def d = pool.get(i);
+                    float bx = px + (i % 2) * (hw + 4f), by = y + 20f + (i / 2) * (BH + 4f);
+                    int q = cons.queue(d.id, m.getId()).size();
+                    Btn b = button("company:" + d.id, d.name + (q > 0 ? " (" + q + ")" : ""), bx, by, hw, BH, true);
+                    b.selected = d.id.equals(Construction.company(plan.company));
+                    tip(bx, by, hw, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id),
+                            freeLine(cons.queue(d.id, m.getId())));
+                }
+            }));
             Tier tier = TierTable.get(plan.tierId);
             if (tier == null) tier = TierTable.all().get(0);
             final Tier t = tier;
@@ -377,21 +397,6 @@ public class ConstructionPage implements ManagePage {
                     Btn b = button("finish:" + o.id, o.name, bx, by, cw, BH, true);
                     b.selected = o.id.equals(BuildTable.finish(plan.finish).id);
                     tip(bx, by, cw, BH, o.name + " finish", finishLine(o));
-                }
-            }));
-            // Crew.
-            Construction c = Portfolio.get().construction();
-            out.add(new Block(20f + grid(c.crews), 8f, y -> {
-                float px = scrollX0;
-                text("Crew", Misc.getGrayColor(), px, y, w);
-                for (int i = 0; i < c.crews; i++) {
-                    float bx = cellX(px, w, i), by = cellY(y + 20f, i);
-                    int q = c.queue(i).size();
-                    Btn b = button("crew:" + i, "Crew " + (i + 1) + (q > 0 ? " (" + q + " queued)" : ""), bx, by, cw,
-                            BH, true);
-                    b.selected = plan.crew == i;
-                    BuilderDefs.Def d = BuilderDefs.get(c.companyOf(i));
-                    tip(bx, by, cw, BH, "Crew " + (i + 1) + ": " + d.name, d.perk, freeLine(i));
                 }
             }));
             // Price.
@@ -521,11 +526,10 @@ public class ConstructionPage implements ManagePage {
             return cost + bad + good + time;
         }
 
-        private String freeLine(int crew) {
-            List<Order> q = Portfolio.get().construction().queue(crew);
+        private String freeLine(List<Order> q) {
             if (q.isEmpty()) return "Free now.";
             int days = Math.round(Builds.daysLeft(q.get(q.size() - 1)));
-            return q.size() + (q.size() == 1 ? " home" : " homes") + " in the queue, free in about " + days
+            return q.size() + (q.size() == 1 ? " order" : " orders") + " in the queue, free in about " + days
                     + (days == 1 ? " day." : " days.");
         }
 
@@ -581,13 +585,15 @@ public class ConstructionPage implements ManagePage {
             s.extraTips.put("Asking price", saleLines);
             s.extra.add(new String[] {"Build cost", Misc.getDGSCredits(cost.total)});
             s.extraTips.put("Build cost", cost.lines);
-            String company = c.companyOf(plan.crew);
+            String company = Construction.company(plan.company);
+            BuilderDefs.Def builder = BuilderDefs.get(company);
+            String builderName = builder != null ? builder.name : "Local builders";
             float speed = Builds.speed(m, company, plan.neighbor);
             float days = Builds.work(plan) / Math.max(0.05f, speed);
-            List<Order> q = c.queue(plan.crew);
+            List<Order> q = c.queue(company, m.getId());
             float wait = q.isEmpty() ? 0f : Builds.daysLeft(q.get(q.size() - 1));
             s.extra.add(new String[] {"Work", Math.round(days) + " days" + (wait > 0.5f ? ", after " + Math.round(wait)
-                    + " days of crew " + (plan.crew + 1) + "'s queue" : "")});
+                    + " days of other orders" : "")});
             List<String[]> workLines = new ArrayList<>(Builds.workLines(plan));
             workLines.addAll(Builds.speedLines(m, company, plan.neighbor));
             s.extraTips.put("Work", workLines);
@@ -597,8 +603,8 @@ public class ConstructionPage implements ManagePage {
             String no = Builds.cannotOrder(m, plan);
             button("order", "Order for " + Misc.getDGSCredits(cost.total), x, by, 300f, 28f, no == null);
             if (no != null) text(no, Misc.getNegativeHighlightColor(), x + 310f, by + 4f, Math.max(100f, w - 310f));
-            else tip(x, by, 300f, 28f, "Order", "Pays now. Crew " + (plan.crew + 1) + " builds it after the homes"
-                    + " already in its queue. Its house traits roll when it is done, and it goes up for sale"
+            else tip(x, by, 300f, 28f, "Order", "Pays now. " + builderName + " build it after the orders they already"
+                    + " have. Its house traits roll when it is done, and it goes up for sale"
                     + (price.keep ? " (at Not for sale: it is yours)." : "."));
         }
 
@@ -621,30 +627,31 @@ public class ConstructionPage implements ManagePage {
             colonyList(colonies, m);
             float x0 = 8f + LIST_W + 16f;
             float w = Math.min(width - x0 - 30f, 960f);
-            text(m.getName() + ": parks, schools and more, built next to a building by a crew. Every home there gets"
+            text(m.getName() + ": parks, schools and more, built next to a building. Every home there gets"
                     + " them: yours, those for sale and those you build later.", Misc.getGrayColor(), x0, TOP, w);
-            // Crew and the order button.
+            // 2.7.0: the company and the order button.
             Construction c = Portfolio.get().construction();
-            if (plan.crew >= c.crews) plan.crew = 0;
-            for (int i = 0; i < c.crews; i++) {
-                Btn b = button("acrew:" + i, "Crew " + (i + 1), x0 + i * 94f, TOP + 24f, 90f, BH, true);
-                b.selected = plan.crew == i;
-                BuilderDefs.Def d = BuilderDefs.get(c.companyOf(i));
-                tip(x0 + i * 94f, TOP + 24f, 90f, BH, "Crew " + (i + 1) + ": " + d.name, d.perk, freeLine(i));
-            }
-            float ox = x0 + c.crews * 94f + 10f;
+            List<BuilderDefs.Def> pool = Builders.pool();
+            if (!Builders.isHired(Construction.company(plan.company))) plan.company = BuilderDefs.LOCAL;
+            BuilderDefs.Def cur = BuilderDefs.get(Construction.company(plan.company));
+            if (cur == null) cur = BuilderDefs.local();
+            button("aco:-1", "<", x0, TOP + 24f, 30f, BH, pool.size() > 1);
+            label(cur.name, Builders.color(cur), x0 + 34f, TOP + 24f, 220f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
+            button("aco:1", ">", x0 + 258f, TOP + 24f, 30f, BH, pool.size() > 1);
+            tip(x0, TOP + 24f, 288f, BH, cur.name, cur.perk + " " + Builds.loyaltyLine(cur.id),
+                    freeLine(c.queue(cur.id, m.getId())));
+            float ox = x0 + 298f;
             if (areaPick != null && landlordsector.data.Areas.get(areaPick) != null) {
                 landlordsector.data.Areas.Def d = landlordsector.data.Areas.get(areaPick);
-                Builds.Cost cost = Builds.areaCost(m, areaPick, plan.crew);
-                String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.crew);
+                Builds.Cost cost = Builds.areaCost(m, areaPick, plan.company);
+                String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.company);
                 String label = "Order " + d.name.toLowerCase() + " " + Builds.placeName(m, areaPlace) + ": "
                         + Misc.getDGSCredits(cost.total);
                 button("areaorder", label, ox, TOP + 24f, 460f, BH, no == null);
                 List<String[]> lines = new ArrayList<>(cost.lines);
-                float days = Builds.areaWork(areaPick) / Math.max(0.05f, Builds.speed(m, c.companyOf(plan.crew),
-                        areaPlace));
-                lines.add(new String[] {"About " + Math.round(days) + " days of work for crew " + (plan.crew + 1)
-                        + ", after the homes already in its queue.", null});
+                float days = Builds.areaWork(areaPick) / Math.max(0.05f, Builds.speed(m, cur.id, areaPlace));
+                lines.add(new String[] {"About " + Math.round(days) + " days of work, after the orders " + cur.name
+                        + " already have.", null});
                 if (no != null) lines.add(new String[] {no, "-"});
                 tipColored(ox, TOP + 24f, 460f, BH, "Order " + d.name.toLowerCase(), lines);
                 if (no != null) text(no, Misc.getNegativeHighlightColor(), ox + 470f, TOP + 28f,
@@ -730,42 +737,42 @@ public class ConstructionPage implements ManagePage {
             if (d.effects.desire >= 0.5f) {
                 out.add(new String[] {"+" + Math.round(d.effects.desire) + " quality for Desirability", "+"});
             }
-            out.add(new String[] {"Costs about " + Misc.getDGSCredits(Builds.areaCost(m, d.id, plan.crew).total) + " and "
+            out.add(new String[] {"Costs about " + Misc.getDGSCredits(Builds.areaCost(m, d.id, plan.company).total) + " and "
                     + Math.round(Builds.areaWork(d.id)) + " days of work.", null});
             return out;
         }
 
-        // ---- Crews ----
+        // ---- 2.7.0 Companies ----
 
-        private void buildCrews() {
+        /**
+         * The Companies tab (was Crews): every company working for you with what it is building (the local builders
+         * by colony), then every building company with where to hire it.
+         */
+        private void buildCompanies() {
             Construction c = Portfolio.get().construction();
             float x = 10f, w = Math.min(width - 30f, 1100f);
             List<Block> out = new ArrayList<>();
-            for (int i = 0; i < c.crews; i++) {
-                final int crew = i;
-                List<Order> q = c.queue(i);
-                out.add(new Block(BH + 4f, 4f, y -> crewHeader(crew, x, y, w)));
-                if (q.isEmpty()) {
-                    out.add(new Block(20f, 14f, y -> text("Idle. Order a home on the Build tab.", Misc.getGrayColor(),
-                            x + 20f, y, w - 20f)));
+            out.add(new Block(26f, 2f, y -> title("Working for you", x, y, w)));
+            out.add(new Block(20f, 8f, y -> text("Each company builds one thing at a time, all of them at once. The"
+                    + " local builders build one thing at a time on each of your colonies.", Misc.getGrayColor(), x, y,
+                    w)));
+            for (BuilderDefs.Def d : Builders.pool()) {
+                List<List<Order>> queues = new ArrayList<>();
+                for (List<Order> q : c.queues()) if (Construction.company(q.get(0).companyId).equals(d.id)) queues.add(q);
+                out.add(new Block(BH + 4f, 4f, y -> companyHeader(d, queues, x, y, w)));
+                if (queues.isEmpty()) {
+                    out.add(new Block(20f, 14f, y -> text("Idle. Pick them for a home on the Build tab.",
+                            Misc.getGrayColor(), x + 20f, y, w - 20f)));
                 }
-                for (int k = 0; k < q.size(); k++) {
-                    Order o = q.get(k);
-                    boolean lastOne = k == q.size() - 1;
-                    out.add(new Block(BH, lastOne ? 14f : 4f, y -> orderRow(o, x + 20f, y, w - 20f)));
+                for (int qi = 0; qi < queues.size(); qi++) {
+                    List<Order> q = queues.get(qi);
+                    for (int k = 0; k < q.size(); k++) {
+                        Order o = q.get(k);
+                        boolean lastOne = qi == queues.size() - 1 && k == q.size() - 1;
+                        out.add(new Block(BH, lastOne ? 14f : 4f, y -> orderRow(o, x + 20f, y, w - 20f)));
+                    }
                 }
             }
-            float price = BuildTable.crewPrice(c.crews);
-            out.add(new Block(28f, 18f, y -> {
-                if (price < 0f) {
-                    text("You have the most crews there are: " + c.crews + ".", Misc.getGrayColor(), x, y + 4f, w);
-                    return;
-                }
-                button("hirecrew", "Hire crew " + (c.crews + 1) + " for " + Misc.getDGSCredits(price), x, y, 320f, 28f,
-                        Actions.credits() >= price);
-                tip(x, y, 320f, 28f, "Another crew", "Each crew builds one home at a time, so more crews build more"
-                        + " homes at once. Each crew can have its own building company.");
-            }));
             out.add(new Block(26f, 4f, y -> title("Building companies", x, y, w)));
             List<BuilderDefs.Def> all = new ArrayList<>();
             all.add(BuilderDefs.local());
@@ -777,19 +784,15 @@ public class ConstructionPage implements ManagePage {
             layOut(out, x, w, TOP, height - 10f);
         }
 
-
-        private void crewHeader(int crew, float x, float y, float w) {
-            Construction c = Portfolio.get().construction();
-            BuilderDefs.Def d = BuilderDefs.get(c.companyOf(crew));
-            title("Crew " + (crew + 1), x, y, 110f);
-            boolean busy = !c.queue(crew).isEmpty();
-            button("co:" + crew + ":-1", "<", x + 110f, y, 30f, BH, !busy && Builders.pool().size() > 1);
-            label(d.name, Builders.color(d), x + 144f, y, 260f, BH, Alignment.MID, Fonts.DEFAULT_SMALL);
-            button("co:" + crew + ":1", ">", x + 408f, y, 30f, BH, !busy && Builders.pool().size() > 1);
-            tip(x + 110f, y, 328f, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id), busy
-                    ? "Change the company once this crew's queue is empty."
-                    : "Hire more companies on their worlds: see the list below.");
-            text(freeLine(crew), Misc.getGrayColor(), x + 450f, y + 4f, w - 450f);
+        /** A working company's name in its color, how busy it is, and its perk and loyalty in the tooltip. */
+        private void companyHeader(BuilderDefs.Def d, List<List<Order>> queues, float x, float y, float w) {
+            label(d.name, Builders.color(d), x, y, 360f, BH, Alignment.LMID, Fonts.INSIGNIA_LARGE);
+            String busy;
+            if (queues.isEmpty()) busy = "Free now.";
+            else if (queues.size() == 1) busy = freeLine(queues.get(0));
+            else busy = "Building on " + queues.size() + " colonies.";
+            text(busy, Misc.getGrayColor(), x + 370f, y + 4f, w - 370f);
+            tip(x, y, 360f, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id));
         }
 
         private void orderRow(Order o, float x, float y, float w) {
@@ -903,9 +906,14 @@ public class ConstructionPage implements ManagePage {
                     areaPlace = null;
                     message = "";
                     break;
-                case "acrew":
-                    plan.crew = Integer.parseInt(parts[1]);
+                case "aco": {
+                    // 2.7.0: the Areas tab's company arrows.
+                    List<BuilderDefs.Def> pool = Builders.pool();
+                    int at = 0;
+                    for (int i = 0; i < pool.size(); i++) if (pool.get(i).id.equals(Construction.company(plan.company))) at = i;
+                    plan.company = pool.get(Math.floorMod(at + Integer.parseInt(parts[1]), pool.size())).id;
                     break;
+                }
                 case "apick":
                     areaPick = parts[1];
                     areaPlace = parts.length > 2 ? parts[2] : Environment.NOTHING;
@@ -918,8 +926,8 @@ public class ConstructionPage implements ManagePage {
                     break;
                 case "areaorder":
                     if (m != null && areaPick != null) {
-                        String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.crew);
-                        result(no != null ? no : Builds.orderArea(m, areaPlace, areaPick, plan.crew), no != null);
+                        String no = Builds.cannotOrderArea(m, areaPlace, areaPick, plan.company);
+                        result(no != null ? no : Builds.orderArea(m, areaPlace, areaPick, plan.company), no != null);
                         if (no == null) areaPick = null;
                     }
                     break;
@@ -948,8 +956,8 @@ public class ConstructionPage implements ManagePage {
                 case "finish":
                     plan.finish = parts[1];
                     break;
-                case "crew":
-                    plan.crew = Integer.parseInt(parts[1]);
+                case "company":
+                    plan.company = parts[1];
                     break;
                 case "pricedown":
                     plan.salePrice = BuildTable.priceStep(plan.salePrice, -1).id;
@@ -977,18 +985,6 @@ public class ConstructionPage implements ManagePage {
                     result(Builds.cancel(o), o == null);
                     break;
                 }
-                case "co": {
-                    int crew = Integer.parseInt(parts[1]);
-                    int dir = Integer.parseInt(parts[2]);
-                    switchCompany(crew, dir);
-                    break;
-                }
-                case "hirecrew": {
-                    int before = Portfolio.get().construction().crews;
-                    String r = Builds.hireCrew();
-                    result(r, Portfolio.get().construction().crews == before);
-                    break;
-                }
                 case "spdown":
                 case "spup": {
                     Property p = home(parts[1]);
@@ -1012,22 +1008,6 @@ public class ConstructionPage implements ManagePage {
                     break;
             }
             rebuild();
-        }
-
-        /** The next company in your pool that can take this crew. */
-        private void switchCompany(int crew, int dir) {
-            List<BuilderDefs.Def> pool = Builders.pool();
-            Construction c = Portfolio.get().construction();
-            int at = 0;
-            for (int i = 0; i < pool.size(); i++) if (pool.get(i).id.equals(c.companyOf(crew))) at = i;
-            for (int step = 1; step <= pool.size(); step++) {
-                BuilderDefs.Def d = pool.get(Math.floorMod(at + dir * step, pool.size()));
-                if (Builds.cannotAssign(crew, d.id) == null) {
-                    result(Builds.assign(crew, d.id), false);
-                    return;
-                }
-            }
-            result(Builds.cannotAssign(crew, pool.get(Math.floorMod(at + dir, pool.size())).id), true);
         }
 
         private Property home(String id) {
