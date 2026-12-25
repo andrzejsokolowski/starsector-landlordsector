@@ -170,16 +170,16 @@ public final class Tips {
         if (out.size() == 1 && "No effect on its own.".equals(out.get(0)[0]) && !d.fixes.isEmpty()) out.clear();
         for (String f : d.fixes) {
             HouseTraits.Def t = HouseTraits.get(f);
-            if (t != null) out.add(new String[] {"Removes " + t.name + " for good", null, t.name, t.good ? "+" : "-"});
+            if (t != null) out.add(new String[] {"Removes " + t.name, null, t.name, t.good ? "+" : "-"});
         }
         // Andrzej, 0.5.0: no slot text (it is obvious), and the cost moved to the Build button's tooltip.
         // 0.6.0: no line for the flat value an upgrade adds.
-        if (!d.furniture() && d.oneTime) add(out, "A one-time job.", null);
         if (d.childChance > 0f) {
             add(out, "+" + Math.round(d.childChance * 100f) + "% chance of a child each time you try", "+");
         }
         if (d.homeOnly) add(out, "Only for the home you live in", null);
-        if (d.minTier > 0 || d.station != null || !d.needs.isEmpty()) {
+        // 2.12.0: one-time services only show on homes that need them.
+        if (!d.oneTime && (d.minTier > 0 || d.station != null || !d.needs.isEmpty())) {
             StringBuilder b = new StringBuilder("Only for ");
             List<String> parts = new ArrayList<>();
             if (d.minTier > 0) {

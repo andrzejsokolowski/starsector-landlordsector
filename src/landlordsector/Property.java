@@ -308,27 +308,15 @@ public class Property {
         return t != null ? t : TierTable.all().get(0);
     }
 
-    /**
-     * The rent the tenant pays now. 1.12.0: while a lease runs it is the lease's rent (a raise waits for the next
-     * lease); {@link #askingRent} is the rent you set for the next lease and for new tenants.
-     */
+    /** The rent setting (2.12.0: leases are gone, so a change counts at once). */
     public RentSetting setting() {
-        RentSetting asking = askingRent();
-        if (tenant != null && !tenant.isPartner() && Leases.running(tenant) && tenant.leaseRent != null) {
-            return tenant.leaseRent;
-        }
-        return asking;
-    }
-
-    /** The rent you set: what new tenants and the next lease pay (1.12.0). */
-    public RentSetting askingRent() {
         if (setting == null) setting = RentSetting.NORMAL;
         return setting;
     }
 
     // ---- 1.12.0 ----
 
-    /** Lease length for new tenants in months, 0 for none; used only when {@link #leaseSet}, else 12. */
+    /** Leases, removed in 2.12.0. Unused: kept so older saves load. */
     public int leaseTerm;
     public boolean leaseSet;
     /** A question waiting for the player's answer (LLS-32), or null. */
@@ -339,11 +327,6 @@ public class Property {
     public List<Decision> later() {
         if (later == null) later = new ArrayList<>();
         return later;
-    }
-
-    /** The lease length new tenants sign here, in months. 1.13.0: never 0 ("No lease" is gone; old saves get 12). */
-    public int leaseTerm() {
-        return leaseSet && leaseTerm > 0 ? leaseTerm : Leases.DEFAULT_MONTHS;
     }
 
     /** The market, or null when it is gone. */

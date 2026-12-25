@@ -1,3 +1,8 @@
+Version 2.12.0 (2026-12-25)
+- Leases are gone. Rent changes count at once, evicting a tenant is free, unhappy tenants can move out at any time, and nobody asks to renew or end a lease
+- New One-time services on the Services tab: New roof, Mold removal, Pipe lagging, Pest removal and Asbestos removal. You pay once and the problem is gone, with no monthly fee. They were on the Upgrades tab before (Pest removal was called Pest control)
+- When you agree to lower a tenant's rent, they expect it to stay low for 6 months. Raising it sooner costs 25 happiness until you lower it again or the 6 months are over. The tenant manager won't raise it in that time
+
 Version 2.11.0 (2026-12-13)
 - The Real estate, Family and Construction pages sit on a dark backing, so their text stays readable when you open them while docked at a market
 - Field names on the home sheet and the Tenants, Furniture, Upgrades and Services tabs (Value, Rent, Comfort, Traits, prices and so on) are white instead of gray

@@ -209,11 +209,6 @@ public final class RuntimeCheck {
         fit.wealth = colonyHome.tier().index + 1;
         Actions.moveIn(colonyHome, fit);
         expect(colonyHome.isRented(), "a tenant moves into the colony home");
-        // 1.12.0: new tenants sign a 12-month lease. The checks below test the rent without one; checkLeases1120 has
-        // the lease rules.
-        expect(Leases.running(home.tenant) && home.tenant.leaseMonths == 12, "a new tenant signs a 12-month lease");
-        Leases.clear(home.tenant);
-        Leases.clear(colonyHome.tenant);
         // Events: a fixed event changes the home and lands in its log.
         float before0 = home.condition;
         TenantDaily.apply(home, a, landlordsector.data.TenantEvents.get("smashed_window"));
@@ -467,8 +462,8 @@ public final class RuntimeCheck {
                 "an upgrade can be removed");
         // A one-time job fixes a bad trait at once.
         home.traits().add("damp");
-        expect(Actions.build(home, landlordsector.data.Upgrades.get("mold_removal")).startsWith("Built"),
-                "mold removal is built in a Musty home");
+        expect(Actions.build(home, landlordsector.data.Upgrades.get("mold_removal")).startsWith("Done: "),
+                "mold removal is done in a Musty home");
         expect(!home.traits().contains("damp") && !home.has("mold_removal"), "mold removal removes Musty and leaves");
         // Saves from before 0.4.0: a renovation-trait moves to the upgrades.
         home.traits().add("pool");
@@ -689,7 +684,8 @@ public final class RuntimeCheck {
         checkPictureMemory070();
         checkFamily120();
         checkManager161();
-        checkLeases1120();
+        checkRent2120();
+        checkOneTime2120();
         checkChoices1120();
         checkMortgage1140();
         checkInvested1180();
@@ -1134,7 +1130,6 @@ public final class RuntimeCheck {
         p.applicants().add(bad);
         Manager.day(p);
         expect(p.tenant == bad, "after 5 days the manager takes the best applicant there is");
-        Leases.clear(p.tenant);
         Actions.setRent(p, RentSetting.NORMAL);
         float h = p.stats().happiness;
         Manager.day(p);
@@ -1152,8 +1147,8 @@ public final class RuntimeCheck {
 
     /**
      * 1.12.0 (LLS-35, Andrzej: "do the balance run"): 10 game years over the real code with 5, 20 and 50 homes on
-     * stand-in markets. The player is passive: takes the first applicant who fits, keeps Normal rent and 12-month
-     * leases, lets every question take its default answer and repairs at 60% condition. Run with
+     * stand-in markets. The player is passive: takes the first applicant who fits, keeps Normal rent,
+     * lets every question take its default answer and repairs at 60% condition. Run with
      * {@code ./gradlew balanceRun}; prints a report and writes JSON when given a path.
      */
     static final class Balance {
@@ -1888,124 +1883,83 @@ public final class RuntimeCheck {
         credits.add(keep);
     }
 
-    /** 1.12.0 (LLS-33): leases. */
-    private static void checkLeases1120() {
+    /** 2.12.0: no leases. Rent changes count at once, evicting is free and an unhappy tenant can leave. */
+    private static void checkRent2120() {
         Random r = new Random(7);
         Property p = rentedHome("fake_lease", r);
-        expect(p != null && p.tenant != null, "a rented home for the lease check");
+        expect(p != null && p.tenant != null, "a rented home for the rent check");
         if (p == null || p.tenant == null) return;
         Tenant t = p.tenant;
-        expect(Leases.running(t) && Leases.monthsLeft(t) == 12 && t.leaseRent == RentSetting.NORMAL,
-                "the lease runs 12 months at Normal rent");
-        String note = Actions.setRent(p, RentSetting.HIGH);
-        expect(p.setting() == RentSetting.NORMAL && p.askingRent() == RentSetting.HIGH && note != null,
-                "a raise waits for the next lease");
-        Actions.setRent(p, RentSetting.LOW);
-        expect(p.setting() == RentSetting.LOW && t.leaseRent == RentSetting.LOW, "a lower rent counts at once");
-        Actions.setRent(p, RentSetting.NORMAL);
-        expect(p.setting() == RentSetting.NORMAL, "going back up to Normal counts at once (1.18.2)");
-        // 1.18.2 (Andrzej: "Setting rent to free once makes your house unable to ever get rent again").
-        Actions.setRent(p, RentSetting.FREE);
-        expect(p.setting() == RentSetting.FREE && p.expectedRent() == 0f, "Free counts at once during a lease");
-        String back = Actions.setRent(p, RentSetting.GREEDY);
-        expect(p.setting() == RentSetting.NORMAL && p.expectedRent() > 0f && back != null,
-                "after Free, Greedy brings the rent back to Normal now and Greedy with the next lease: " + back);
-        t.leaseSigned = null;
+        // What a save from before 2.12.0 still carries.
+        t.leaseEnd = now + 300 * DAY;
+        t.leaseMonths = 12;
         t.leaseRent = RentSetting.FREE;
-        Actions.setRent(p, RentSetting.NORMAL);
-        expect(p.setting() == RentSetting.NORMAL, "an older save's lease at Free can go back to Normal");
-        Actions.setRent(p, RentSetting.LOW);
-
-        float with = p.stats().happiness;
-        long end = t.leaseEnd;
-        t.leaseEnd = 0L;
-        float without = p.stats().happiness;
-        t.leaseEnd = end;
-        expect(with > without || with >= 100f, "a 12-month lease makes the tenant happier: " + with + " vs " + without);
-
-        float fee = Leases.evictFee(p);
-        expect(fee >= Leases.monthRent(p) * 5.9f && fee <= Leases.monthRent(p) * 6.1f,
-                "evicting with 12 months left costs half of 12 months' rent: " + fee);
-        float before = credits.get();
-        String paid = Leases.payBreakFee(p);
-        expect(!paid.isEmpty() && Math.abs(credits.get() - before - Leases.monthRent(p)) < CREDIT_EPS,
-                "a tenant who leaves early pays a month's rent");
-        Leases.breach(t);
-        expect(Leases.evictFee(p) == 0f, "evicting a tenant who broke the lease is free");
-        t.breachAt = now - 61 * DAY;
-        before = credits.get();
-        fee = Leases.evictFee(p);
-        String ev = Actions.evict(p);
-        expect(ev.startsWith("Evicted") && p.tenant == null && Math.abs(before - credits.get() - fee) < CREDIT_EPS,
-                "evicting during the lease costs the fee: " + ev);
-
-        // Lease end: a happy tenant asks to renew; renewing at a higher rent works when they can pay it.
-        Tenant n = Tenants.create("independent", p.market(), 1f, true, "advert", r);
-        n.traits().clear();
-        Actions.setRent(p, RentSetting.NORMAL);
-        n.wealth = 1;
-        for (int w = 1; w <= TenantRules.MAX_WEALTH; w++) {
-            n.wealth = w;
-            if (Actions.refusal(p, n) == null && TenantRules.canAfford(p.tier().index, RentSetting.HIGH, w)) break;
+        for (RentSetting s : RentSetting.values()) {
+            expect(Actions.setRent(p, s) == null && p.setting() == s, "a rent change counts at once: " + s);
         }
-        Actions.moveIn(p, n);
-        expect(p.tenant == n, "a tenant who can pay High rent moves in for the lease-end check");
-        n.mood = 30f;
-        n.leaseEnd = now - DAY;
-        expect(!Leases.running(n) && Leases.has(n), "an ended lease still counts until renewed");
-        Leases.daily(p, r);
-        expect(p.decision != null && Leases.END_EVENT.equals(p.decision.eventId), "an ended lease asks about renewing");
-        Actions.setRent(p, RentSetting.HIGH);
-        String res = Choices.answer(p, 0, Choices.PLAYER, r);
-        expect(p.tenant == n && Leases.running(n) && n.leaseRent == RentSetting.HIGH && res.contains("signed a new"),
-                "renewing starts a new lease at the rent you ask: " + res);
-        // 1.13.0 (LLS-43): "No lease" is gone; binding leases; open-ended leases for happy tenants.
-        Leases.setTerm(p, 0);
-        expect(p.leaseTerm() == Leases.DEFAULT_MONTHS, "a home set to No lease signs 12 months now");
+        expect(landlordsector.data.TenantEvents.get("lease_end") == null
+                && landlordsector.data.TenantEvents.get("early_leave") == null, "no lease questions are left");
         Random always = new Random() {
             @Override
             public float nextFloat() {
                 return 0f;
             }
         };
-        n.mood = -30f;
-        n.leaseRent = RentSetting.GREEDY;
-        p.setting = RentSetting.GREEDY;
-        float unhappy = p.stats().happiness;
-        TenantDaily.maybeMoveOut(p, always);
-        expect(p.tenant == n, "an unhappy tenant stays while the lease runs (happiness " + unhappy + ")");
-        p.setting = RentSetting.FREE;
-        n.leaseRent = RentSetting.FREE;
-        n.mood = 30f;
-        n.leaseEnd = now - DAY;
-        Leases.daily(p, r);
-        expect(p.decision != null && Leases.END_EVENT.equals(p.decision.eventId), "the lease end asks again");
-        landlordsector.data.TenantEvents.Def open = landlordsector.data.TenantEvents.answer(Leases.END_EVENT, 1);
-        expect(open != null && open.openEnded, "the second answer offers an open-ended lease");
-        float happy = p.stats().happiness;
-        expect(Leases.canOfferOpenEnded(p) == (happy >= Leases.OPEN_ENDED_HAPPINESS)
-                && (Choices.cannot(p, open) == null) == Leases.canOfferOpenEnded(p),
-                "only a happy tenant is offered an open-ended lease (happiness " + happy + ")");
-        expect(Leases.canOfferOpenEnded(p), "a tenant on Free rent in a good mood is happy enough: " + happy);
-        String oe = Choices.answer(p, 1, Choices.PLAYER, r);
-        expect(p.tenant == n && n.openEnded && !Leases.has(n) && oe.contains("open-ended"),
-                "the tenant signs an open-ended lease: " + oe);
-        expect(Leases.happiness(n) == 6f && Leases.evictFee(p) == 0f && Actions.setRent(p, RentSetting.HIGH) == null
-                && p.setting() == RentSetting.HIGH, "open-ended: the biggest happiness bonus, free eviction, raises at once");
-        n.mood = -30f;
-        p.setting = RentSetting.GREEDY;
+        t.mood = -30f;
+        p.condition = 0.3f;
         float low = p.stats().happiness;
+        float before = credits.get();
         TenantDaily.maybeMoveOut(p, always);
-        expect(low >= TenantRules.MOVE_OUT_BELOW || p.tenant == null,
-                "an unhappy tenant on an open-ended lease moves out (happiness " + low + ")");
-        if (p.tenant == null) Actions.moveIn(p, n);
-        Leases.start(p, n);
-        expect(!n.openEnded && Leases.running(n), "a new timed lease ends the open-ended one");
-        Leases.clear(n);
-        Portfolio.get().upgraded1130 = false;
-        LandlordsectorModPlugin.upgradeTo1130(Portfolio.get());
-        expect(n.openEnded, "a tenant from an old save without a lease gets an open-ended one");
+        expect(low < TenantRules.MOVE_OUT_BELOW && p.tenant == null && credits.get() == before,
+                "an unhappy tenant moves out, old lease or not (happiness " + low + ")");
+        p.condition = 1f;
+        t.mood = 0f;
+        Actions.setRent(p, RentSetting.NORMAL);
+        Actions.moveIn(p, t);
+        expect(p.tenant == t, "the tenant moves back in");
+        before = credits.get();
+        String ev = Actions.evict(p);
+        expect(ev.startsWith("Evicted") && p.tenant == null && credits.get() == before, "evicting is free: " + ev);
         Actions.sell(p);
+    }
+
+    /** 2.12.0: one-time services are paid once, leave nothing behind and the problem can come back. */
+    private static void checkOneTime2120() {
+        Random r = new Random(8);
+        Property p = rentedHome("fake_pests", r);
+        expect(p != null, "a home for the one-time service check");
+        if (p == null) return;
+        int jobs = 0;
+        for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(
+                landlordsector.data.Upgrades.Kind.RENOVATION)) {
+            if (!d.oneTime) continue;
+            jobs++;
+            p.traits().removeAll(d.needs);
+            expect(!landlordsector.data.Upgrades.fits(d, p), d.name + " is hidden in a home without the problem");
+            for (int time = 0; time < 2; time++) {
+                p.traits().add(d.needs.iterator().next());
+                float cost = Actions.renovationCost(p, d);
+                float before = credits.get();
+                float services = p.spentTenants;
+                float built = p.spentUpgrades;
+                int hired = p.services().size();
+                String res = Actions.build(p, d);
+                expect(res.startsWith("Done: " + d.name) && Math.abs(before - credits.get() - cost) < CREDIT_EPS
+                        && Math.abs(p.spentTenants - services - cost) < CREDIT_EPS && p.spentUpgrades == built,
+                        "a one-time service is paid once, as a service: " + res);
+                expect(!p.has(d.id) && p.services().size() == hired && !landlordsector.data.Upgrades.fits(d, p),
+                        d.name + " removes the problem and starts no monthly service");
+            }
+        }
+        expect(jobs == 5, "five one-time services: " + jobs);
+        Actions.sell(p);
+    }
+
+    private static boolean brokenNote(Property p) {
+        for (PropertyStats.Note n : p.stats().notes) {
+            if (n.text.startsWith("You raised the rent after agreeing")) return true;
+        }
+        return false;
     }
 
     /** 1.12.0 (LLS-32): questions. */
@@ -2034,12 +1988,11 @@ public final class RuntimeCheck {
             expect(def.cost <= 0f && def.sellMult <= 0f, "a question's default answer is free: " + d.id);
             for (landlordsector.data.TenantEvents.Def a : d.choices) {
                 expect(!a.label.isEmpty(), "every answer has a button text: " + a.id);
-                expect(a.renew || a.openEnded || !a.text.isEmpty() || a.sellMult > 0f, "every answer says what happened: " + a.id);
+                expect(!a.text.isEmpty() || a.sellMult > 0f, "every answer says what happened: " + a.id);
             }
         }
         Choices.ask(p, cant, r);
         expect(p.decision != null && "cant_pay".equals(p.decision.eventId), "a question waits for an answer");
-        expect(Leases.evictFee(p) == 0f, "a tenant who can't pay broke the lease: evicting is free");
         Choices.ask(p, landlordsector.data.TenantEvents.get("leaky_pipes"), r);
         expect("cant_pay".equals(p.decision.eventId), "one question at a time");
         now += 8 * DAY;
@@ -2080,12 +2033,34 @@ public final class RuntimeCheck {
         expect(p.decision == null, "a question goes away with the tenant");
         Actions.moveIn(p, t2);
 
-        // Rent cut: one step lower, the lease's too.
+        // Rent cut: one step lower, and the tenant counts on it for 180 days (2.12.0).
         Actions.setRent(p, RentSetting.NORMAL);
-        t2.leaseRent = RentSetting.NORMAL;
         Choices.ask(p, landlordsector.data.TenantEvents.get("rent_cut_request"), r);
         Choices.answer(p, 0, Choices.PLAYER, no);
-        expect(p.setting() == RentSetting.LOW && t2.leaseRent == RentSetting.LOW, "lowering the rent a step works");
+        expect(p.setting() == RentSetting.LOW && t2.promisedRent() == RentSetting.LOW, "lowering the rent a step works");
+        t2.mood = 0f;
+        expect(!brokenNote(p), "no complaint while the rent stays low");
+        String raised = Actions.setRent(p, RentSetting.NORMAL);
+        float broken = p.stats().happiness;
+        expect(raised != null && brokenNote(p), "raising the rent again makes the tenant unhappy: " + raised);
+        RentSetting kept = t2.promised;
+        t2.promised = null;
+        float unasked = p.stats().happiness;
+        t2.promised = kept;
+        expect(Math.abs(unasked - broken - Tenant.BROKEN_PROMISE) < 0.01f || broken <= 0f || unasked >= 100f,
+                "a broken promise costs " + Tenant.BROKEN_PROMISE + " happiness: " + unasked + " to " + broken);
+        expect(Actions.setRent(p, RentSetting.LOW) == null && !brokenNote(p), "lowering it again makes up for it");
+        float decor = p.decorBonus;
+        p.decorBonus = 200f;
+        t2.mood = 30f;
+        t2.wealth = TenantRules.MAX_WEALTH;
+        Manager.day(p);
+        expect(p.setting() == RentSetting.LOW, "the manager keeps the lower rent (happiness " + p.stats().happiness + ")");
+        now += 181 * DAY;
+        expect(t2.promisedRent() == null && Actions.setRent(p, RentSetting.NORMAL) == null && !brokenNote(p),
+                "after 180 days the rent can go up again");
+        p.decorBonus = decor;
+        t2.mood = 0f;
 
         // The tenant manager answers at once.
         Actions.toggleService(p, Manager.ID);

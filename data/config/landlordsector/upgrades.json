@@ -20,7 +20,8 @@
 	#   needs (house traits: only homes with one of them). conflicts: upgrades it never shares a home with.
 	# homeOnly (1.8.0): only for the home you live in. childChance: added to the chance of a child each time you
 	#   try (the base is 25%).
-	# fixes: house traits it removes. oneTime: a job, not a part of the home: gone once done.
+	# fixes: house traits it removes. oneTime: a job, not a part of the home: gone once done (2.12.0: on
+	#   the Services tab, under One-time services).
 	# roll: upgrades a home for sale may already have, like house traits: weight, anyCondition, climates.
 	# Chance a home for sale comes with one upgrade already done.
 	"listingChance":0.3,
@@ -167,7 +168,7 @@
 			"cost":0.02, "minCost":800},
 		{"id":"pipe_lagging", "kind":"upgrade", "name":"Pipe lagging", "needs":["frozen_pipes"], "fixes":["frozen_pipes"], "oneTime":true,
 			"cost":0.02, "minCost":800},
-		{"id":"pest_control", "kind":"upgrade", "name":"Pest control", "needs":["infested"], "fixes":["infested"], "oneTime":true,
+		{"id":"pest_control", "kind":"upgrade", "name":"Pest removal", "needs":["infested"], "fixes":["infested"], "oneTime":true,
 			"cost":0.01, "minCost":500},
 		{"id":"asbestos_removal", "kind":"upgrade", "name":"Asbestos removal", "needs":["asbestos"], "fixes":["asbestos"], "oneTime":true,
 			"cost":0.03, "minCost":1500}

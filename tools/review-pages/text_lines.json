@@ -2757,83 +2757,6 @@
 			"when": "What happened after the answer \"Not this time\". In the home's log and the fleet log."
 		},
 		{
-			"id": "q_early_leave",
-			"version": "1.12.0",
-			"line": "Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early.",
-			"area": "Questions",
-			"when": "The question, in the intel screen (with a button per answer) and on the home's Tenants tab."
-		},
-		{
-			"id": "q_early_leave_b0",
-			"version": "1.12.0",
-			"line": "Let Jana go",
-			"area": "Questions",
-			"when": "Answer button 1 for: Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early. This is what happens when you don't answer in 7 days."
-		},
-		{
-			"id": "q_early_leave_r0",
-			"version": "1.12.0",
-			"line": "Jana Okoye left Leafy Cottage for the new job. You wished them luck.",
-			"area": "Questions",
-			"when": "What happened after the answer \"Let Jana go\". In the home's log and the fleet log."
-		},
-		{
-			"id": "q_early_leave_b1",
-			"version": "1.12.0",
-			"line": "Let Jana go for a fee (900)",
-			"area": "Questions",
-			"when": "Answer button 2 for: Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early. The tenant manager picks this one."
-		},
-		{
-			"id": "q_early_leave_r1",
-			"version": "1.12.0",
-			"line": "Jana Okoye paid to end the lease at Leafy Cottage early and left.",
-			"area": "Questions",
-			"when": "What happened after the answer \"Let Jana go for a fee (900)\". In the home's log and the fleet log."
-		},
-		{
-			"id": "q_early_leave_b2",
-			"version": "1.12.0",
-			"line": "Hold Jana to the lease",
-			"area": "Questions",
-			"when": "Answer button 3 for: Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early."
-		},
-		{
-			"id": "q_early_leave_r2",
-			"version": "1.12.0",
-			"line": "You held Jana Okoye to the lease at Leafy Cottage. She's not happy about it.",
-			"area": "Questions",
-			"when": "What happened after the answer \"Hold Jana to the lease\". In the home's log and the fleet log."
-		},
-		{
-			"id": "q_lease_end",
-			"version": "1.12.0",
-			"line": "Jana Okoye's lease at Leafy Cottage has ended. She's asking to renew it.",
-			"area": "Questions",
-			"when": "The question, in the intel screen (with a button per answer) and on the home's Tenants tab. Asked by the game when a lease ends and the tenant is happy enough to stay."
-		},
-		{
-			"id": "q_lease_end_b0",
-			"version": "1.12.0",
-			"line": "Renew the lease",
-			"area": "Questions",
-			"when": "Answer button 1 for: Jana Okoye's lease at Leafy Cottage has ended. She's asking to renew it. This is what happens when you don't answer in 7 days. The tenant manager picks this one."
-		},
-		{
-			"id": "q_lease_end_b1",
-			"version": "1.12.0",
-			"line": "Let Jana go",
-			"area": "Questions",
-			"when": "Answer button 2 for: Jana Okoye's lease at Leafy Cottage has ended. She's asking to renew it."
-		},
-		{
-			"id": "q_lease_end_r1",
-			"version": "1.12.0",
-			"line": "Jana Okoye moved out of Leafy Cottage at the end of the lease.",
-			"area": "Questions",
-			"when": "What happened after the answer \"Let Jana go\". In the home's log and the fleet log."
-		},
-		{
 			"id": "m_cant_pay_0_0",
 			"version": "1.12.0",
 			"line": "Jana Okoye: \"Next month, boss. Promise. Probably.\"",
@@ -2916,34 +2839,6 @@
 			"line": "Jana Okoye: \"I'll get it to you. I just need a few weeks.\"",
 			"area": "Tenant words",
 			"when": "What the tenant says under the question \"Jana Okoye can't pay this month's rent at Leafy Cottage.\" (anyone else). One line picked at random."
-		},
-		{
-			"id": "m_early_leave_0_0",
-			"version": "1.12.0",
-			"line": "Jana Okoye: \"I hate to go, boss. Best landlord I ever had.\"",
-			"area": "Tenant words",
-			"when": "What the tenant says under the question \"Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early.\" (tenants who are Loyal). One line picked at random."
-		},
-		{
-			"id": "m_early_leave_0_1",
-			"version": "1.12.0",
-			"line": "Jana Okoye: \"If it was up to me, I'd stay.\"",
-			"area": "Tenant words",
-			"when": "What the tenant says under the question \"Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early.\" (tenants who are Loyal). One line picked at random."
-		},
-		{
-			"id": "m_early_leave_1_0",
-			"version": "1.12.0",
-			"line": "Jana Okoye: \"It's the job of a lifetime. I can't say no.\"",
-			"area": "Tenant words",
-			"when": "What the tenant says under the question \"Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early.\" (anyone else). One line picked at random."
-		},
-		{
-			"id": "m_early_leave_1_1",
-			"version": "1.12.0",
-			"line": "Jana Okoye: \"I know I signed for longer. I'm sorry.\"",
-			"area": "Tenant words",
-			"when": "What the tenant says under the question \"Jana Okoye got a job offer on another world and asks to end the lease at Leafy Cottage early.\" (anyone else). One line picked at random."
 		},
 		{
 			"id": "m_police_search_0_0",
@@ -3056,160 +2951,6 @@
 			"line": "Jana Okoye: \"Just until things get better. Please.\"",
 			"area": "Tenant words",
 			"when": "What the tenant says under the question \"Jana Okoye asks for lower rent at Leafy Cottage. Times are hard.\" (anyone else). One line picked at random."
-		},
-		{
-			"id": "l_card",
-			"version": "1.12.0",
-			"line": "Living here 3 months. Lease: 9 months left of 12, at Normal rent.",
-			"when": "Tenants tab, under the tenant's card.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_card_none",
-			"version": "1.12.0",
-			"line": "Living here 3 months. No lease.",
-			"when": "Tenants tab, a tenant without a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_card_ended",
-			"version": "1.12.0",
-			"line": "Living here 12 months. The lease has ended. Waiting for your answer about renewing.",
-			"when": "Tenants tab, a lease that ended while the question waits.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_btn_next",
-			"version": "1.12.0",
-			"line": "Next lease: 12 months",
-			"when": "Button on the Tenants tab of a rented home: click to cycle No lease, 6, 12, 24 months.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_btn_empty",
-			"version": "1.12.0",
-			"line": "Lease: 12 months",
-			"when": "The same button on an empty home, next to Advertising.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_tip",
-			"version": "1.12.0",
-			"line": "How long new tenants sign for: no lease, 6, 12 or 24 months. During a lease the rent stays as signed (you can still lower it), a tenant who moves out early pays you a month's rent, and evicting costs you half the rent of the months left, unless they broke the lease first. A longer lease makes tenants a little happier. When it ends, you decide whether to renew.",
-			"when": "Tooltip of the lease button.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evict_btn",
-			"version": "1.12.0",
-			"line": "Evict, pay 7,200",
-			"when": "Evict button while a lease runs (it says Evict Jana Okoye when it is free).",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evict_tip_fee",
-			"version": "1.12.0",
-			"line": "The lease still runs 9 months. Breaking it costs you half their rent for the months left, at least one month.",
-			"when": "Evict button tooltip during a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evict_tip_breach",
-			"version": "1.12.0",
-			"line": "Jana broke the lease lately, so evicting is free.",
-			"when": "Evict button tooltip after skipped rent, a police raid or a trashed home (60 days).",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evict_tip_free",
-			"version": "1.12.0",
-			"line": "Free: there is no lease to break.",
-			"when": "Evict button tooltip without a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evicted_fee",
-			"version": "1.12.0",
-			"line": "Evicted Jana Okoye from Leafy Cottage. You paid 7,200 for breaking the lease.",
-			"when": "After evicting during a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_evict_poor",
-			"version": "1.12.0",
-			"line": "Not enough credits to break the lease (7,200).",
-			"when": "Evicting during a lease without the credits.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_rent_wait",
-			"version": "1.12.0",
-			"line": "Jana pays Normal rent until the lease ends. High rent starts with the next lease.",
-			"when": "Message after raising the rent during a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_rent_tip",
-			"version": "1.12.0",
-			"line": "A lower rent counts at once. During a lease, a higher rent starts with the next lease.",
-			"when": "New line in the Rent tooltip.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_rent_tip2",
-			"version": "1.12.0",
-			"line": "Jana pays Normal rent until the lease ends.",
-			"when": "Rent tooltip, when the lease rent differs from the rent you set.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_moved_fee",
-			"version": "1.12.0",
-			"line": "Jana Okoye moved out of Leafy Cottage. 2,400 paid for breaking the lease.",
-			"when": "An unhappy tenant moves out during a lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_no_renew",
-			"version": "1.12.0",
-			"line": "Jana Okoye did not renew the lease at Leafy Cottage and moved out.",
-			"when": "A lease ends and the tenant is unhappy (happiness under 35).",
-			"area": "Leases"
-		},
-		{
-			"id": "l_renewed",
-			"version": "1.12.0",
-			"line": "Jana Okoye signed a new 12-month lease at Leafy Cottage.",
-			"when": "After you renew the lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_renewed_raise",
-			"version": "1.12.0",
-			"line": "Jana Okoye signed a new 12-month lease at Leafy Cottage. Jana is not happy about the raise.",
-			"when": "After renewing at a higher rent than before.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_renew_cant",
-			"version": "1.12.0",
-			"line": "Jana Okoye can't pay High rent and moved out of Leafy Cottage.",
-			"when": "Renewing at a rent the tenant can't pay.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_renew_none",
-			"version": "1.12.0",
-			"line": "Jana Okoye stays at Leafy Cottage without a lease.",
-			"when": "Renewing while the home's lease is set to No lease.",
-			"area": "Leases"
-		},
-		{
-			"id": "l_happy",
-			"version": "1.12.0",
-			"line": "Signed a 12-month lease (+4)",
-			"when": "Happiness tooltip line of a tenant with a lease (+2 for 6 months, +6 for 24).",
-			"area": "Leases"
 		},
 		{
 			"id": "q_box_title",
@@ -3343,55 +3084,6 @@
 			"line": "Rent from your homes, and the money NPC homeowners bring your colonies. Manage your homes from the Manage (Y) button.",
 			"when": "Tooltip of the Real estate line in the monthly income report (\"after the local tariff\" taken off).",
 			"area": "Prices and tariff (1.12.3)"
-		},
-		{
-			"id": "l13_btn_open",
-			"version": "1.13.0",
-			"line": "Offer an open-ended lease",
-			"when": "Answer button on the question when a tenant's lease ends, next to Renew the lease and Let them go.",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_cannot_open",
-			"version": "1.13.0",
-			"line": "Mira is not happy enough here for an open-ended lease.",
-			"when": "Shown on that answer button when the tenant is not happy enough to be offered it (the button can't be picked).",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_signed_open",
-			"version": "1.13.0",
-			"line": "Mira Okoye signed an open-ended lease at Leafy Cottage.",
-			"when": "Home log and intel after you give a tenant an open-ended lease (\" Mira is not happy about the raise.\" follows when you raised the rent).",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_card_open",
-			"version": "1.13.0",
-			"line": "Open-ended lease: stays as long as happy here.",
-			"when": "Tenants tab, the line under the tenant card, for a tenant on an open-ended lease.",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_evict_open",
-			"version": "1.13.0",
-			"line": "Free: an open-ended lease can end at any time.",
-			"when": "Tooltip of the Evict button for a tenant on an open-ended lease.",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_note_open",
-			"version": "1.13.0",
-			"line": "Has an open-ended lease (+6)",
-			"when": "Tenant happiness tooltip, the line for an open-ended lease (timed leases keep \"Signed a 12-month lease (+4)\").",
-			"area": "Leases (1.13.0)"
-		},
-		{
-			"id": "l13_lease_tip",
-			"version": "1.13.0",
-			"line": "How long new tenants sign for: 6, 12 or 24 months. During a lease the tenant stays even when unhappy, the rent stays as signed (you can still lower it), and evicting costs you half the rent of the months left, unless they broke the lease first. A longer lease makes tenants a little happier. When it ends, you decide whether to renew. A happy tenant can also get an open-ended lease: they stay as long as they are happy, and the rent and evicting are up to you at any time.",
-			"when": "Tooltip of the Lease button on the Tenants tab (reworded: No lease is gone, leases are binding, open-ended leases).",
-			"area": "Leases (1.13.0)"
 		},
 		{
 			"id": "m_btn_mortgage",
@@ -4288,27 +3980,6 @@
 			"line": "1,240 a month at Greedy, once rented",
 			"when": "The Rent row of an empty home: the rent at the setting you picked with the arrows.",
 			"area": "Invested thus far and rent (1.18.0)"
-		},
-		{
-			"id": "r_lease",
-			"version": "1.18.0",
-			"line": "900 a month, 1,240 at Greedy from the next lease",
-			"when": "The Rent row during a lease after you raised the rent (a raise waits for the next lease).",
-			"area": "Invested thus far and rent (1.18.0)"
-		},
-		{
-			"id": "r181_tip",
-			"version": "1.18.2",
-			"line": "A lower rent counts at once. During a lease you can raise it again up to Normal, or up to the rent the tenant signed for. Anything higher starts with the next lease.",
-			"when": "Second paragraph of the Rent arrows' tooltip on a home's sheet (reworded: it said a higher rent always waits for the next lease).",
-			"area": "Rent during a lease (1.18.2)"
-		},
-		{
-			"id": "r181_row",
-			"version": "1.18.2",
-			"line": "none now, 1,240 a month at Greedy from the next lease",
-			"when": "The Rent row when the tenant pays nothing now (a Free lease) and you asked for more than the lease allows.",
-			"area": "Rent during a lease (1.18.2)"
 		},
 		{
 			"id": "c2_tab",
@@ -5814,6 +5485,97 @@
 			"line": "Rent: 813 a month if you rent it out",
 			"version": "2.8.0",
 			"when": "Build tab, the planned home's sheet: the Rent row (was \"813 a month, if you keep it and rent it out\", shortened so it fits beside the bars on a narrow screen)."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_heads",
+			"line": "Monthly services / One-time services",
+			"version": "2.12.0",
+			"when": "Services tab: the two headings (the first was \"Services\")."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_tip",
+			"line": "Paid once and done at once.",
+			"version": "2.12.0",
+			"when": "Tooltip of the One-time services heading."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_name",
+			"line": "Pest removal",
+			"version": "2.12.0",
+			"when": "One-time service that removes Infested (was \"Pest control\" on the Upgrades tab)."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_row",
+			"line": "Pest removal / 500\u00a2 once / Order",
+			"version": "2.12.0",
+			"when": "Services tab: name, price and button of a one-time service."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_removes",
+			"line": "Removes Infested",
+			"version": "2.12.0",
+			"when": "Tooltip of a one-time service (was \"Removes Infested for good\")."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_none",
+			"line": "Nothing to fix in this home.",
+			"version": "2.12.0",
+			"when": "Services tab, when no one-time service fits the home."
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_done",
+			"line": "Done: Pest removal at Leafy Cottage for 500\u00a2.",
+			"version": "2.12.0",
+			"when": "Message after ordering one. The home's log says \"Done: Pest removal for 500\u00a2.\""
+		},
+		{
+			"area": "One-time services (2.12.0)",
+			"id": "c2120_family",
+			"line": "Mira had Pest removal done.",
+			"version": "2.12.0",
+			"when": "Home log, when your partner pays for a one-time service in your home (was \"had Pest control built\")."
+		},
+		{
+			"area": "Agreed rent (2.12.0)",
+			"id": "c2120_ask",
+			"line": "Jana Okoye asks for lower rent at Leafy Cottage for the next 6 months. Times are hard.",
+			"version": "2.12.0",
+			"when": "The question (was \"... at Leafy Cottage. Times are hard.\")."
+		},
+		{
+			"area": "Agreed rent (2.12.0)",
+			"id": "c2120_agree",
+			"line": "You lowered the rent at Leafy Cottage. Jana Okoye is grateful and expects it to stay low for 6 months.",
+			"version": "2.12.0",
+			"when": "After the answer \"Lower the rent a step\" (was \"... Jana Okoye is grateful.\")."
+		},
+		{
+			"area": "Agreed rent (2.12.0)",
+			"id": "c2120_note",
+			"line": "You raised the rent after agreeing to lower it (-25)",
+			"version": "2.12.0",
+			"when": "Tenants tab and happiness tooltip, while the rent is above what you agreed to."
+		},
+		{
+			"area": "Agreed rent (2.12.0)",
+			"id": "c2120_raise",
+			"line": "Jana counted on Low rent for another 120 days and is unhappy about the raise.",
+			"version": "2.12.0",
+			"when": "Message when you raise it with the arrows."
+		},
+		{
+			"area": "Agreed rent (2.12.0)",
+			"id": "c2120_tip_rent",
+			"line": "Jana counts on Low rent for another 120 days, because you agreed to it. A higher rent before then costs 25 happiness.",
+			"version": "2.12.0",
+			"when": "Rent tooltip on the home sheet, during those 6 months."
 		}
 	]
 }

@@ -89,9 +89,8 @@ public class TenantDaily implements EveryFrameScript {
                     Choices.cancel(p);
                     continue;
                 }
-                // 1.12.0: questions run out, outcomes come due, leases end.
+                // 1.12.0: questions run out, outcomes come due.
                 Choices.daily(p, random);
-                if (p.tenant != null) Leases.daily(p, random);
                 if (p.tenant == null) continue;
                 rollEvent(p, m, random);
                 if (p.tenant != null) rollTenantEvent(p, m, random);
@@ -154,7 +153,7 @@ public class TenantDaily implements EveryFrameScript {
         List<Float> weights = new ArrayList<>();
         float total = 0f;
         for (TenantEvents.Def d : TenantEvents.all()) {
-            if (d.leave || d.tenant || d.system || !allowed(p, d)) continue;
+            if (d.leave || d.tenant || !allowed(p, d)) continue;
             float w = TenantRules.eventWeight(d.good, d.damage, d.crime, d.weight, p.tenant.eventMult(d.id),
                     st.happiness, p.playerHome ? RentSetting.NORMAL : p.setting(), p.tier().index, st.security);
             if (d.good) w *= spouseMult(p.tenant);
@@ -202,7 +201,7 @@ public class TenantDaily implements EveryFrameScript {
         List<Float> weights = new ArrayList<>();
         float total = 0f;
         for (TenantEvents.Def d : TenantEvents.all()) {
-            if (d.leave || !d.tenant || d.system || !allowed(p, d)) continue;
+            if (d.leave || !d.tenant || !allowed(p, d)) continue;
             float w = tenantWeight(d, p.tenant.eventMult(d.id), st.health, st.security) * featureMult(features, d.id);
             if (d.good) w *= spouseMult(p.tenant);
             if (w <= 0f) continue;
@@ -256,7 +255,6 @@ public class TenantDaily implements EveryFrameScript {
                 return false;
             }
         }
-        if (d.lease && !Leases.running(p.tenant)) return false;
         if (!d.requires.isEmpty()) {
             boolean ok = false;
             for (String tr : d.requires) if (p.tenant.has(tr)) ok = true;
@@ -301,7 +299,6 @@ public class TenantDaily implements EveryFrameScript {
             if (p.condition <= 0f) p.condemned = true;
         }
         if (t != null) t.mood = Pricing.clamp(t.mood + e.mood, -30f, 30f);
-        if (t != null && e.breach) Leases.breach(t);
         if (e.decor != 0f) p.decorBonus = Pricing.clamp(p.decorBonus + e.decor, -p.tier().decor, 100f);
         if (e.rentMult >= 0f) p.rentCut = Math.max(p.rentCut, 1f - e.rentMult);
         if (e.tip > 0f) {
@@ -407,8 +404,6 @@ public class TenantDaily implements EveryFrameScript {
     }
 
     static void maybeMoveOut(Property p, Random random) {
-        // 1.13.0 (LLS-43, Andrzej: "I also like it being binding"): an unhappy tenant stays until the lease ends.
-        if (Leases.running(p.tenant)) return;
         // 1.16.0 (LLS-46): a new wife or husband won't leave in the first 6 months.
         if (Partners.honeymoon(p.tenant)) return;
         PropertyStats st = p.stats();
@@ -421,9 +416,7 @@ public class TenantDaily implements EveryFrameScript {
                             : "."));
             return;
         }
-        // 1.12.0: moving out during a lease costs them a month's rent.
-        String fee = Leases.payBreakFee(p);
-        Notify.event(p, p.tenant.name + " moved out of " + p.displayName() + "." + fee, false, true);
+        Notify.event(p, p.tenant.name + " moved out of " + p.displayName() + ".", false, true);
         p.tenant = null;
         p.advertising = true;
         Choices.cancel(p);

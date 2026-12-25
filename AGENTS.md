@@ -496,3 +496,10 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   rent goes at once to anything up to `Leases.ceiling(t)` (the signed rent `Tenant.leaseSigned`, at least Normal; null
   on older saves, then the lease rent, at least Normal). Only above that it waits for the next lease. Replaces the
   1.12.0 rule that every raise waits, which locked a Free discount for the whole lease.
+- 2.12.0 (the author, 2026-12-25: "I want leases removed. Too much hassle, not enough want."): `Leases` is deleted; every
+  lease note above (1.12.0, 1.12.1, 1.13.0, 1.18.0, 1.18.2) is history. `Property.setting()` is the one rent setting. The old
+  saved fields on `Tenant`, `Property` and `Portfolio` stay, unused, so older saves load. Do not bring leases back.
+  One-time services: `oneTime` upgrades are listed only on the Services tab (`buildServicesTab`), only when the home has
+  the trait they fix; `Actions.build` counts them in `spentTenants`. Agreed rent: a `rentStep` below 0 calls
+  `Tenant.promise` (`PROMISE_DAYS` 180, `BROKEN_PROMISE` 25 happiness while the rent is above it, `Manager.rent` keeps to
+  it). Checks: `checkRent2120`, `checkOneTime2120`, the rent cut part of `checkChoices1120`.

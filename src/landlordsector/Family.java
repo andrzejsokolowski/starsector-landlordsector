@@ -783,7 +783,8 @@ public final class Family {
                 if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
                 if (!d.oneTime) p.upgrades().add(Installed.bought(d.id));
                 g.built.add(d.name);
-                p.addLog(subject(t) + " had " + d.name + " built.", true, subject(t) + " had " + d.name + " built.");
+                String had = subject(t) + " had " + d.name + (d.oneTime ? " done." : " built.");
+                p.addLog(had, true, had);
                 bought = true;
                 break;
             }

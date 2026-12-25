@@ -58,8 +58,7 @@ public final class Manager {
     }
 
     private static void rent(Property p) {
-        // 1.12.0: the rent you ask (a raise during a lease waits for the next one).
-        RentSetting s = p.askingRent();
+        RentSetting s = p.setting();
         float h = p.stats().happiness;
         RentSetting to = null;
         if (h < UNHAPPY && (s == RentSetting.NORMAL || s == RentSetting.HIGH)) {
@@ -68,7 +67,8 @@ public final class Manager {
                 && TenantRules.canAfford(p.tier().index, s.higher(), p.tenant.wealth)) {
             to = s.higher();
         }
-        if (to == null) return;
+        // 2.12.0: the manager keeps to a lower rent the tenant was promised.
+        if (to == null || p.tenant.brokenPromise(to)) return;
         Actions.setRent(p, to);
         p.addLog("Your tenant manager set the rent to " + to.label + ".");
     }

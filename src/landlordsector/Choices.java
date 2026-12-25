@@ -42,8 +42,6 @@ public final class Choices {
             if (a.sellMult > 0f) text = text.replace("$price", Misc.getDGSCredits(price(p, a)));
         }
         q.text = TenantDaily.eventText(p, text, t);
-        // Not paying the rent breaks the lease: evicting them is free for a while.
-        if (d.breach) Leases.breach(t);
         q.who = t.name;
         q.said = TenantEvents.hasMessages(d.id) ? TenantEvents.say(d.id, t.traits(), t.factionId, random) : null;
         p.decision = q;
@@ -103,11 +101,6 @@ public final class Choices {
             if (no != null) return no;
         }
         if (a.rentStep < 0 && p.setting() == RentSetting.FREE) return "The rent is already Free.";
-        // 1.13.0 (LLS-43): only a happy tenant is offered a lease with no end.
-        if (a.openEnded && !Leases.canOfferOpenEnded(p)) {
-            return (p.tenant != null ? p.tenant.firstName() : "The tenant") + " is not happy enough here for an"
-                    + " open-ended lease.";
-        }
         return null;
     }
 
@@ -154,17 +147,12 @@ public final class Choices {
             close(q, result);
             return result;
         }
-        if (a.renew || a.openEnded) {
-            result = prefix + (a.openEnded ? Leases.openEnded(p) : Leases.renew(p));
-            Notify.event(p, result, p.tenant != null, false);
-            close(q, result);
-            return result;
-        }
         if (a.rentStep != 0) {
             RentSetting to = p.setting();
             for (int i = 0; i < Math.abs(a.rentStep); i++) to = a.rentStep < 0 ? to.lower() : to.higher();
             p.setting = to;
-            if (Leases.has(t)) t.leaseRent = to;
+            // 2.12.0: the tenant counts on it staying low.
+            if (a.rentStep < 0) t.promise(to);
         }
         TenantEvents.Def outcome = a;
         boolean unhappyEnough = a.failBelow <= 0f || (t != null && p.stats().happiness < a.failBelow);

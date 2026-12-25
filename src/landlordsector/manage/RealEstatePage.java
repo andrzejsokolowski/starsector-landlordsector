@@ -321,7 +321,7 @@ public class RealEstatePage implements ManagePage {
                     chosen.value());
             float next = chosen.expectedRent();
             // 1.18.0 (Andrzej: "dynamically update the rent value if you switch"): the rent at the setting you ask.
-            RentSetting asking = chosen.askingRent();
+            RentSetting asking = chosen.setting();
             float atAsking = chosen.rentAt(asking);
             if (chosen.playerHome || chosen.condemned || m == null) {
                 s.rentLine = "none";
@@ -329,14 +329,8 @@ public class RealEstatePage implements ManagePage {
                 s.rentLine = "none while it is for sale";
             } else if (chosen.tenant == null) {
                 s.rentLine = Misc.getDGSCredits(atAsking) + " a month at " + asking.label + ", once rented";
-            } else if (next <= 0f && chosen.setting() != asking) {
-                s.rentLine = "none now, " + Misc.getDGSCredits(atAsking) + " a month at " + asking.label
-                        + " from the next lease";
             } else if (next <= 0f) {
                 s.rentLine = "none";
-            } else if (chosen.setting() != asking) {
-                s.rentLine = Misc.getDGSCredits(next) + " a month, " + Misc.getDGSCredits(atAsking) + " at " + asking.label
-                        + " from the next lease";
             } else {
                 s.rentLine = Misc.getDGSCredits(next) + " a month";
             }
@@ -407,8 +401,7 @@ public class RealEstatePage implements ManagePage {
             }
             // 2.0.0: homes on your colonies sell to the colony's families at the price you set.
             boolean colony = landlordsector.Builds.canBuildOn(m);
-            // 1.12.0: the arrows set the rent you ask; a running lease keeps its own rent until it ends.
-            RentSetting set = chosen.askingRent();
+            RentSetting set = chosen.setting();
             if (chosen.forSale) {
                 landlordsector.data.BuildTable.Option price = landlordsector.data.BuildTable.price(chosen.salePrice);
                 java.util.List<landlordsector.data.BuildTable.Option> all = landlordsector.data.BuildTable.prices();
@@ -464,14 +457,14 @@ public class RealEstatePage implements ManagePage {
                 }
             }
             if (!chosen.playerHome && !chosen.forSale) {
-                String leaseNote = landlordsector.Leases.has(chosen.tenant) && chosen.tenant.leaseRent != null
-                        && chosen.tenant.leaseRent != set ? chosen.tenant.firstName() + " pays "
-                        + chosen.tenant.leaseRent.label + " rent until the lease ends." : null;
+                Tenant who = chosen.tenant;
+                RentSetting promised = who == null ? null : who.promisedRent();
+                String promise = promised == null ? null : who.firstName() + " counts on " + promised.label
+                        + " rent for another " + who.promiseDaysLeft() + " days, because you agreed to it. A higher rent"
+                        + " before then costs " + Math.round(Tenant.BROKEN_PROMISE) + " happiness.";
                 tip(rx, cy, 210f, 28f, "Rent", "Free: no rent at all. Anyone can afford it, tenants are grateful, and rich"
                         + " ones take a smaller home than usual. Charity and Low: less rent, happier tenants, more reputation."
-                        + " High and Greedy: more rent, unhappier tenants, lost reputation.", "A lower rent counts at once."
-                        + " During a lease you can raise it again up to Normal, or up to the rent the tenant signed"
-                        + " for. Anything higher starts with the next lease.", leaseNote);
+                        + " High and Greedy: more rent, unhappier tenants, lost reputation.", promise);
             }
         }
 
@@ -510,24 +503,16 @@ public class RealEstatePage implements ManagePage {
             if (p.tenant != null) {
                 float ny = tenantCard(p.tenant, p, rx, y0, cw);
                 float months = Global.getSector().getClock().getElapsedDaysSince(p.tenant.since) / 30f;
-                text("Living here " + Math.max(0, Math.round(months)) + (Math.round(months) == 1 ? " month. " : " months. ")
-                        + landlordsector.Leases.cardLine(p.tenant), fieldName(), rx, ny + 4f, cw);
+                text("Living here " + Math.max(0, Math.round(months)) + (Math.round(months) == 1 ? " month." : " months."),
+                        fieldName(), rx, ny + 4f, cw);
                 if (isTyping("nick:" + p.id)) {
                     nicknameBox(rx, ny + 30f, cw);
                     return;
                 }
-                float fee = landlordsector.Leases.evictFee(p);
-                button("evict:" + p.id, fee > 0f ? "Evict, pay " + Misc.getDGSCredits(fee) : "Evict " + p.tenant.name,
-                        rx, ny + 30f, 240f, 28f, fee <= 0f || Actions.credits() >= fee);
-                tip(rx, ny + 30f, 240f, 28f, "Evict", fee > 0f ? "The lease still runs " + landlordsector.Leases.monthsLeft(
-                        p.tenant) + " months. Breaking it costs you half their rent for the months left, at least one"
-                        + " month." : (landlordsector.Leases.breached(p.tenant) ? p.tenant.firstName() + " broke the"
-                        + " lease lately, so evicting is free." : (p.tenant.openEnded ? "Free: an open-ended lease can"
-                        + " end at any time." : "Free: there is no lease to break.")));
+                button("evict:" + p.id, "Evict " + p.tenant.name, rx, ny + 30f, 240f, 28f, true);
                 declareButton(p, rx + 250f, ny + 30f);
                 nicknameButton(p, p.tenant, rx + 460f, ny + 30f);
-                leaseButton(p, rx, ny + 64f, "Next lease: ");
-                questionBox(p, rx, ny + 104f, cw);
+                questionBox(p, rx, ny + 70f, cw);
                 return;
             }
             if (p.condemned) {
@@ -540,7 +525,6 @@ public class RealEstatePage implements ManagePage {
             text(pool > 0 ? pool + (pool == 1 ? " tenant waits" : " tenants wait") + " in your tenant pool." : "",
                     fieldName(), rx, y0 + 36f, cw);
             declareButton(p, rx, y0);
-            leaseButton(p, rx + 210f, y0, "Lease: ");
 
             // 2.8.0: applicants and the tenant pool in one column that scrolls (it ran off the bottom of the screen).
             List<Block> blocks = new ArrayList<>();
@@ -591,17 +575,6 @@ public class RealEstatePage implements ManagePage {
                 l.add(new String[] {"Upgrades, repairs and tenant costs count from Landlordsector 1.18.0 on.", null});
             }
             return l;
-        }
-
-        /** 1.12.0 (LLS-33): the lease length new tenants sign here. */
-        private void leaseButton(Property p, float x, float y, String caption) {
-            button("lease:" + p.id, caption + landlordsector.Leases.termName(p.leaseTerm()), x, y, 200f, 28f, true);
-            tip(x, y, 200f, 28f, "Lease", "How long new tenants sign for: 6, 12 or 24 months. During a lease the"
-                    + " tenant stays even when unhappy, the rent stays as signed (you can still lower it), and"
-                    + " evicting costs you half the rent of the months left, unless they broke the lease first. A"
-                    + " longer lease makes tenants a little happier. When it ends, you decide whether to renew. A"
-                    + " happy tenant can also get an open-ended lease: they stay as long as they are happy, and the"
-                    + " rent and evicting are up to you at any time.");
         }
 
         /** 1.12.0 (LLS-32): a question from this home, with a button per answer. */
@@ -794,7 +767,8 @@ public class RealEstatePage implements ManagePage {
             blocks.add(new Block(22f, 8f, yy -> heading("Build", gx, yy, col)));
             for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(
                     landlordsector.data.Upgrades.Kind.RENOVATION)) {
-                if (p.has(d.id) || !landlordsector.data.Upgrades.fits(d, p)) {
+                // 2.12.0: one-time jobs are on the Services tab.
+                if (d.oneTime || p.has(d.id) || !landlordsector.data.Upgrades.fits(d, p)) {
                     continue;
                 }
                 // 1.0.1 (Andrzej: "just hide them conditionally from the upgrades panel"): no heated floors on a
@@ -822,8 +796,8 @@ public class RealEstatePage implements ManagePage {
         private void buildServicesTab(Property p, float rx, float y0) {
             float cw = contentWidth(rightW());
             float y = y0;
-            heading("Services", rx, y, cw);
-            tip(rx, y, cw, 26f, "Services", "Paid at the end of every month while hired, as a share of the home's Normal"
+            heading("Monthly services", rx, y, cw);
+            tip(rx, y, cw, 26f, "Monthly services", "Paid at the end of every month while hired, as a share of the home's Normal"
                     + " rent, also while it stands empty. Cancel at any time.");
             y += 30f;
             float total = 0f;
@@ -847,6 +821,29 @@ public class RealEstatePage implements ManagePage {
                 b.select(on);
                 y += 30f;
             }
+
+            // 2.12.0 (the author: "there should be 'one time' services like pest removal ... without paying monthly for
+            // it"): the jobs that remove a bad home trait, moved here from the Upgrades tab.
+            y += 12f;
+            if (y > height - 70f) return;
+            heading("One-time services", rx, y, cw);
+            tip(rx, y, cw, 26f, "One-time services", "Paid once and done at once.");
+            y += 30f;
+            boolean any = false;
+            for (landlordsector.data.Upgrades.Def d : landlordsector.data.Upgrades.of(
+                    landlordsector.data.Upgrades.Kind.RENOVATION)) {
+                if (!d.oneTime || !landlordsector.data.Upgrades.fits(d, p)) continue;
+                if (y > height - 40f) break;
+                any = true;
+                String no = Actions.cannotBuild(p, d);
+                text(d.name, traitColor(null), rx, y + 5f, cw - 420f);
+                tipColored(rx, y + 5f, Math.min(cw - 420f, 260f), 18f, d.name, landlordsector.ui.Tips.upgrade(d));
+                text(Misc.getDGSCredits(Actions.renovationCost(p, d)) + " once", fieldName(), rx + cw - 400f, y + 5f, 180f);
+                button("build:" + p.id + ":" + d.id, "Order", rx + cw - 200f, y, 200f, 26f, no == null);
+                if (no != null) tip(rx + cw - 200f, y, 200f, 26f, d.name, no);
+                y += 30f;
+            }
+            if (!any) text("Nothing to fix in this home.", Misc.getGrayColor(), rx, y, cw);
         }
 
         /** An upgrade's name with its tooltip. good: green (true) or plain (null). */
@@ -1183,14 +1180,10 @@ public class RealEstatePage implements ManagePage {
                     }
                     break;
                 case "lower":
-                    note(Actions.setRent(pr, pr.askingRent().lower()));
+                    note(Actions.setRent(pr, pr.setting().lower()));
                     break;
                 case "higher":
-                    note(Actions.setRent(pr, pr.askingRent().higher()));
-                    break;
-                case "lease":
-                    Actions.cycleLease(pr);
-                    message = "";
+                    note(Actions.setRent(pr, pr.setting().higher()));
                     break;
                 case "answer":
                     if (parts.length > 2) {
@@ -1286,7 +1279,7 @@ public class RealEstatePage implements ManagePage {
         }
 
         private void result(String text) {
-            boolean ok = text.startsWith("Sold") || text.startsWith("Repaired") || text.startsWith("Rebuilt")
+            boolean ok = text.startsWith("Done: ") || text.startsWith("Sold") || text.startsWith("Repaired") || text.startsWith("Rebuilt")
                     || text.startsWith("Screened") || text.contains(" moved into ") || text.startsWith("Turned")
                     || text.startsWith("Evicted") || text.startsWith("Placed") || text.startsWith("Took back")
                     || text.startsWith("Built") || text.startsWith("Removed") || text.startsWith("Hired")

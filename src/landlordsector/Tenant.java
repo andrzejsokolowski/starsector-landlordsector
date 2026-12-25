@@ -54,22 +54,46 @@ public class Tenant {
      */
     public String realName;
 
-    // ---- 1.12.0 leases (LLS-33, Andrzej: "I also like leases. Legally binding stuff ye?"). Zero on older saves. ----
+    // ---- 2.12.0: a lower rent you agreed to (the author, 2026-12-25: "Afterwards you can just raise it again, and
+    // they're still happy") ----
 
-    /** When the lease ends, 0 for no lease. */
+    /** How long a tenant counts on the lower rent you agreed to. */
+    public static final float PROMISE_DAYS = 180f;
+    /** Happiness it costs while the rent is above that. */
+    public static final float BROKEN_PROMISE = 25f;
+    /** The rent you agreed to when the tenant asked for less, or null; see {@link #promisedRent()}. */
+    public RentSetting promised;
+    public long promisedAt;
+
+    public void promise(RentSetting rent) {
+        promised = rent;
+        promisedAt = com.fs.starfarer.api.Global.getSector().getClock().getTimestamp();
+    }
+
+    /** Days the tenant still counts on the lower rent, 0 without one. */
+    public int promiseDaysLeft() {
+        if (promised == null) return 0;
+        float gone = com.fs.starfarer.api.Global.getSector().getClock().getElapsedDaysSince(promisedAt);
+        return Math.max(0, (int) Math.ceil(PROMISE_DAYS - gone));
+    }
+
+    /** The rent the tenant still counts on, or null. */
+    public RentSetting promisedRent() {
+        return promiseDaysLeft() > 0 ? promised : null;
+    }
+
+    /** True when this rent is above what you agreed to. Lowering it again makes up for it. */
+    public boolean brokenPromise(RentSetting rent) {
+        RentSetting p = promisedRent();
+        return p != null && rent != null && rent.ordinal() > p.ordinal();
+    }
+
+    // ---- Leases (1.12.0 to 2.11.0), removed in 2.12.0. Unused: kept so older saves load. ----
     public long leaseEnd;
-    /** The lease's length in months (6, 12 or 24). */
     public int leaseMonths;
-    /** The rent setting in the lease: it holds until the lease ends, unless you lower it. */
     public RentSetting leaseRent;
-    /** 1.18.2: the rent the lease was signed at (null on older saves). */
     public RentSetting leaseSigned;
-    /** When the tenant last broke the lease (unpaid rent, a police raid, a trashed home): evicting is free for a while. */
     public long breachAt;
-    /**
-     * 1.13.0 (LLS-43, Andrzej: "Open-ended is earned ... I also like it being binding"): a happy tenant who finished a
-     * lease signed one with no end date. They stay while happy and leave when unhappy, with no fee either way.
-     */
     public boolean openEnded;
 
     public boolean hasNickname() {

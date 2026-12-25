@@ -288,9 +288,16 @@ public final class Actions {
         if (no != null) return no;
         float cost = renovationCost(p, d);
         Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(cost);
-        p.spentUpgrades += cost;
         if (!d.fixes.isEmpty()) p.traits().removeAll(d.fixes);
-        if (!d.oneTime) p.upgrades().add(Installed.bought(d.id));
+        if (d.oneTime) {
+            // 2.12.0: a one-time service from the Services tab, not a part of the home.
+            p.spentTenants += cost;
+            p.addLog("Done: " + d.name + " for " + Misc.getDGSCredits(cost) + ".", true, "Done: " + d.name);
+            Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
+            return "Done: " + d.name + " at " + p.displayName() + " for " + Misc.getDGSCredits(cost) + ".";
+        }
+        p.spentUpgrades += cost;
+        p.upgrades().add(Installed.bought(d.id));
         p.addLog("Built: " + d.name + " for " + Misc.getDGSCredits(cost) + ".", true, "Built: " + d.name);
         Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         return "Built: " + d.name + " at " + p.displayName() + " for " + Misc.getDGSCredits(cost) + ".";
@@ -303,16 +310,16 @@ public final class Actions {
         return "Removed: " + i.name() + ".";
     }
 
-    /** Sets the rent you ask. 1.12.0: a raise waits for the next lease; returns a note for the player, or null. */
+    /**
+     * Sets the rent, at once. 2.12.0: returns a note when it goes above what you agreed to with the tenant
+     * ({@link Tenant#promisedRent()}), else null.
+     */
     public static String setRent(Property p, RentSetting s) {
-        return Leases.setRent(p, s);
-    }
-
-    /** 1.12.0: the lease length new tenants sign here: none, 6, 12 or 24 months. */
-    public static String cycleLease(Property p) {
-        int next = Leases.nextTerm(p.leaseTerm());
-        Leases.setTerm(p, next);
-        return null;
+        p.setting = s;
+        Tenant t = p.tenant;
+        if (t == null || !t.brokenPromise(s)) return null;
+        return t.firstName() + " counted on " + t.promisedRent().label + " rent for another " + t.promiseDaysLeft()
+                + " days and is unhappy about the raise.";
     }
 
     // ---- Tenants ----
@@ -378,8 +385,7 @@ public final class Actions {
         p.tenant = t;
         p.advertising = false;
         p.applicants().clear();
-        // 1.12.0: they sign the home's lease at the rent you ask.
-        Leases.start(p, t);
+        t.promised = null;
         p.addLog(t.name + " moved in.", true, t.name + " moved in.");
         if (sound) Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         return null;
@@ -393,18 +399,10 @@ public final class Actions {
     public static String evict(Property p) {
         if (p.tenant == null) return "Nobody lives there.";
         if (p.tenant.isPartner()) return "Talk to " + p.tenant.name + " instead.";
-        // 1.12.0: breaking a lease costs you, unless the tenant broke it first.
-        float fee = Leases.evictFee(p);
-        if (fee > 0f && credits() < fee) {
-            return "Not enough credits to break the lease (" + Misc.getDGSCredits(fee) + ").";
-        }
-        if (fee > 0f) Global.getSector().getPlayerFleet().getCargo().getCredits().subtract(fee);
-        if (fee > 0f) p.spentTenants += fee;
         String name = p.tenant.name;
         p.tenant = null;
         Choices.cancel(p);
-        String paid = fee > 0f ? " You paid " + Misc.getDGSCredits(fee) + " for breaking the lease." : "";
-        p.addLog("Evicted " + name + "." + paid, false, "Evicted " + name + ".");
-        return "Evicted " + name + " from " + p.displayName() + "." + paid;
+        p.addLog("Evicted " + name + ".", false, "Evicted " + name + ".");
+        return "Evicted " + name + " from " + p.displayName() + ".";
     }
 }

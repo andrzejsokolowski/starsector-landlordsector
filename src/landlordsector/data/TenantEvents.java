@@ -53,24 +53,16 @@ public final class TenantEvents {
         /** The answer taken when the player does not answer in {@link #answerDays} days. */
         public int defaultChoice;
         public float answerDays = 7f;
-        /** Never rolled at random: the game asks it itself (the lease end). */
-        public boolean system;
         /** An answer's button text. "$cost" and "$price" are filled in. */
         public String label = "";
         /** An answer: months of the home's Normal rent the player pays, or gets ({@link #gain}). */
         public float cost, gain;
-        /** An answer: the rent setting moves this many steps (-1: one step lower), lease rent included. */
+        /** An answer: the rent setting moves this many steps (-1: one step lower). */
         public int rentStep;
         /** An answer: the home is sold to someone at this share of its sale value. */
         public float sellMult;
-        /** An answer: the lease starts again for the home's lease term. */
-        public boolean renew;
-        /** 1.13.0: an answer that gives a happy tenant an open-ended lease. */
-        public boolean openEnded;
-        /** An answer: the tenant is put out for breaking the lease (no fee). */
+        /** An answer: the tenant is put out. */
         public boolean evict;
-        /** The tenant broke the lease: evicting them is free for a while (skipped rent, police raid, trashed). */
-        public boolean breach;
         /** The tenant manager picks this answer (else the default one). */
         public boolean managerPick;
         /** An answer may go wrong: with {@link #failChance} the fail outcome happens instead. */
@@ -84,8 +76,6 @@ public final class TenantEvents {
 
         /** Only while the rent is at least this setting (a request for lower rent). */
         public String minRent;
-        /** Only while a lease runs (a tenant asking to leave early). */
-        public boolean lease;
 
         public boolean isQuestion() {
             return !choices.isEmpty();
@@ -196,20 +186,15 @@ public final class TenantEvents {
         d.addTenantTrait = text(e, "addTenantTrait");
         d.removeTenantTrait = text(e, "removeTenantTrait");
         d.wealth = e.optInt("wealth", 0);
-        d.system = e.optBoolean("system", false);
         d.label = e.optString("label", "");
         d.cost = (float) e.optDouble("cost", 0);
         d.gain = (float) e.optDouble("gain", 0);
         d.rentStep = e.optInt("rentStep", 0);
         d.sellMult = (float) e.optDouble("sellMult", 0);
-        d.renew = e.optBoolean("renew", false);
-        d.openEnded = e.optBoolean("openEnded", false);
         d.evict = e.optBoolean("evict", false);
-        d.breach = e.optBoolean("breach", false);
         d.managerPick = e.optBoolean("managerPick", false);
         d.defaultChoice = e.optInt("default", 0);
         d.minRent = text(e, "minRent");
-        d.lease = e.optBoolean("lease", false);
         d.answerDays = (float) e.optDouble("answerDays", 7);
         JSONArray ch = e.optJSONArray("choices");
         if (ch != null && ch.length() > 0) {

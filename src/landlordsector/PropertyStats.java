@@ -472,12 +472,11 @@ public final class PropertyStats {
             s.notes.add(new Note(want + first + " thinks " + here + " is too small (-" + Math.round(beneath) + ")",
                     false));
         }
-        // 1.12.0 (LLS-33): a lease makes a tenant feel settled; the longer, the more.
-        float settled = Leases.happiness(t);
-        if (settled >= 0.5f) {
-            flip += settled;
-            s.notes.add(new Note((t.openEnded ? "Has an open-ended lease" : "Signed a " + t.leaseMonths + "-month lease")
-                    + " (+" + Math.round(settled) + ")", true));
+        // 2.12.0: they asked for lower rent, you agreed, then raised it again.
+        if (t.brokenPromise(setting)) {
+            flip -= Tenant.BROKEN_PROMISE;
+            s.notes.add(new Note("You raised the rent after agreeing to lower it (-" + Math.round(Tenant.BROKEN_PROMISE)
+                    + ")", false));
         }
         if (t.mood >= 5f) s.notes.add(new Note("In a good mood (+" + Math.round(t.mood) + ")", true));
         if (t.mood <= -5f) s.notes.add(new Note("In a bad mood (" + Math.round(t.mood) + ")", false));
