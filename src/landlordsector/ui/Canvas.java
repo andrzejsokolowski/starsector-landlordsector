@@ -807,6 +807,11 @@ public abstract class Canvas implements CustomUIPanelPlugin {
     // ---- Wrapped text ----
 
     /** Splits text into lines no wider than {@code w}, measured with the small font. */
+    protected float textWidth(String text) {
+        if (probe == null) probe = Global.getSettings().createLabel("", Fonts.DEFAULT_SMALL);
+        return probe.computeTextWidth(text);
+    }
+
     protected List<String> wrap(String text, float w) {
         List<String> out = new ArrayList<>();
         if (text == null || text.isEmpty()) {
@@ -843,7 +848,8 @@ public abstract class Canvas implements CustomUIPanelPlugin {
             int start = done;
             if (coloredChars > start && !line.isEmpty()) {
                 int upTo = Math.min(line.length(), coloredChars - start);
-                l.setHighlight(line.substring(0, upTo));
+                // Trimmed: a highlight that ends in a space colors nothing (2.13.0).
+                l.setHighlight(line.substring(0, upTo).trim());
                 l.setHighlightColor(colored);
             }
             done = start + line.length() + 1;

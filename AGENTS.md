@@ -503,3 +503,9 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   the trait they fix; `Actions.build` counts them in `spentTenants`. Agreed rent: a `rentStep` below 0 calls
   `Tenant.promise` (`PROMISE_DAYS` 180, `BROKEN_PROMISE` 25 happiness while the rent is above it, `Manager.rent` keeps to
   it). Checks: `checkRent2120`, `checkOneTime2120`, the rent cut part of `checkChoices1120`.
+- 2.13.0 (the author, 2026-12-25: "color bad things red in the house log", "Explain what events actually did", "Make
+  furniture less common ... Cut the drop rates by 60%"): `Effects` holds what an event changed, one string each ("+Decor
+  +2", "-Condition -3%", first character the sign), built in `TenantDaily.applyOutcome` and `Kids.apply` from the real
+  change, and passed to `Notify.event(..., effects)`. A log line may have a fifth tab part with them joined by "|". A new
+  event field needs its effect there too. The game colors nothing when a highlight ends in a space: trim it.
+  Furniture: `shopChance` 0.4 per piece of `shopStock`, `lootChance` 0.048, `Family.MINER_FIND_CHANCE` 0.1.

@@ -213,6 +213,10 @@ public final class RuntimeCheck {
         float before0 = home.condition;
         TenantDaily.apply(home, a, landlordsector.data.TenantEvents.get("smashed_window"));
         expect(home.condition < before0 && !home.log().isEmpty(), "a bad event damages the home and is logged");
+        String entry = home.log().get(home.log().size() - 1);
+        for (String l : home.log()) if (l.contains("smashed a window")) entry = l;
+        expect(entry.startsWith("-") && entry.split("\t", -1).length == 5 && entry.contains("-Happiness -2|-Condition -1.5%"),
+                "the log says what the event did: " + entry);
         TenantDaily.apply(home, a, landlordsector.data.TenantEvents.get("new_furniture"));
         expect(home.decorBonus > 0f, "a prosperous tenant's new furniture adds decor");
         TenantDaily.apply(home, a, landlordsector.data.TenantEvents.get("skipped_rent"));
@@ -623,12 +627,26 @@ public final class RuntimeCheck {
         FurnitureSources.stock(a, days);
         float stocked = 0f;
         for (float v : heg.openStock.values()) stocked += v;
-        expect(stocked >= landlordsector.data.Upgrades.shopMin() && stocked <= landlordsector.data.Upgrades.shopMax(),
-                "an open market stocks furniture: " + stocked);
+        expect(stocked <= landlordsector.data.Upgrades.shopMax(), "an open market stocks furniture: " + stocked);
         FurnitureSources.stock(a, days);
         float again = 0f;
         for (float v : heg.openStock.values()) again += v;
         expect(again == stocked, "the stock waits for the restock days");
+        // 2.13.0: 0.8 pieces a restock on average, 2 before.
+        Map<String, Float> stockBefore = new HashMap<>(heg.openStock);
+        Long stockedAt = Portfolio.get().shopStocked().get(a.getId());
+        float sum = 0f;
+        Random many = new Random(7);
+        for (int i = 0; i < 4000; i++) {
+            heg.openStock.clear();
+            Portfolio.get().shopStocked().remove(a.getId());
+            FurnitureSources.stock(a, many);
+            for (float v : heg.openStock.values()) sum += v;
+        }
+        expect(Math.abs(sum / 4000f - 0.8f) < 0.06f, "a market stocks 0.8 pieces on average: " + sum / 4000f);
+        heg.openStock.clear();
+        heg.openStock.putAll(stockBefore);
+        Portfolio.get().shopStocked().put(a.getId(), stockedAt);
         // Fans back in for the save and the sale.
         Actions.place(home, fans);
 
@@ -2009,7 +2027,10 @@ public final class RuntimeCheck {
         Choices.ask(p, pipes, r);
         before = credits.get();
         float cost = Choices.credits(p, pipes.choices.get(0));
+        expect(p.log().get(p.log().size() - 1).startsWith("-") || p.log().get(p.log().size() - 2).startsWith("-"),
+                "a bad question is red in the log");
         String res = Choices.answer(p, 0, Choices.PLAYER, r);
+        expect(res.contains("Happiness +2"), "an answer says what it did: " + res);
         expect(p.decision == null && Math.abs(before - credits.get() - cost) < CREDIT_EPS && cost > 0f,
                 "calling a plumber costs " + cost + ": " + res);
         float cond = p.condition;

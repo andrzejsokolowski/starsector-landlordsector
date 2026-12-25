@@ -23,7 +23,8 @@ public final class Notify {
     }
 
     /**
-     * One line in the fleet log.
+     * One line in the fleet log. The game colors nothing when the highlighted words end in a space (2.13.0), so
+     * they are trimmed here, in the intel message and in {@code Canvas.wrapped}.
      *
      * @param colored the start of the text drawn in the good or bad color, or null for the whole line
      */
@@ -32,7 +33,7 @@ public final class Notify {
             if (colored == null || colored.isEmpty() || !text.startsWith(colored) || good == null) {
                 Global.getSector().getCampaignUI().addMessage(text, color(good));
             } else {
-                Global.getSector().getCampaignUI().addMessage(text, Misc.getTextColor(), colored, null, color(good),
+                Global.getSector().getCampaignUI().addMessage(text, Misc.getTextColor(), colored.trim(), null, color(good),
                         null);
             }
         } catch (Throwable ignored) {
@@ -74,20 +75,32 @@ public final class Notify {
      * A home's event, with what the tenant says about it when {@code said} is not null: 'Vencel Tolstoy: "Try
      * kicking me out, haha."' under the event, in the home's log, the fleet log and the intel message.
      */
-    public static void event(Property p, String text, boolean good, boolean big, String who, String said) {
+    public static void event(Property p, String text, Boolean good, boolean big, String who, String said) {
+        event(p, text, good, big, who, said, null);
+    }
+
+    /** 2.13.0: the same, with what the event did ({@link Effects}) after its text. */
+    public static void event(Property p, String text, Boolean good, boolean big, String who, String said,
+            java.util.List<String> effects) {
         String colored = coloredPart(text, p);
-        p.addLog(text, good, colored);
+        p.addLog(text, good, colored, effects);
         String quote = said == null || who == null ? null : who + ": \"" + said + "\"";
         if (quote != null) p.addLog(quote, null, "");
         // 0.7.2 (Andrzej): a big event's intel message already shows in the corner, so it gets no plain line too.
         if (!big) {
-            line(text, good, colored);
+            line(text + Effects.after(effects), good, colored);
             if (quote != null) line(quote, null, null);
             return;
         }
         Portfolio.get().news = true;
         try {
-            MessageIntel msg = new MessageIntel(text, Misc.getTextColor(), new String[] {colored}, color(good));
+            MessageIntel msg = new MessageIntel(text, Misc.getTextColor(), new String[] {colored.trim()},
+                    color(good));
+            if (effects != null) {
+                for (String e : effects) {
+                    msg.addLine(Effects.text(e), Misc.getTextColor(), new String[] {Effects.text(e)}, Effects.color(e));
+                }
+            }
             if (quote != null) msg.addLine(quote, Misc.getGrayColor(), new String[] {who}, Misc.getHighlightColor());
             msg.setIcon(Global.getSettings().getSpriteName("intel", "monthly_income_report"));
             Global.getSector().getCampaignUI().addMessage(msg);

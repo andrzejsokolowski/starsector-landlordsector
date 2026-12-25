@@ -1387,8 +1387,8 @@ public final class Family {
     }
 
     private static final Random RANDOM_HOME = new Random();
-    /** 1.8.0: a miner with extra classes finds a piece of furniture this often a month. */
-    public static final float MINER_FIND_CHANCE = 0.25f;
+    /** 1.8.0: a miner with extra classes finds a piece of furniture this often a month (2.13.0: was 0.25). */
+    public static final float MINER_FIND_CHANCE = 0.1f;
 
     private static String article(String name) {
         String n = name.toLowerCase();

@@ -25,11 +25,13 @@
 	# roll: upgrades a home for sale may already have, like house traits: weight, anyCondition, climates.
 	# Chance a home for sale comes with one upgrade already done.
 	"listingChance":0.3,
-	# Furniture pieces each market with a property agent stocks in its open market, and how often it restocks.
+	# Furniture pieces each market with a property agent may stock in its open market, the chance of each to be there
+	# (2.13.0: 60% fewer), and how often it restocks.
 	"shopStock":[1, 3],
+	"shopChance":0.4,
 	"shopDays":30,
-	# Chance that salvage or battle loot holds one piece of furniture.
-	"lootChance":0.12,
+	# Chance that salvage or battle loot holds one piece of furniture (0.12 before 2.13.0).
+	"lootChance":0.048,
 	"upgrades":[
 		{"id":"sofa", "kind":"furniture", "name":"Sofa", "decor":4, "happiness":2},
 		{"id":"cast_iron_pans", "kind":"furniture", "name":"Cast-iron pans", "health":5, "happiness":-1},

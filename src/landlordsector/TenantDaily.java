@@ -292,6 +292,13 @@ public class TenantDaily implements EveryFrameScript {
         if (e.id != null && e.id.startsWith("hidden_crate")) Feats.mark("crate");
         if (e.id != null && e.id.startsWith("police_raid")) Feats.mark("raid");
         String text = prefix + eventText(p, Partners.text(t, e.id, e.text), t) + suffix;
+        boolean leaves = e.leave || e.dies || e.evict;
+        // 2.13.0: what really changed, for the log and the messages.
+        List<String> fx = new ArrayList<>();
+        float condition0 = p.condition;
+        float mood0 = t != null ? t.mood : 0f;
+        float decor0 = p.decorBonus;
+        float cut0 = p.rentCut;
         if (e.condition != 0f && !p.condemned) {
             // 1.12.1: event damage counts less (Andrzej: "make repairs less needed").
             float dc = e.condition < 0f ? e.condition * TierTable.economy().eventDamage : e.condition;
@@ -301,6 +308,15 @@ public class TenantDaily implements EveryFrameScript {
         if (t != null) t.mood = Pricing.clamp(t.mood + e.mood, -30f, 30f);
         if (e.decor != 0f) p.decorBonus = Pricing.clamp(p.decorBonus + e.decor, -p.tier().decor, 100f);
         if (e.rentMult >= 0f) p.rentCut = Math.max(p.rentCut, 1f - e.rentMult);
+        if (t != null && !leaves) Effects.number(fx, "Happiness", t.mood - mood0, "");
+        Effects.number(fx, "Condition", (p.condition - condition0) * 100f, "%");
+        if (p.condemned && condition0 > 0f) Effects.add(fx, false, "The home is condemned");
+        Effects.number(fx, "Decor", p.decorBonus - decor0, "");
+        if (p.rentCut > cut0) {
+            Effects.add(fx, false, p.rentCut >= 1f ? "No rent this month"
+                    : "This month's rent -" + Math.round(p.rentCut * 100f) + "%");
+        }
+        if (e.rentStep != 0) Effects.add(fx, e.rentStep > 0, "Rent is now " + p.setting().label);
         if (e.tip > 0f) {
             float tip = p.expectedRent() * e.tip;
             if (tip > 0f) {
@@ -309,30 +325,58 @@ public class TenantDaily implements EveryFrameScript {
                 text = text + " " + com.fs.starfarer.api.util.Misc.getDGSCredits(tip) + ".";
             }
         }
-        if (e.addTrait != null && !p.traits().contains(e.addTrait)) p.traits().add(e.addTrait);
-        if (e.removeTrait != null) p.traits().remove(e.removeTrait);
+        if (e.addTrait != null && !p.traits().contains(e.addTrait)) {
+            p.traits().add(e.addTrait);
+            houseTrait(fx, e.addTrait, true);
+        }
+        if (e.removeTrait != null && p.traits().remove(e.removeTrait)) houseTrait(fx, e.removeTrait, false);
         if (t != null) {
-            if (e.addTenantTrait != null && !t.has(e.addTenantTrait)) t.traits().add(e.addTenantTrait);
-            if (e.removeTenantTrait != null) t.traits().remove(e.removeTenantTrait);
+            if (e.addTenantTrait != null && !t.has(e.addTenantTrait)) {
+                t.traits().add(e.addTenantTrait);
+                if (!leaves) tenantTrait(fx, e.addTenantTrait, true);
+            }
+            if (e.removeTenantTrait != null && t.traits().remove(e.removeTenantTrait) && !leaves) {
+                tenantTrait(fx, e.removeTenantTrait, false);
+            }
+            int wealth0 = t.wealth;
             if (e.wealth != 0) t.wealth = Math.max(1, Math.min(TenantRules.MAX_WEALTH, t.wealth + e.wealth));
+            if (!leaves) Effects.number(fx, "Wealth", t.wealth - wealth0, "");
         }
         if (e.rep != 0f && m != null && !MarketRules.isOwn(m)) {
             Global.getSector().getPlayerFaction().adjustRelationship(m.getFactionId(), e.rep / 100f);
+            Effects.number(fx, m.getFaction().getDisplayName() + " reputation", e.rep, "");
         }
-        boolean leaves = e.leave || e.dies || e.evict;
+        if (leaves) Effects.add(fx, false, "The home is empty");
         if (leaves && t != null && t.isPartner()) {
             Family.leaves(p, e.dies, text);
             return text;
         }
         String said = e.big && t != null && !e.dies ? (t.isPartner() ? Partners.say(e.id, new java.util.Random())
                 : TenantEvents.say(e.id, t.traits(), t.factionId, new java.util.Random())) : null;
-        Notify.event(p, text, e.good, e.big, t != null ? t.name : null, said);
+        // 2.13.0: an answer that cost nothing ("You kept the home") is not bad news. An event that changed nothing says so.
+        boolean answer = e.id != null && e.id.contains("#");
+        Boolean tone = e.good ? Boolean.TRUE : (answer && !Effects.anyBad(fx) ? null : Boolean.FALSE);
+        if (fx.isEmpty() && !answer && e.tip <= 0f && suffix.isEmpty()) Effects.add(fx, null, "No effect");
+        Notify.event(p, text, tone, e.big, t != null ? t.name : null, said, fx);
         if (leaves && t != null) {
             p.tenant = null;
             p.advertising = true;
             Choices.cancel(p);
         }
-        return text;
+        return text + Effects.after(fx);
+    }
+
+    private static void houseTrait(List<String> fx, String id, boolean gained) {
+        HouseTraits.Def d = HouseTraits.get(id);
+        if (d == null) return;
+        Effects.add(fx, d.good == gained, "Home trait " + (gained ? "gained: " : "lost: ") + d.name);
+    }
+
+    private static void tenantTrait(List<String> fx, String id, boolean gained) {
+        landlordsector.data.TenantTraits.Def d = landlordsector.data.TenantTraits.get(id);
+        if (d == null) return;
+        Effects.add(fx, d.good == null ? null : d.good == gained, "Tenant trait " + (gained ? "gained: " : "lost: ")
+                + d.name);
     }
 
     /** House traits and upgrades multiply an event's odds: a fire extinguisher halves small fires. */

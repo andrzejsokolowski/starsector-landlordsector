@@ -1,3 +1,8 @@
+Version 2.13.0 (2026-12-25)
+- Bad events are red in a home's event log, the whole line. Many of them had no color at all before, and neither did the fleet log and intel messages about them
+- Every event now says what it did, under its line in the log and in its message: happiness, condition, decor, reputation, rent, wealth and traits. For example "Happiness +6, Condition -3%, Hegemony reputation -0.5" for a party that got out of hand
+- Furniture is 60% rarer: in loot (4.8% instead of 12%), in open markets (0.8 pieces a month on average instead of 2) and among what your miner kids find (10% a month instead of 25%)
+
 Version 2.12.0 (2026-12-25)
 - Leases are gone. Rent changes count at once, evicting a tenant is free, unhappy tenants can move out at any time, and nobody asks to renew or end a lease
 - New One-time services on the Services tab: New roof, Mold removal, Pipe lagging, Pest removal and Asbestos removal. You pay once and the problem is gone, with no monthly fee. They were on the Upgrades tab before (Pest removal was called Pest control)

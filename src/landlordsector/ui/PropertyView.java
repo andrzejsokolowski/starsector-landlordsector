@@ -236,7 +236,11 @@ public abstract class PropertyView extends Canvas {
             String[] parts = log.get(i).split("\t", -1);
             String date, colored, rest;
             Boolean good = null;
-            if (parts.length == 4) {
+            List<String> effects = new ArrayList<>();
+            if (parts.length >= 4) {
+                if (parts.length > 4 && !parts[4].isEmpty()) {
+                    effects.addAll(java.util.Arrays.asList(parts[4].split("\\|")));
+                }
                 good = "+".equals(parts[0]) ? Boolean.TRUE : ("-".equals(parts[0]) ? Boolean.FALSE : null);
                 date = parts[1];
                 colored = parts[2];
@@ -247,14 +251,45 @@ public abstract class PropertyView extends Canvas {
                 colored = "";
                 rest = log.get(i);
             }
+            String all = colored + rest;
+            // 2.13.0: an entry that would not fit whole is left out, now that entries are taller.
+            float h = (date.isEmpty() ? 0f : 16f) + wrap(all, w).size() * 18f + effectRows(effects, x, 0f, w, false);
+            if (y > y0 && y + h > height - 6f) break;
             if (!date.isEmpty()) {
                 text(date, Misc.getGrayColor(), x, y, w);
                 y += 16f;
             }
-            String all = colored + rest;
-            int n = good == null ? 0 : colored.length();
-            y += wrapped(all, n, landlordsector.Notify.color(good), Misc.getTextColor(), x, y, w) + 6f;
+            // 2.13.0 (the author: "color bad things red in the house log"): the whole line, not only its start.
+            int n = good == null ? 0 : (good ? colored.length() : all.length());
+            y += wrapped(all, n, landlordsector.Notify.color(good), Misc.getTextColor(), x, y, w);
+            y += effectRows(effects, x, y, w, true) + 6f;
         }
+    }
+
+    /** What an event did, each effect in its own color, side by side and on more rows when they don't fit. */
+    private float effectRows(List<String> effects, float x, float y, float w, boolean draw) {
+        if (effects.isEmpty()) return 0f;
+        float indent = 10f;
+        float cx = x + indent;
+        float yy = y;
+        for (String e : effects) {
+            String s = landlordsector.Effects.text(e);
+            float sw = textWidth(s);
+            if (cx > x + indent && cx + sw > x + w) {
+                cx = x + indent;
+                yy += 18f;
+            }
+            if (sw > w - indent) {
+                float h = wrap(s, w - indent).size() * 18f;
+                if (draw) wrapped(s, s.length(), landlordsector.Effects.color(e), Misc.getTextColor(), cx, yy, w - indent);
+                yy += h - 18f;
+                cx = x + w;
+            } else {
+                if (draw) text(s, landlordsector.Effects.color(e), cx, yy, sw + 4f);
+                cx += sw + 14f;
+            }
+        }
+        return yy + 18f - y;
     }
 
     public static Color traitColor(Boolean good) {

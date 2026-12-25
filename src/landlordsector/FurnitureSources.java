@@ -23,7 +23,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Submarkets;
 import landlordsector.data.Upgrades;
 
 /**
- * Where furniture comes from (0.4.0): the open market of every market that sells homes stocks a few pieces, and
+ * Where furniture comes from (0.4.0): the open market of every market that sells homes may stock a few pieces, and
  * salvage or battle loot sometimes holds one (it shows on the loot screen like any other find), never from a special
  * encounter (0.7.2). Transient.
  */
@@ -74,6 +74,8 @@ public class FurnitureSources implements ColonyInteractionListener, ShowLootList
         }
         int n = Upgrades.shopMin() + random.nextInt(Upgrades.shopMax() - Upgrades.shopMin() + 1);
         for (int i = 0; i < n; i++) {
+            // 2.13.0 (the author: "it's too abundant. Cut the drop rates by 60%").
+            if (random.nextFloat() >= Upgrades.shopChance()) continue;
             Upgrades.Def d = pick(random);
             if (d != null) cargo.addSpecial(new SpecialItemData(d.itemId(), null), 1f);
         }

@@ -83,7 +83,7 @@ public final class Upgrades {
     private static Map<String, Def> defs = Collections.emptyMap();
     private static float listingChance = 0.3f;
     private static int shopMin = 1, shopMax = 3;
-    private static float shopDays = 30f, lootChance = 0.12f;
+    private static float shopDays = 30f, shopChance = 0.4f, lootChance = 0.048f;
 
     private Upgrades() {
     }
@@ -141,7 +141,8 @@ public final class Upgrades {
             shopMax = Math.max(shopMin, stock.optInt(1, 3));
         }
         shopDays = (float) json.optDouble("shopDays", 30);
-        lootChance = (float) json.optDouble("lootChance", 0.12);
+        lootChance = (float) json.optDouble("lootChance", 0.048);
+        shopChance = (float) json.optDouble("shopChance", 0.4);
         listingChance = (float) json.optDouble("listingChance", 0.3);
         // Conflicts go both ways.
         for (Def d : map.values()) {
@@ -236,6 +237,11 @@ public final class Upgrades {
 
     public static float shopDays() {
         return shopDays;
+    }
+
+    /** 2.13.0: the chance of each piece of a market's stock to be there. */
+    public static float shopChance() {
+        return shopChance;
     }
 
     public static float lootChance() {

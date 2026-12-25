@@ -5576,6 +5576,104 @@
 			"line": "Jana counts on Low rent for another 120 days, because you agreed to it. A higher rent before then costs 25 happiness.",
 			"version": "2.12.0",
 			"when": "Rent tooltip on the home sheet, during those 6 months."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_line",
+			"line": "Happiness +6   Condition -3%   Hegemony reputation -0.5",
+			"version": "2.13.0",
+			"when": "Under an event in a home's log, each effect in its own color."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_msg",
+			"line": "Titus Cabrakan's party at Cinder Court on Kazeron got out of hand. The neighbors called the police. (Happiness +6, Condition -3%, Hegemony reputation -0.5)",
+			"version": "2.13.0",
+			"when": "The same event in the fleet log."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_rent",
+			"line": "This month's rent -50%",
+			"version": "2.13.0",
+			"when": "Effect: the tenant pays late and short."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_norent",
+			"line": "No rent this month",
+			"version": "2.13.0",
+			"when": "Effect: the tenant skips the rent."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_step",
+			"line": "Rent is now Low",
+			"version": "2.13.0",
+			"when": "Effect: you agreed to lower the rent."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_home",
+			"line": "Home trait gained: Infested",
+			"version": "2.13.0",
+			"when": "Effect: pests moved in. \"Home trait lost: Dirty\" when one goes away."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_tenant",
+			"line": "Tenant trait gained: Pet owner",
+			"version": "2.13.0",
+			"when": "Effect: the tenant adopted a pet."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_wealth",
+			"line": "Wealth -1",
+			"version": "2.13.0",
+			"when": "Effect: the tenant lost their job."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_empty",
+			"line": "The home is empty",
+			"version": "2.13.0",
+			"when": "Effect: the tenant died, was arrested or was evicted."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_condemned",
+			"line": "The home is condemned",
+			"version": "2.13.0",
+			"when": "Effect: the condition fell to 0."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_none",
+			"line": "No effect",
+			"version": "2.13.0",
+			"when": "The event changed nothing (a good word from the neighbors on your own colony)."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_kid",
+			"line": "Nia is happier",
+			"version": "2.13.0",
+			"when": "Effect of a kid event (\"Nia is less happy\" for a bad one)."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_wife",
+			"line": "Your wife's happiness +5",
+			"version": "2.13.0",
+			"when": "Effect of a kid event on your wife or husband."
+		},
+		{
+			"area": "Event effects (2.13.0)",
+			"id": "c2130_fx_kidtrait",
+			"line": "Nia's new trait: Book reader",
+			"version": "2.13.0",
+			"when": "Effect of a kid event."
 		}
 	]
 }

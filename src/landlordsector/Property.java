@@ -292,6 +292,13 @@ public class Property {
      * @param colored the start of the text that is shown in that color
      */
     public void addLog(String text, Boolean good, String colored) {
+        addLog(text, good, colored, null);
+    }
+
+    /**
+     * 2.13.0: the same, with what the event did ({@link Effects}), kept as a fifth part "+Decor +2|-Condition -3%".
+     */
+    public void addLog(String text, Boolean good, String colored, List<String> effects) {
         String date = "";
         try {
             date = Global.getSector().getClock().getShortDate();
@@ -299,7 +306,8 @@ public class Property {
         }
         String flag = good == null ? " " : (good ? "+" : "-");
         String c = colored == null || !text.startsWith(colored) ? "" : colored;
-        log().add(flag + "	" + date + "	" + c + "	" + text.substring(c.length()));
+        log().add(flag + "	" + date + "	" + c + "	" + text.substring(c.length())
+                + (effects == null || effects.isEmpty() ? "" : "	" + String.join("|", effects)));
         while (log().size() > 25) log().remove(0);
     }
 

@@ -45,7 +45,7 @@ public final class Choices {
         q.who = t.name;
         q.said = TenantEvents.hasMessages(d.id) ? TenantEvents.say(d.id, t.traits(), t.factionId, random) : null;
         p.decision = q;
-        p.addLog(q.text, d.good ? Boolean.TRUE : null, Notify.coloredPart(q.text, p));
+        p.addLog(q.text, d.good, Notify.coloredPart(q.text, p));
         if (q.said != null) p.addLog(q.who + ": \"" + q.said + "\"", null, "");
         if (Manager.manages(p)) {
             answer(p, managerChoice(d), MANAGER, random);

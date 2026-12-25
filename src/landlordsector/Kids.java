@@ -712,16 +712,34 @@ public final class Kids {
         String text = e.text.replace("$kid", firstName(c)).replace("$Parent", Family.parentWord())
                 .replace("$his", his(c)).replace("$he", he(c)).replace("$home", p.displayName());
         if (e.happy != 0f) c.happySum += e.happy * 10f;
+        // 2.13.0: what it did, like the tenants' events.
+        List<String> fx = new ArrayList<>();
+        if (e.happy != 0f) Effects.add(fx, e.happy > 0f, firstName(c) + " is " + (e.happy > 0f ? "happier" : "less happy"));
         Tenant t = p.partner();
-        if (t != null && e.spouse != 0f) t.mood = Pricing.clamp(t.mood + e.spouse, -30f, 30f);
-        if (e.condition != 0f && !p.condemned) p.condition = Pricing.clamp(p.condition + e.condition, 0f, 1f);
-        if (e.trait != null) add(c, e.trait);
+        if (t != null && e.spouse != 0f) {
+            float mood0 = t.mood;
+            t.mood = Pricing.clamp(t.mood + e.spouse, -30f, 30f);
+            Effects.number(fx, "Your " + Family.noun(t) + "'s happiness", t.mood - mood0, "");
+        }
+        if (e.condition != 0f && !p.condemned) {
+            float condition0 = p.condition;
+            p.condition = Pricing.clamp(p.condition + e.condition, 0f, 1f);
+            Effects.number(fx, "Condition", (p.condition - condition0) * 100f, "%");
+        }
+        if (e.trait != null) {
+            boolean had = c.traits().contains(e.trait);
+            add(c, e.trait);
+            TenantTraits.Def d = TenantTraits.get(e.trait);
+            if (!had && d != null && c.traits().contains(e.trait)) {
+                Effects.add(fx, d.good, firstName(c) + "'s new trait: " + d.name);
+            }
+        }
         if (e.dies) {
             Family.kidDies(p, c);
             Notify.event(p, text, false, true);
             return;
         }
-        Notify.event(p, text, e.good, false);
+        Notify.event(p, text, e.good, false, null, null, fx);
     }
 
     // ---- Portraits (LLS-30) ----
