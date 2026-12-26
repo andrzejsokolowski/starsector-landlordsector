@@ -222,7 +222,7 @@ public final class Finders {
             if (!Portfolio.get().headhuntersUsed().contains(d.id)) Portfolio.get().headhuntersUsed().add(d.id);
             Feats.atLeast("headhunters", Portfolio.get().headhuntersUsed().size());
             String found = d.name() + " found " + d.tenants + (d.tenants == 1 ? " tenant" : " tenants");
-            Notify.news(found + ". They wait in your tenant pool on the Real estate tab.", found, true);
+            Notify.news(found + ". They wait in your tenant pool on the Landlordsector tab.", found, true);
         }
     }
 

@@ -7,7 +7,6 @@ import java.util.List;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.ui.Alignment;
-import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.util.Misc;
 
@@ -23,78 +22,44 @@ import landlordsector.TenantRules;
 import landlordsector.Tenants;
 import landlordsector.data.FinderDefs;
 import landlordsector.data.TenantTraits;
-import landlordsector.ui.PropertyView;
-import oddiszcommons.manage.ManagePage;
+import landlordsector.manage.LandlordPage.Tab;
 
-/** The "Real estate" tab of the OddiszCommons Manage screen: homes, the tenant pool and finders. */
-public class RealEstatePage implements ManagePage {
-
-    private enum Mode { HOMES, POOL, FINDERS }
+/** The Homes, Tenant pool and Headhunters pages of {@link LandlordPage}. */
+final class RealEstatePage {
 
     private enum Sub { DETAILS, TENANT, FURNITURE, UPGRADES, SERVICES, LOG }
 
     /** Kept while the game runs, so reopening the tab shows the same place. */
-    private Mode mode = Mode.HOMES;
     private Sub sub = Sub.DETAILS;
     private String selectedHome;
     private String selectedPool;
     private String selectedFinder;
 
-    /** 2.0.0: set by the Construction page, the home to show when this page opens. */
-    private static String showHome;
+    /** A button on another page picked this home: its details, scrolled into view in the list. */
+    private boolean reveal;
 
-    /** Opens this page on one home's details. False when the Manage screen could not switch to it right now. */
-    public static boolean open(String homeId) {
-        showHome = homeId;
-        boolean ok = false;
-        try {
-            ok = oddiszcommons.manage.Manage.openPage(landlordsector.Settings.MOD_ID);
-        } catch (Throwable ignored) {
-            // The Manage screen can't switch now; the queued tab below may still do it.
-        }
-        if (!ok) {
-            try {
-                oddiszcommons.manage.ManageBar.requestTabSelect(landlordsector.Settings.MOD_ID);
-            } catch (Throwable ignored) {
-                showHome = null;
-            }
-        }
-        return ok;
+    void select(String homeId) {
+        selectedHome = homeId;
+        sub = Sub.DETAILS;
+        reveal = true;
     }
 
-    @Override
-    public CustomPanelAPI createPanel(float width, float height) {
-        if (showHome != null) {
-            selectedHome = showHome;
-            mode = Mode.HOMES;
-            sub = Sub.DETAILS;
-            showHome = null;
-        }
-        Portfolio.get().news = false;
-        View view = new View(width, height);
-        CustomPanelAPI panel = Global.getSettings().createCustom(width, height, view);
-        view.attach(panel);
-        return panel;
+    LandlordPage.View view(LandlordPage host, Tab tab, float width, float height) {
+        return new View(host, tab, width, height);
     }
 
-    @Override
-    public boolean hasNews() {
-        return Global.getSector() != null && Portfolio.get().news;
-    }
-
-    final class View extends PropertyView {
+    final class View extends LandlordPage.View {
 
         private static final float LIST_W = 260f;
         private static final float ROW_H = 50f;
-        private static final float TOP = 96f;
 
         private int page;
         private String pendingSell;
         private String message = "";
         private Color messageColor = Misc.getTextColor();
 
-        View(float width, float height) {
-            super(width, height);
+        View(LandlordPage host, Tab tab, float width, float height) {
+            super(host, tab, width, height);
         }
 
         @Override
@@ -104,14 +69,10 @@ public class RealEstatePage implements ManagePage {
             float worth = 0f;
             for (Property pr : all) worth += pr.value();
 
-            title("Real estate", 10f, 8f, 300f);
-            float bx = width - 8f - 3 * 160f;
-            modeButton(Mode.HOMES, "Homes: " + all.size(), "H", bx);
-            modeButton(Mode.POOL, "Tenant pool: " + portfolio.tenantPool().size(), "P", bx + 160f);
-            modeButton(Mode.FINDERS, "Headhunters: " + Finders.hired().size(), "U", bx + 320f);
+            tabRow(message, messageColor);
             text(all.size() + (all.size() == 1 ? " property" : " properties") + " worth "
                     + Misc.getDGSCredits(worth) + ". Credits: " + Misc.getDGSCredits(Actions.credits()) + ".",
-                    10f, 38f, width - 20f);
+                    10f, LINE1, width - 20f);
             String family = (portfolio.lastKidPay > 0f ? ", your kids sent home " + Misc.getDGSCredits(portfolio.lastKidPay)
                     : "") + (portfolio.lastKidCost > 0f ? ", raising your kids " + Misc.getDGSCredits(portfolio.lastKidCost)
                     : "") + (portfolio.lastAlimony > 0f ? ", child support " + Misc.getDGSCredits(portfolio.lastAlimony) : "")
@@ -119,10 +80,9 @@ public class RealEstatePage implements ManagePage {
                     + Misc.getDGSCredits(portfolio.lastHomeShares) : "");
             text("Last month: rent " + Misc.getDGSCredits(portfolio.lastRent) + ", home sales on your colonies "
                     + Misc.getDGSCredits(portfolio.lastSales) + ", property tax "
-                    + Misc.getDGSCredits(portfolio.lastTax) + family + ".", Misc.getGrayColor(), 10f, 56f, width - 20f);
-            text(message, messageColor, 10f, 74f, width - 20f);
+                    + Misc.getDGSCredits(portfolio.lastTax) + family + ".", Misc.getGrayColor(), 10f, LINE2, width - 20f);
 
-            switch (mode) {
+            switch (tab) {
                 case POOL:
                     buildPool();
                     break;
@@ -134,29 +94,32 @@ public class RealEstatePage implements ManagePage {
             }
         }
 
-        private void modeButton(Mode m, String caption, String key, float x) {
-            Btn b = hotkeyButton("mode:" + m.name(), caption, key, x, 8f, 152f, 26f);
-            b.select(mode == m);
-        }
-
-        /** H, P, U switch Homes, Tenant pool, Headhunters; D, T, F, G, L the home's Details, Tenants, Furniture, Upgrades, Log. */
+        /** D, T, F, G, S, L the home's Details, Tenants, Furniture, Upgrades, Services, Log. */
         @Override
-        protected boolean onKey(int key) {
+        protected boolean pageKey(int key) {
+            if (tab != Tab.HOMES) return false;
             String a = null;
             switch (key) {
-                case org.lwjgl.input.Keyboard.KEY_H: a = "mode:HOMES"; break;
-                case org.lwjgl.input.Keyboard.KEY_P: a = "mode:POOL"; break;
-                case org.lwjgl.input.Keyboard.KEY_U: a = "mode:FINDERS"; break;
-                case org.lwjgl.input.Keyboard.KEY_D: if (mode == Mode.HOMES) a = "sub:DETAILS"; break;
-                case org.lwjgl.input.Keyboard.KEY_T: if (mode == Mode.HOMES) a = "sub:TENANT"; break;
-                case org.lwjgl.input.Keyboard.KEY_F: if (mode == Mode.HOMES) a = "sub:FURNITURE"; break;
-                case org.lwjgl.input.Keyboard.KEY_G: if (mode == Mode.HOMES) a = "sub:UPGRADES"; break;
-                case org.lwjgl.input.Keyboard.KEY_S: if (mode == Mode.HOMES) a = "sub:SERVICES"; break;
-                case org.lwjgl.input.Keyboard.KEY_L: if (mode == Mode.HOMES && !sideLog()) a = "sub:LOG"; break;
+                case org.lwjgl.input.Keyboard.KEY_D: a = "sub:DETAILS"; break;
+                case org.lwjgl.input.Keyboard.KEY_T: a = "sub:TENANT"; break;
+                case org.lwjgl.input.Keyboard.KEY_F: a = "sub:FURNITURE"; break;
+                case org.lwjgl.input.Keyboard.KEY_G: a = "sub:UPGRADES"; break;
+                case org.lwjgl.input.Keyboard.KEY_S: a = "sub:SERVICES"; break;
+                case org.lwjgl.input.Keyboard.KEY_L: if (!sideLog()) a = "sub:LOG"; break;
                 default: break;
             }
             if (a == null) return false;
             onAction(a);
+            return true;
+        }
+
+        /** Escape first takes back a sale waiting for its second click. */
+        @Override
+        protected boolean onEscape() {
+            if (pendingSell == null) return super.onEscape();
+            pendingSell = null;
+            message = "";
+            rebuild();
             return true;
         }
 
@@ -209,26 +172,19 @@ public class RealEstatePage implements ManagePage {
                 notice("No homes yet", "Property agents sell them: look for one in a market's comm directory.");
                 return;
             }
+            // 2.14.0 (the author: homes for sale should "not show up ... like normal houses - Make a divider"): yours
+            // first, the ones up for sale on your colonies under their own heading.
+            List<Property> yours = new ArrayList<>(), sale = new ArrayList<>();
+            for (Property pr : all) (pr.forSale ? sale : yours).add(pr);
             Property chosen = findHome(selectedHome);
-            if (chosen == null) chosen = all.get(0);
+            if (chosen == null) chosen = yours.isEmpty() ? sale.get(0) : yours.get(0);
             selectedHome = chosen.id;
 
-            int[] range = pageRange(all.size());
-            for (int i = range[0]; i < range[1]; i++) {
-                Property pr = all.get(i);
-                float y = rowY(i, range[0]);
-                area("home:" + pr.id, 8f, y, LIST_W, ROW_H, pr == chosen);
-                // 2.6.0 (the author: "Steadfast Bungalow on" in white, the colony in its faction's color, the status
-                // white again): replaces the 0.3.8 grey and orange names.
-                com.fs.starfarer.api.ui.LabelAPI hn = text(pr.displayName(), Misc.getTextColor(), 18f, y + 5f,
-                        LIST_W - 20f);
-                com.fs.starfarer.api.campaign.econ.MarketAPI hm = pr.market();
-                if (hm != null && hm.getFaction() != null) {
-                    hn.setHighlight(hm.getName());
-                    hn.setHighlightColors(hm.getFaction().getBaseUIColor());
-                }
-                text(homeStatus(pr), homeStatusColor(pr), 18f, y + 25f, LIST_W - 20f);
-            }
+            List<Block> rows = new ArrayList<>();
+            float at = homeGroup(rows, "Your homes", yours, chosen, 0f);
+            homeGroup(rows, "Homes on your colonies", sale, chosen, at);
+            reveal = false;
+            scrollColumn("homes", rows, 8f, LIST_W, TOP, height - 8f);
 
             float rx = rightX();
             boolean sideLog = sideLog();
@@ -275,6 +231,37 @@ public class RealEstatePage implements ManagePage {
                 heading("Events", lx, TOP, width - 8f - lx);
                 homeLog(chosen, lx, TOP + 34f, width - 8f - lx);
             }
+        }
+
+        /** A heading and its homes for the list on the left. Returns the height so far. */
+        private float homeGroup(List<Block> rows, String title, List<Property> homes, Property chosen, float at) {
+            if (homes.isEmpty()) return at;
+            rows.add(new Block(22f, 6f, y -> heading(title, 8f, y, LIST_W)));
+            at += 28f;
+            for (int i = 0; i < homes.size(); i++) {
+                Property pr = homes.get(i);
+                float gap = i == homes.size() - 1 ? 12f : 4f;
+                rows.add(new Block(ROW_H, gap, y -> homeRow(pr, y, pr == chosen)));
+                if (reveal && pr == chosen) {
+                    resetScroll("homes");
+                    startScroll("homes", at - (height - TOP) / 2f);
+                }
+                at += ROW_H + gap;
+            }
+            return at;
+        }
+
+        private void homeRow(Property pr, float y, boolean chosen) {
+            area("home:" + pr.id, 8f, y, LIST_W, ROW_H, chosen);
+            // 2.6.0 (the author: "Steadfast Bungalow on" in white, the colony in its faction's color, the status white
+            // again): replaces the 0.3.8 grey and orange names.
+            com.fs.starfarer.api.ui.LabelAPI hn = text(pr.displayName(), Misc.getTextColor(), 18f, y + 5f, LIST_W - 20f);
+            MarketAPI hm = pr.market();
+            if (hm != null && hm.getFaction() != null) {
+                hn.setHighlight(hm.getName());
+                hn.setHighlightColors(hm.getFaction().getBaseUIColor());
+            }
+            text(homeStatus(pr), homeStatusColor(pr), 18f, y + 25f, LIST_W - 20f);
         }
 
         private String homeStatus(Property pr) {
@@ -487,7 +474,7 @@ public class RealEstatePage implements ManagePage {
             float cw = contentWidth(rightW());
             if (p.playerHome) {
                 // 1.16.0 (LLS-46): the family has its own page next to this one.
-                text("Your family is on the Family page of the Manage screen.", Misc.getGrayColor(), rx, y0 + 5f, cw);
+                text("Your family is on the Family page.", Misc.getGrayColor(), rx, y0 + 5f, cw);
                 button("familypage:" + p.id, "Go to Family page", rx, y0 + 34f, 200f, 28f, true);
                 return;
             }
@@ -1100,16 +1087,12 @@ public class RealEstatePage implements ManagePage {
 
         @Override
         protected void onAction(Object action) {
+            if (tabClicked(action)) return;
             String a = String.valueOf(action);
             String[] parts = a.split(":");
             String verb = parts[0];
             String keepPending = null;
             switch (verb) {
-                case "mode":
-                    mode = Mode.valueOf(parts[1]);
-                    page = 0;
-                    message = "";
-                    break;
                 case "sub":
                     sub = Sub.valueOf(parts[1]);
                     message = "";
@@ -1125,9 +1108,7 @@ public class RealEstatePage implements ManagePage {
                     message = "";
                     break;
                 case "familypage":
-                    if (!FamilyPage.open(parts[1])) {
-                        note("If the Family page didn't open, its tab is at the top of the Manage screen.");
-                    }
+                    host.showFamily(parts[1]);
                     break;
                 case "pool":
                     selectedPool = parts[1];

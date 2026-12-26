@@ -1,3 +1,9 @@
+Version 2.14.0 (2026-12-26)
+- Real estate, Construction and Family are one tab on the Manage screen now, Landlordsector, with a row of pages at the top as in From Zero: Homes, Family, Tenant pool, Headhunters, Build, Areas, Queue, Companies and For sale. Each page has a key, shown when you hover its button
+- New Queue page: everything being built, by company, with its progress, the days left and a Cancel button. The Build and Areas pages also show what is being built, under your colonies. Before, you only saw it on the Companies page
+- The list of homes is split into Your homes and Homes on your colonies, the ones you built to sell
+- Headhunters and the tenant pool have their own pages
+
 Version 2.13.0 (2026-12-25)
 - Bad events are red in a home's event log, the whole line. Many of them had no color at all before, and neither did the fleet log and intel messages about them
 - Every event now says what it did, under its line in the log and in its message: happiness, condition, decor, reputation, rent, wealth and traits. For example "Happiness +6, Condition -3%, Hegemony reputation -0.5" for a party that got out of hand

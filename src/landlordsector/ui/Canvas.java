@@ -63,8 +63,8 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         return Misc.getBasePlayerColor();
     }
 
-    /** What a button is: an action, a tab in a row of tabs, or a clickable area with labels on it. */
-    protected enum Kind { ACTION, TAB, AREA }
+    /** What a button is: an action, a tab in a row of tabs, a page button, or a clickable area with labels on it. */
+    protected enum Kind { ACTION, TAB, PAGE, AREA }
 
     /**
      * A button. Laid out during build and made into the game's own button after it: tabs are cut-corner tab buttons,
@@ -300,6 +300,25 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         scrolls.remove(key);
     }
 
+    /** 2.14.0: where a column starts when this page is first built, if it was not scrolled before. */
+    protected void startScroll(String key, float offset) {
+        scrolls.putIfAbsent(key, Math.max(0f, offset));
+    }
+
+    /** 2.14.0: how far each column is scrolled now, to carry over to another page of the same screen. */
+    public Map<String, Float> scrollPositions() {
+        for (Sink c : columns) {
+            ScrollPanelAPI sp = c.viewport != null ? c.viewport.getExternalScroller() : null;
+            if (sp != null && c.key != null) scrolls.put(c.key, sp.getYOffset());
+        }
+        return scrolls;
+    }
+
+    /** 2.14.0: takes over kept positions, before {@link #attach}. */
+    public void restoreScrolls(Map<String, Float> kept) {
+        scrolls.putAll(kept);
+    }
+
     protected abstract void build();
 
     protected abstract void onAction(Object action);
@@ -319,6 +338,10 @@ public abstract class Canvas implements CustomUIPanelPlugin {
                 if (b.kind == Kind.TAB) {
                     // As the Manage screen's own tab row (OddiszCommons): cut at the top, the player's colours.
                     api = ui.addButton(b.caption, b.action, bright, dark, Alignment.MID, CutStyle.TOP, b.w, b.h, 0f);
+                } else if (b.kind == Kind.PAGE) {
+                    // An area checkbox paints black under itself, so the page buttons are the game's cut buttons.
+                    api = ui.addButton("", b.action, bright, b.selected ? mix(dark, base) : dark, Alignment.MID,
+                            CutStyle.TOP, b.w, b.h, 0f);
                 } else if (b.kind == Kind.AREA) {
                     // See-through fills: pictures drawn under a clickable card (the Areas tab) stay visible.
                     api = ui.addAreaCheckbox("", b.action, base, alpha(dark, 70), alpha(bright, 60), b.w, b.h, 0f);
@@ -329,7 +352,7 @@ public abstract class Canvas implements CustomUIPanelPlugin {
                 }
                 api.getPosition().inTL(b.x, b.y);
                 api.setEnabled(b.enabled);
-                if (b.selected) {
+                if (b.selected && b.kind != Kind.PAGE) {
                     api.setChecked(true);
                     if (b.kind == Kind.TAB) api.highlight();
                 }
@@ -688,6 +711,18 @@ public abstract class Canvas implements CustomUIPanelPlugin {
         b.selected = selected;
         sink.buttons.add(b);
         return b;
+    }
+
+    /** 2.14.0: a page button in From Zero's look: filled with the player's dark colour, lit while its page is open. */
+    protected void pageTab(Object action, String caption, float x, float y, float w, float h, boolean on) {
+        Btn b = new Btn(action, "", Kind.PAGE, x - sink.ox, y - sink.oy, w, h);
+        b.selected = on;
+        sink.buttons.add(b);
+        label(caption, Misc.getBrightPlayerColor(), x, y, w, h, Alignment.MID, Fonts.DEFAULT_SMALL);
+    }
+
+    private static Color mix(Color a, Color b) {
+        return new Color((a.getRed() + b.getRed()) / 2, (a.getGreen() + b.getGreen()) / 2, (a.getBlue() + b.getBlue()) / 2);
     }
 
     protected void box(float x, float y, float w, float h) {

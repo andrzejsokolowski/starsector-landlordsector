@@ -7,7 +7,6 @@ import java.util.List;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.characters.PersonAPI;
 import com.fs.starfarer.api.ui.Alignment;
-import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.util.Misc;
 
@@ -18,56 +17,25 @@ import landlordsector.Portfolio;
 import landlordsector.Property;
 import landlordsector.PropertyStats;
 import landlordsector.Tenant;
-import landlordsector.ui.PropertyView;
-import oddiszcommons.manage.Manage;
-import oddiszcommons.manage.ManagePage;
 
 /**
- * 1.16.0 (LLS-46, from Landlordsector Renewed): the Family page of the Manage screen, next to Real estate. Homes with
+ * 1.16.0 (LLS-46, from Landlordsector Renewed): the Family page of {@link LandlordPage}. Homes with
  * family on the left, the chosen home's partner, proposals and kids in the middle (scrolling a block at a time), its
- * events on the right. The Real estate page's Family tab sends you here.
+ * events on the right. A home's Family tab sends you here.
  */
-public class FamilyPage implements ManagePage {
-
-    public static final String PAGE_ID = "landlordsector_family";
-
-    /** Set by "Go to Family page": the home to show when the page opens. */
-    private static String showHome;
+public final class FamilyPage {
 
     private String selectedHome;
     private String message = "";
     private Color messageColor = Misc.getTextColor();
 
-    /** Opens the Family page on this home. False when the Manage screen could not open it right now. */
-    public static boolean open(String homeId) {
-        showHome = homeId;
-        boolean ok = false;
-        try {
-            ok = Manage.openPage(PAGE_ID);
-        } catch (Throwable ignored) {
-            // The Manage screen can't switch now; the queued tab below may still do it.
-        }
-        if (!ok) {
-            try {
-                oddiszcommons.manage.ManageBar.requestTabSelect(PAGE_ID);
-            } catch (Throwable ignored) {
-                showHome = null;
-            }
-        }
-        return ok;
+    void select(String homeId) {
+        selectedHome = homeId;
     }
 
-    @Override
-    public CustomPanelAPI createPanel(float width, float height) {
-        if (showHome != null) {
-            selectedHome = showHome;
-            showHome = null;
-        }
+    LandlordPage.View view(LandlordPage host, float width, float height) {
         message = "";
-        View view = new View(width, height);
-        CustomPanelAPI panel = Global.getSettings().createCustom(width, height, view);
-        view.attach(panel);
-        return panel;
+        return new View(host, width, height);
     }
 
     /** Homes you live in, and homes where a partner or kids of yours live. */
@@ -85,34 +53,32 @@ public class FamilyPage implements ManagePage {
         return null;
     }
 
-    final class View extends PropertyView {
+    final class View extends LandlordPage.View {
 
         private static final float LIST_W = 260f;
         private static final float ROW_H = 50f;
-        private static final float TOP = 96f;
         private static final float BLOCKS_TOP = 130f;
 
         private float midX, midW;
 
-        View(float width, float height) {
-            super(width, height);
+        View(LandlordPage host, float width, float height) {
+            super(host, LandlordPage.Tab.FAMILY, width, height);
         }
 
         @Override
         protected void build() {
             List<Property> homes = familyHomes();
-            title("Family", 10f, 8f, 300f);
-            text(summary(homes), 10f, 38f, width - 20f);
+            tabRow(message, messageColor);
+            text(summary(homes), 10f, LINE1, width - 20f);
             int away = Portfolio.get().exKids().size();
             if (away > 0) {
                 text(away + (away == 1 ? " child lives" : " children live") + " with a former spouse. Child support: "
-                        + Misc.getDGSCredits(Family.supportOut()) + " a month.", Misc.getGrayColor(), 10f, 56f,
+                        + Misc.getDGSCredits(Family.supportOut()) + " a month.", Misc.getGrayColor(), 10f, LINE2,
                         width - 20f);
             }
-            text(message, messageColor, 10f, 74f, width - 20f);
             if (homes.isEmpty()) {
                 // 2.6.0: a centered notice, as on the other pages.
-                notice("No home of your own", "You don't live in any of your homes. Move into one on the Real estate page.");
+                notice("No home of your own", "You don't live in any of your homes. Move into one on the Homes page.");
                 return;
             }
             Property p = find(selectedHome);
@@ -414,6 +380,7 @@ public class FamilyPage implements ManagePage {
 
         @Override
         protected void onAction(Object action) {
+            if (tabClicked(action)) return;
             String[] parts = String.valueOf(action).split(":");
             Property p = parts.length > 1 ? find(parts[1]) : null;
             switch (parts[0]) {

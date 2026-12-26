@@ -101,7 +101,7 @@ Needs LunaLib and OddiszCommons.
 [li]Raids and bombardments damage your homes. Saturation bombardment, or a colony that dies, destroys them. A market that changes hands keeps them.[/li]
 [li]Sell any time for the value minus a 5% broker fee and the tariff.[/li]
 [li]On your own colonies, NPC buyers buy the homes you leave: sale money, property tax, a little growth and stability.[/li]
-[li]Everything is on the Real estate tab of the Manage (Y) button.[/li]
+[li]Everything is on the Landlordsector tab of the Manage (Y) button.[/li]
 [/list]
 
 [hr][center][size=12pt][b]Settings and compatibility[/b][/size][/center][hr]

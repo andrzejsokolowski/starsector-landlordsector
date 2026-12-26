@@ -182,8 +182,9 @@ Requires LunaLib and OddiszCommons.
 
 ## The Manage page
 
-Press the Manage (Y) button on the campaign bar and open the Real estate tab: your homes on the left, the
-chosen one large on the right with its stat sheet, rent setting, Repair and Sell.
+Press the Manage (Y) button on the campaign bar and open the Landlordsector tab. Its pages run along
+the top: Homes, Family, Tenant pool, Headhunters, Build, Areas, Queue, Companies and For sale. Homes lists yours on the
+left and the ones up for sale on your colonies under them, with the chosen one large on the right.
 
 ## Settings (LunaLib)
 

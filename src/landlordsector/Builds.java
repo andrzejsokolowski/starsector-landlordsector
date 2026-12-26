@@ -862,7 +862,7 @@ public final class Builds {
 
     /** What happens to a finished home, for the message. */
     private static String builtLine(Property p) {
-        if (!p.forSale) return "It is yours: rent it out or move in from the Real estate page.";
+        if (!p.forSale) return "It is yours: rent it out or move in from the Homes page.";
         if (BuildTable.price(p.salePrice).keep) {
             return "It waits for you, not for sale: keep it once you have room for another home.";
         }

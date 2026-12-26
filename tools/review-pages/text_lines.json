@@ -5674,6 +5674,132 @@
 			"line": "Nia's new trait: Book reader",
 			"version": "2.13.0",
 			"when": "Effect of a kid event."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_tabs",
+			"line": "Homes (2), Family (1), Tenant pool, Headhunters (3), Build, Areas, Queue (8), Companies (6), For sale (5)",
+			"version": "2.14.0",
+			"when": "The page buttons at the top of the Landlordsector tab on the Manage screen."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_key",
+			"line": "Homes. Key: H",
+			"version": "2.14.0",
+			"when": "Tooltip of a page button, with its key."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_yours",
+			"line": "Your homes",
+			"version": "2.14.0",
+			"when": "Divider in the list on the Homes page: homes you live in, rent out or keep."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_colonies",
+			"line": "Homes on your colonies",
+			"version": "2.14.0",
+			"when": "Divider in the list on the Homes page: homes you built that are for sale."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_built",
+			"line": "Being built",
+			"version": "2.14.0",
+			"when": "Heading under your colonies on the Build and Areas pages, above the orders that finish next."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_all",
+			"line": "All 8 orders",
+			"version": "2.14.0",
+			"when": "Button under Being built when there are more orders than fit. Opens the Queue page."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_empty",
+			"line": "Nothing is being built. Order homes on the Build page and parks, schools and more on the Areas page.",
+			"version": "2.14.0",
+			"when": "The Queue page with no orders."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_waiting",
+			"line": "Waiting",
+			"version": "2.14.0",
+			"when": "An order on the Queue page before its work starts."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_work",
+			"line": "12 of 45 days of work",
+			"version": "2.14.0",
+			"when": "An order on the Queue page while it is being built."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_cancel1",
+			"line": "Nothing is built yet: you get the full price back.",
+			"version": "2.14.0",
+			"when": "Tooltip of Cancel on the Queue page, before the work starts."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_cancel2",
+			"line": "The work has started: you get half the price back.",
+			"version": "2.14.0",
+			"when": "Tooltip of Cancel on the Queue page, once the work has started."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_details",
+			"line": "Opens the home on the Homes page: its upgrades, furniture and repairs.",
+			"version": "2.14.0",
+			"when": "Tooltip of Details on the For sale page."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_nohome",
+			"line": "You don't live in any of your homes. Move into one on the Homes page.",
+			"version": "2.14.0",
+			"when": "The Family page when you live nowhere."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_famlink",
+			"line": "Your family is on the Family page.",
+			"version": "2.14.0",
+			"when": "Tenants of your own home, on the Homes page."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_builder",
+			"line": "Selene Achterberg works for you now. Pick them for a home or an area upgrade on the Landlordsector tab of the Manage screen.",
+			"version": "2.14.0",
+			"when": "After you hire a building company."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_finder",
+			"line": "Ilse Varga works for you now. Send them on searches from the Landlordsector tab of the Manage screen.",
+			"version": "2.14.0",
+			"when": "After you hire a headhunter."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_pool",
+			"line": "They wait in your tenant pool on the Landlordsector tab.",
+			"version": "2.14.0",
+			"when": "End of the message when a headhunter comes back with tenants."
+		},
+		{
+			"area": "One tab, new pages (2.14.0)",
+			"id": "c2140_place",
+			"line": "Place it from the Landlordsector tab of the Manage screen.",
+			"version": "2.14.0",
+			"when": "Last line of every furniture item's description."
 		}
 	]
 }

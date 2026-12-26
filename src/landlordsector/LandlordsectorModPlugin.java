@@ -13,7 +13,7 @@ import landlordsector.data.FinderDefs;
 import landlordsector.data.HouseTraits;
 import landlordsector.data.TenantEvents;
 import landlordsector.data.TenantTraits;
-import landlordsector.manage.RealEstatePage;
+import landlordsector.manage.LandlordPage;
 import oddiszcommons.manage.Manage;
 
 public class LandlordsectorModPlugin extends BaseModPlugin {
@@ -64,13 +64,8 @@ public class LandlordsectorModPlugin extends BaseModPlugin {
         Art.loadFurnitureIcons();
         // 2.9.0: the furniture storage is OddiszCommons's shared one; item tooltips say what a piece does in a home.
         HomeFurniture.register();
-        Manage.addPage(Settings.MOD_ID, "Real estate", new Color(200, 170, 80), new RealEstatePage());
-        // 1.16.0 (LLS-46, from Landlordsector Renewed): the family has its own page next to Real estate.
-        Manage.addPage(landlordsector.manage.FamilyPage.PAGE_ID, "Family", new Color(200, 170, 80),
-                new landlordsector.manage.FamilyPage());
-        // 2.0.0 (the author: "a dedicated screen under manage that lets you pick a planet to build on").
-        Manage.addPage(landlordsector.manage.ConstructionPage.PAGE_ID, "Construction", new Color(200, 170, 80),
-                new landlordsector.manage.ConstructionPage());
+        // 2.14.0 (the author): one tab, with Homes, Family, Build and the rest as pages on top, as in From Zero.
+        Manage.addPage(Settings.MOD_ID, LandlordPage.TAB_NAME, new Color(200, 170, 80), new LandlordPage());
     }
 
     @Override

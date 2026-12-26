@@ -7,7 +7,6 @@ import java.util.List;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.ui.Alignment;
-import com.fs.starfarer.api.ui.CustomPanelAPI;
 import com.fs.starfarer.api.ui.Fonts;
 import com.fs.starfarer.api.util.Misc;
 
@@ -28,24 +27,18 @@ import landlordsector.data.BuildTable;
 import landlordsector.data.BuilderDefs;
 import landlordsector.data.Environment;
 import landlordsector.data.Upgrades;
-import landlordsector.ui.PropertyView;
+import landlordsector.manage.LandlordPage.Tab;
 import landlordsector.ui.Tips;
-import oddiszcommons.manage.ManagePage;
 
 /**
  * 2.0.0 (the author: "a dedicated screen under manage that lets you pick a planet to build on thats your colony"): the
- * Construction page of the Manage screen. Build: your colonies on the left, the home you plan in the middle (builder,
+ * construction pages of {@link LandlordPage}. Build: your colonies on the left, the home you plan in the middle (builder,
  * size, the building it goes next to, finish, price, upgrades, furniture) and its sheet on the right with what it
- * costs and how much the colony's families want it. Companies (2.7.0, was Crews): what each company works on and the
- * building companies. For sale: every home of yours waiting for a family, with its price.
+ * costs and how much the colony's families want it. Queue (2.14.0): everything being built. Companies (2.7.0, was
+ * Crews): the building companies. For sale: every home of yours waiting for a family, with its price.
  */
-public class ConstructionPage implements ManagePage {
+final class ConstructionPage {
 
-    public static final String PAGE_ID = "landlordsector_construction";
-
-    private enum Mode { BUILD, AREAS, CREWS, SALE }
-
-    private Mode mode = Mode.BUILD;
     private String selectedColony;
     /** 2.3.0 Areas tab: the building and the area upgrade picked to order. */
     private String areaPlace, areaPick;
@@ -56,13 +49,9 @@ public class ConstructionPage implements ManagePage {
     private String message = "";
     private Color messageColor = Misc.getTextColor();
 
-    @Override
-    public CustomPanelAPI createPanel(float width, float height) {
+    LandlordPage.View view(LandlordPage host, Tab tab, float width, float height) {
         message = "";
-        View view = new View(width, height);
-        CustomPanelAPI panel = Global.getSettings().createCustom(width, height, view);
-        view.attach(panel);
-        return panel;
+        return new View(host, tab, width, height);
     }
 
     /** A fresh plan for this colony: the size its families want most (that it allows), next to nothing. */
@@ -82,11 +71,10 @@ public class ConstructionPage implements ManagePage {
         planColony = m.getId();
     }
 
-    final class View extends PropertyView {
+    final class View extends LandlordPage.View {
 
         private static final float LIST_W = 240f;
         private static final float ROW_H = 50f;
-        private static final float TOP = 96f;
         private static final float PLAN_W = 470f;
         /**
          * 2.8.0: the plan column's width on this screen: PLAN_W, or less (down to 360) so the sheet beside it keeps
@@ -97,8 +85,8 @@ public class ConstructionPage implements ManagePage {
 
         private float scrollX0, scrollX1, scrollTop, scrollBottom;
 
-        View(float width, float height) {
-            super(width, height);
+        View(LandlordPage host, Tab tab, float width, float height) {
+            super(host, tab, width, height);
         }
 
         @Override
@@ -107,26 +95,23 @@ public class ConstructionPage implements ManagePage {
             List<MarketAPI> colonies = Builds.colonies();
             int forSale = 0;
             for (Property p : Portfolio.get().properties()) if (p.forSale) forSale++;
-            title("Construction", 10f, 8f, 300f);
-            float bx = width - 8f - 4 * 160f;
-            modeButton(Mode.BUILD, "Build", "B", bx);
-            modeButton(Mode.AREAS, "Areas", "A", bx + 160f);
+            tabRow(message, messageColor);
             int working = Builders.pool().size();
-            modeButton(Mode.CREWS, "Companies: " + working, "C", bx + 320f);
-            modeButton(Mode.SALE, "For sale: " + forSale, "S", bx + 480f);
             int building = c.orders().size();
             text("Companies working for you: " + working + ". " + building + (building == 1 ? " order" : " orders")
                     + " being built. Homes for sale: " + forSale + ". Credits: "
-                    + Misc.getDGSCredits(Actions.credits()) + ".", 10f, 38f, width - 20f);
+                    + Misc.getDGSCredits(Actions.credits()) + ".", 10f, LINE1, width - 20f);
             text("Last month: " + c.lastSold + (c.lastSold == 1 ? " home" : " homes") + " sold to families for "
                     + Misc.getDGSCredits(c.lastSales) + ", property tax " + Misc.getDGSCredits(Portfolio.get().lastTax)
-                    + ".", Misc.getGrayColor(), 10f, 56f, width - 20f);
-            text(message, messageColor, 10f, 74f, width - 20f);
-            switch (mode) {
+                    + ".", Misc.getGrayColor(), 10f, LINE2, width - 20f);
+            switch (tab) {
                 case AREAS:
                     buildAreas(colonies);
                     break;
-                case CREWS:
+                case QUEUE:
+                    buildQueue();
+                    break;
+                case COMPANIES:
                     buildCompanies();
                     break;
                 case SALE:
@@ -137,27 +122,6 @@ public class ConstructionPage implements ManagePage {
             }
         }
 
-        private void modeButton(Mode m, String caption, String key, float x) {
-            Btn b = hotkeyButton("mode:" + m.name(), caption, key, x, 8f, 152f, 26f);
-            b.select(mode == m);
-        }
-
-        /** B, A, C and S switch Build, Areas, Companies and For sale. */
-        @Override
-        protected boolean onKey(int key) {
-            String a = null;
-            switch (key) {
-                case org.lwjgl.input.Keyboard.KEY_B: a = "mode:BUILD"; break;
-                case org.lwjgl.input.Keyboard.KEY_A: a = "mode:AREAS"; break;
-                case org.lwjgl.input.Keyboard.KEY_C: a = "mode:CREWS"; break;
-                case org.lwjgl.input.Keyboard.KEY_S: a = "mode:SALE"; break;
-                default: break;
-            }
-            if (a == null) return false;
-            onAction(a);
-            return true;
-        }
-
         // ---- Scrolling columns (2.8.0: the game's scroller, smooth, with its own scroll bar) ----
 
         private void layOut(List<Block> blocks, float x, float w, float top, float bottom) {
@@ -165,7 +129,7 @@ public class ConstructionPage implements ManagePage {
             scrollX1 = x + w;
             scrollTop = top;
             scrollBottom = bottom;
-            scrollColumn("construction:" + mode.name(), blocks, x, w, top, bottom);
+            scrollColumn("construction:" + tab.name(), blocks, x, w, top, bottom);
         }
 
         /**
@@ -216,7 +180,10 @@ public class ConstructionPage implements ManagePage {
         }
 
         private void colonyList(List<MarketAPI> colonies, MarketAPI chosen) {
-            int perPage = Math.max(1, (int) ((height - TOP - 44f) / (ROW_H + 4f)));
+            float bottom = queuePanel();
+            // The page arrows take room only when there is more than one page.
+            int perPage = Math.max(1, (int) ((bottom - TOP) / (ROW_H + 4f)));
+            if (colonies.size() > perPage) perPage = Math.max(1, (int) ((bottom - TOP - 36f) / (ROW_H + 4f)));
             int pages = Math.max(1, (colonies.size() + perPage - 1) / perPage);
             colonyPage = Math.max(0, Math.min(colonyPage, pages - 1));
             int first = colonyPage * perPage;
@@ -233,12 +200,130 @@ public class ConstructionPage implements ManagePage {
                         LIST_W - 20f);
             }
             if (pages > 1) {
-                float fy = height - 36f;
+                float fy = bottom - 32f;
                 button("cprev", "<", 8f, fy, 40f, 28f, colonyPage > 0);
                 label("Page " + (colonyPage + 1) + " of " + pages, Misc.getTextColor(), 52f, fy, LIST_W - 88f, 28f,
                         Alignment.MID, Fonts.DEFAULT_SMALL);
                 button("cnext", ">", 8f + LIST_W - 40f, fy, 40f, 28f, colonyPage < pages - 1);
             }
+        }
+
+        // ---- 2.14.0 The queue ----
+
+        /** Orders shown under the colonies on the Build and Areas pages. */
+        private static final int PANEL_ORDERS = 5;
+        private static final float PANEL_ROW = 46f;
+
+        /**
+         * 2.14.0 (the author: "I want the construction queue to be visible better, right now it's only visible under
+         * Companies"): what is being built, soonest first, under the colony list. A click opens the Queue page. Returns
+         * where the panel starts.
+         */
+        private float queuePanel() {
+            List<Order> orders = soonest(Portfolio.get().construction().orders());
+            int shown = Math.min(PANEL_ORDERS, orders.size());
+            boolean more = orders.size() > shown;
+            float h = 30f + (shown == 0 ? 22f : shown * (PANEL_ROW + 4f)) + (more ? 32f : 0f);
+            float y = height - 8f - h;
+            heading("Being built", 8f, y, LIST_W);
+            float yy = y + 28f;
+            if (shown == 0) text("Nothing.", Misc.getGrayColor(), 18f, yy, LIST_W - 20f);
+            for (int i = 0; i < shown; i++) {
+                Order o = orders.get(i);
+                area("queue:" + i, 8f, yy, LIST_W, PANEL_ROW, false);
+                text(o.label(), Misc.getTextColor(), 18f, yy + 3f, LIST_W - 100f);
+                label(days(o), Misc.getHighlightColor(), 8f + LIST_W - 90f, yy + 3f, 80f, 18f, Alignment.RMID,
+                        Fonts.DEFAULT_SMALL);
+                text(place(o), Misc.getGrayColor(), 18f, yy + 20f, LIST_W - 20f);
+                bar(18f, yy + 39f, LIST_W - 20f, 4f, share(o), Misc.getBasePlayerColor());
+                tip(8f, yy, LIST_W, PANEL_ROW, o.label() + " on " + place(o), builderName(o) + ". " + progress(o) + ".");
+                yy += PANEL_ROW + 4f;
+            }
+            if (more) button("queue:all", "All " + orders.size() + " orders", 8f, yy, LIST_W, 26f, true);
+            return y - 8f;
+        }
+
+        /** The Queue page: every order under the company that builds it, with its progress and Cancel. */
+        private void buildQueue() {
+            Construction c = Portfolio.get().construction();
+            if (c.orders().isEmpty()) {
+                notice("Nothing is being built", "Order homes on the Build page and parks, schools and more on the"
+                        + " Areas page.");
+                return;
+            }
+            float x = 10f, w = Math.min(width - 30f, 1200f);
+            List<Block> out = new ArrayList<>();
+            for (List<Order> q : c.queues()) {
+                Order first = q.get(0);
+                BuilderDefs.Def d = BuilderDefs.get(Construction.company(first.companyId));
+                BuilderDefs.Def who = d != null ? d : BuilderDefs.local();
+                // The local builders have a queue on each colony.
+                String name = who.name + (BuilderDefs.LOCAL.equals(who.id) ? " on " + place(first) : "");
+                out.add(new Block(BH + 4f, 4f, y -> {
+                    label(name, Builders.color(who), x, y, 560f, BH, Alignment.LMID, Fonts.INSIGNIA_LARGE);
+                    text(freeLine(q), Misc.getGrayColor(), x + 570f, y + 4f, w - 570f);
+                    tip(x, y, 560f, BH, who.name, who.perk + " " + Builds.loyaltyLine(who.id));
+                }));
+                for (int i = 0; i < q.size(); i++) {
+                    Order o = q.get(i);
+                    out.add(new Block(ORDER_H, i == q.size() - 1 ? 16f : 4f, y -> orderRow(o, x, y, w)));
+                }
+            }
+            layOut(out, x, w, TOP, height - 10f);
+        }
+
+        private static final float ORDER_H = 50f;
+
+        private void orderRow(Order o, float x, float y, float w) {
+            box(x, y, w, ORDER_H);
+            MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
+            float bx = x + w - 8f - 200f, px = bx - 20f - 320f;
+            // 2.3.0: an area upgrade says where it goes.
+            text(o.label() + (o.isArea() && m != null ? " " + Builds.placeName(m, o.neighbor) : ""),
+                    Misc.getTextColor(), x + 10f, y + 6f, px - x - 20f);
+            text(place(o), m != null && m.getFaction() != null ? m.getFaction().getBaseUIColor() : Misc.getGrayColor(),
+                    x + 10f, y + 26f, px - x - 20f);
+            text(progress(o), Misc.getTextColor(), px, y + 6f, 220f);
+            label(days(o), Misc.getHighlightColor(), px + 220f, y + 6f, 100f, 18f, Alignment.RMID, Fonts.DEFAULT_SMALL);
+            bar(px, y + 31f, 320f, 10f, share(o), Misc.getBasePlayerColor());
+            float back = o.started() ? o.cost * 0.5f : o.cost;
+            button("cancel:" + o.id, "Cancel: " + Misc.getDGSCredits(back) + " back", bx, y + 12f, 200f, BH, true);
+            tip(bx, y + 12f, 200f, BH, "Cancel", o.started() ? "The work has started: you get half the price back."
+                    : "Nothing is built yet: you get the full price back.", o.furniture().isEmpty() ? null
+                            : "Its furniture goes back into your storage.");
+        }
+
+        /** The orders, the one done first on top. */
+        private List<Order> soonest(List<Order> orders) {
+            java.util.Map<Order, Float> left = new java.util.IdentityHashMap<>();
+            for (Order o : orders) left.put(o, Builds.daysLeft(o));
+            List<Order> out = new ArrayList<>(orders);
+            out.sort((a, b) -> Float.compare(left.get(a), left.get(b)));
+            return out;
+        }
+
+        private String builderName(Order o) {
+            BuilderDefs.Def d = BuilderDefs.get(Construction.company(o.companyId));
+            return d != null ? d.name : "Local builders";
+        }
+
+        private String place(Order o) {
+            MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
+            return m != null ? m.getName() : o.marketName;
+        }
+
+        /** "12 days" until it is done, the orders before it included. */
+        private String days(Order o) {
+            int left = Math.max(1, Math.round(Builds.daysLeft(o)));
+            return left + (left == 1 ? " day" : " days");
+        }
+
+        private String progress(Order o) {
+            return o.started() ? Math.round(o.done) + " of " + Math.round(o.work) + " days of work" : "Waiting";
+        }
+
+        private float share(Order o) {
+            return o.work > 0f ? o.done / o.work : 0f;
         }
 
         /** "Eochu Bres, size 6: 17 families want a home here..." and the families looking, with the growth it gives. */
@@ -361,7 +446,7 @@ public class ConstructionPage implements ManagePage {
                 tip(px, y + 20f, 168f, BH, "Price", "What you ask families for the home, as a share of its value."
                         + " A lower price makes them buy sooner. Families who want a home a lot still buy it at a"
                         + " high price.", "Not for sale: no family buys it. When it is done it is yours to rent out or"
-                        + " live in, if your home limit allows. You can change the price any time on the For sale tab.");
+                        + " live in, if your home limit allows. You can change the price any time on the For sale page.");
             }));
             // Upgrades.
             List<Upgrades.Def> ups = Builds.upgradeChoices(m, t);
@@ -700,8 +785,8 @@ public class ConstructionPage implements ManagePage {
         // ---- 2.7.0 Companies ----
 
         /**
-         * The Companies tab (was Crews): every company working for you with what it is building (the local builders
-         * by colony), then every building company with where to hire it.
+         * The Companies page (was Crews): every company working for you and how busy it is, then every building company
+         * with where to hire it. 2.14.0: the orders themselves are on the Queue page.
          */
         private void buildCompanies() {
             Construction c = Portfolio.get().construction();
@@ -715,19 +800,8 @@ public class ConstructionPage implements ManagePage {
                 List<List<Order>> queues = new ArrayList<>();
                 for (List<Order> q : c.queues()) if (Construction.company(q.get(0).companyId).equals(d.id)) queues.add(q);
                 out.add(new Block(BH + 4f, 4f, y -> companyHeader(d, queues, x, y, w)));
-                if (queues.isEmpty()) {
-                    out.add(new Block(20f, 14f, y -> text("Idle. Pick them for a home on the Build tab.",
-                            Misc.getGrayColor(), x + 20f, y, w - 20f)));
-                }
-                for (int qi = 0; qi < queues.size(); qi++) {
-                    List<Order> q = queues.get(qi);
-                    for (int k = 0; k < q.size(); k++) {
-                        Order o = q.get(k);
-                        boolean lastOne = qi == queues.size() - 1 && k == q.size() - 1;
-                        out.add(new Block(BH, lastOne ? 14f : 4f, y -> orderRow(o, x + 20f, y, w - 20f)));
-                    }
-                }
             }
+            out.add(new Block(6f, 0f, y -> { }));
             out.add(new Block(26f, 4f, y -> heading("Building companies", x, y, w)));
             List<BuilderDefs.Def> all = new ArrayList<>();
             all.add(BuilderDefs.local());
@@ -748,22 +822,6 @@ public class ConstructionPage implements ManagePage {
             else busy = "Building on " + queues.size() + " colonies.";
             text(busy, Misc.getGrayColor(), x + 370f, y + 4f, w - 370f);
             tip(x, y, 360f, BH, d.name, d.perk + " " + Builds.loyaltyLine(d.id));
-        }
-
-        private void orderRow(Order o, float x, float y, float w) {
-            MarketAPI m = Global.getSector().getEconomy().getMarket(o.marketId);
-            // 2.3.0: an area upgrade says where it goes.
-            String where = o.label() + (o.isArea() && m != null ? " " + Builds.placeName(m, o.neighbor) : "") + " on "
-                    + (m != null ? m.getName() : o.marketName);
-            int left = Math.round(Builds.daysLeft(o));
-            String state = o.started() ? Math.round(o.done) + " of " + Math.round(o.work) + " days of work, done in about "
-                    + left + (left == 1 ? " day" : " days") : "waiting, done in about " + left + (left == 1 ? " day" : " days");
-            text(where + ": " + state + ".", Misc.getTextColor(), x, y + 4f, w - 250f);
-            float back = o.started() ? o.cost * 0.5f : o.cost;
-            button("cancel:" + o.id, "Cancel: " + Misc.getDGSCredits(back) + " back", x + w - 240f, y, 240f, BH, true);
-            tip(x + w - 240f, y, 240f, BH, "Cancel", o.started() ? "The work has started: you get half the price back."
-                    : "Nothing is built yet: you get the full price back.", o.furniture().isEmpty() ? null
-                            : "Its furniture goes back into your storage.");
         }
 
         private void companyRow(BuilderDefs.Def d, float x, float y, float w) {
@@ -798,7 +856,7 @@ public class ConstructionPage implements ManagePage {
             List<Block> out = new ArrayList<>();
             if (homes.isEmpty()) {
                 notice("Nothing for sale", "Homes you build go up for sale when they are done. You can also put an"
-                        + " empty home on your colony up for sale from the Real estate page.");
+                        + " empty home on your colony up for sale from the Homes page.");
                 return;
             }
             for (Property p : homes) out.add(new Block(56f, 4f, y -> saleRow(p, x, y, w)));
@@ -834,7 +892,7 @@ public class ConstructionPage implements ManagePage {
                     * 100f) + "% of the value. A lower price makes families buy sooner.");
             float bx = px + 160f;
             button("details:" + p.id, "Details", bx, y + 14f, 100f, BH, true);
-            tip(bx, y + 14f, 100f, BH, "Details", "Opens the home on the Real estate page: its upgrades, furniture and"
+            tip(bx, y + 14f, 100f, BH, "Details", "Opens the home on the Homes page: its upgrades, furniture and"
                     + " repairs.");
             String noKeep = Builds.cannotKeep(p);
             button("keep:" + p.id, "Keep it", bx + 108f, y + 14f, 100f, BH, noKeep == null);
@@ -846,17 +904,14 @@ public class ConstructionPage implements ManagePage {
 
         @Override
         protected void onAction(Object action) {
+            if (tabClicked(action)) return;
             String[] parts = String.valueOf(action).split(":");
             MarketAPI m = selectedColony != null ? Global.getSector().getEconomy().getMarket(selectedColony) : null;
             switch (parts[0]) {
-                case "mode":
-                    mode = Mode.valueOf(parts[1]);
-                    message = "";
-                    break;
                 case "colony":
                     selectedColony = parts[1];
-                    resetScroll("construction:" + Mode.BUILD.name());
-                    resetScroll("construction:" + Mode.AREAS.name());
+                    resetScroll("construction:" + Tab.BUILD.name());
+                    resetScroll("construction:" + Tab.AREAS.name());
                     areaPick = null;
                     areaPlace = null;
                     message = "";
@@ -954,10 +1009,11 @@ public class ConstructionPage implements ManagePage {
                     }
                     break;
                 }
+                case "queue":
+                    host.showQueue();
+                    break;
                 case "details":
-                    if (!RealEstatePage.open(parts[1])) {
-                        result("If the Real estate page didn't open, its tab is at the top of the Manage screen.", false);
-                    }
+                    host.showHome(parts[1]);
                     break;
                 default:
                     break;

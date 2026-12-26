@@ -28,7 +28,7 @@ public class LLS_HireFinder extends BaseCommandPlugin {
         }
         Global.getSoundPlayer().playUISound("ui_upgrade_industry", 1f, 1f);
         dialog.getTextPanel().addPara("You paid " + Misc.getDGSCredits(d.hire) + ". " + d.name()
-                + " works for you now. Send them on searches from the Manage screen.", Misc.getTextColor(),
+                + " works for you now. Send them on searches from the Landlordsector tab of the Manage screen.", Misc.getTextColor(),
                 Misc.getHighlightColor(), Misc.getDGSCredits(d.hire));
         return true;
     }

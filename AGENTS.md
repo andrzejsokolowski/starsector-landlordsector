@@ -509,3 +509,11 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   change, and passed to `Notify.event(..., effects)`. A log line may have a fifth tab part with them joined by "|". A new
   event field needs its effect there too. The game colors nothing when a highlight ends in a space: trim it.
   Furniture: `shopChance` 0.4 per piece of `shopStock`, `lootChance` 0.048, `Family.MINER_FIND_CHANCE` 0.1.
+- 2.14.0 (the author, 2026-12-26: "coalesce the 3 tabs (construction, rela estate, family) into one, just like from zero has"):
+  one Manage tab, `manage/LandlordPage` (page id Settings.MOD_ID): the page row (`Tab`, a letter key each), the open page and
+  the Escape trail are kept there. `RealEstatePage` (Homes, Tenant pool, Headhunters), `FamilyPage` and `ConstructionPage`
+  (Build, Areas, Queue, Companies, For sale) only have `view(host, tab, w, h)` and extend `LandlordPage.View`. Go from one
+  page to another with `host.showHome` / `showFamily` / `showQueue` or `pick`, never through the Manage bar. Page keys must
+  not clash with a page's own keys (`pageKey`: D, T, F, G, S on Homes). `Canvas.pageTab` draws the row in From Zero's look.
+  Homes list: "Your homes", then "Homes on your colonies" (`forSale`). `ConstructionPage` draws "Being built" under the
+  colonies on Build and Areas. The older notes above that name the Real estate, Construction or Family tab mean these pages.
