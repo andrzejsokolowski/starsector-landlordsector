@@ -49,7 +49,7 @@ public final class BuildTable {
 
     public static float buildShare = 0.5f, hazardCost = 0.75f, hazardFloor = 0.75f;
     public static float hostileRange = 10f, hostileCost = 0.05f, hostileMax = 0.5f, upgradeShare = 0.5f;
-    public static float speedMax = 0.6f, upgradeDays = 0.1f;
+    public static float speedMax = 0.6f, upgradeDays = 1f;
     public static int beyond = 3;
     public static float decorFull = 60f, level = -4f, condition = 30f, qualityLow = 0.35f, qualityHigh = 1.65f;
     public static float saleChance = 0.5f, salePower = 1.5f, arrivals = 0.1f;
@@ -144,11 +144,18 @@ public final class BuildTable {
 
     /**
      * 2.2.0 (the author: "each upgrade should extend the time to build", "better finishes should also take more
-     * time"): the size's days, plus upgradeDays of them for each upgrade, times the finish.
+     * time"): the size's days times the finish, plus upgradeDays for each upgrade (2.14.1: a flat day, it was 10%).
      */
     public static float work(String tierId, int upgrades, Option finish) {
         float f = finish != null ? finish.days : 1f;
-        return days(tierId) * (1f + upgradeDays * Math.max(0, upgrades)) * f;
+        return days(tierId) * f + upgradeDays * Math.max(0, upgrades);
+    }
+
+    /** "1 day", "3 days": the work this many upgrades add. */
+    public static String upgradeDaysText(int upgrades) {
+        float d = upgradeDays * upgrades;
+        String n = Math.abs(d - Math.round(d)) < 0.01f ? "" + Math.round(d) : "" + Math.round(d * 10f) / 10f;
+        return n + (n.equals("1") ? " day" : " days");
     }
 
     /** The speed a colony's buildings add (0.3 is 30% faster), from their ids and tags, at most speedMax. */

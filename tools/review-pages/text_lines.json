@@ -5800,6 +5800,20 @@
 			"line": "Place it from the Landlordsector tab of the Manage screen.",
 			"version": "2.14.0",
 			"when": "Last line of every furniture item's description."
+		},
+		{
+			"area": "Upgrade build time (2.14.1)",
+			"id": "c2141_up_title",
+			"line": "Upgrades: 50% of the price, +1 day each",
+			"version": "2.14.1",
+			"when": "Title over the upgrades on the Build page. It said \"+10% work each\"."
+		},
+		{
+			"area": "Upgrade build time (2.14.1)",
+			"id": "c2141_work_tip",
+			"line": "Small house: 60 days of work / Careful finish: x1.20 / 2 upgrades: +2 days / Each upgrade adds 1 day of work.",
+			"version": "2.14.1",
+			"when": "Tooltip on the Work row of the Build page. The upgrades said \"+20%\" and \"Each upgrade adds 10% to the work.\""
 		}
 	]
 }

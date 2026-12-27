@@ -399,23 +399,23 @@ public final class Builds {
         Tier t = TierTable.get(plan.tierId);
         String name = t != null ? t.name : plan.tierId;
         out.add(new String[] {name + ": " + Math.round(BuildTable.days(plan.tierId)) + " days of work", null});
-        int n = plan.upgrades.size();
-        if (n > 0) {
-            String more = "+" + Math.round(BuildTable.upgradeDays * n * 100f) + "%";
-            out.add(new String[] {n + (n == 1 ? " upgrade: " : " upgrades: ") + more, null, more, "-"});
-        }
         BuildTable.Option f = BuildTable.finish(plan.finish);
         if (Math.abs(f.days - 1f) > 0.005f) {
             String x = "x" + PropertyStats.two(f.days);
             out.add(new String[] {f.name + " finish: " + x, null, x, f.days > 1f ? "-" : "+"});
+        }
+        // 2.14.1: a flat day each, after the finish.
+        int n = plan.upgrades.size();
+        if (n > 0) {
+            String more = "+" + BuildTable.upgradeDaysText(n);
+            out.add(new String[] {n + (n == 1 ? " upgrade: " : " upgrades: ") + more, null, more, "-"});
         }
         float rules = RuleHooks.buildTimeMult();
         if (Math.abs(rules - 1f) > 0.005f) {
             String x = "x" + PropertyStats.two(rules);
             out.add(new String[] {"Rules: " + x, null, x, rules > 1f ? "-" : "+"});
         }
-        out.add(new String[] {"Each upgrade adds " + Math.round(BuildTable.upgradeDays * 100f) + "% to the work.",
-                null});
+        out.add(new String[] {"Each upgrade adds " + BuildTable.upgradeDaysText(1) + " of work.", null});
         return out;
     }
 

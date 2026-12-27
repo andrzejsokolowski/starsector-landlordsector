@@ -510,10 +510,13 @@ public final class RulesCheck {
                 "homes go up fastest by the megaport, slower in the crowded city center");
         expect(landlordsector.data.Environment.slotsOf(landlordsector.data.Environment.NOTHING, null) == 0.5f,
                 "the residential area has half the city center's slots");
-        // 2.2.0 build time: each upgrade adds 10% of the size's days, a better finish takes longer.
+        // 2.2.0 build time: each upgrade adds a day (2.14.1, it was 10%), a better finish takes longer.
         expect(BuildTable.work("small_house", 0, BuildTable.finish("basic")) == 60f
-                && Math.abs(BuildTable.work("small_house", 3, BuildTable.finish("basic")) - 78f) < 0.01f,
-                "a small house takes 60 days, 78 with three upgrades");
+                && Math.abs(BuildTable.work("small_house", 3, BuildTable.finish("basic")) - 63f) < 0.01f
+                && Math.abs(BuildTable.work("estate", 3, BuildTable.finish("fine")) - 273f) < 0.01f,
+                "three upgrades add 3 days: a small house 60 to 63, a Fine estate 270 to 273");
+        expect(BuildTable.upgradeDaysText(1).equals("1 day") && BuildTable.upgradeDaysText(3).equals("3 days"),
+                "upgrade days in words");
         expect(BuildTable.finish("careful").days > 1f && BuildTable.finish("fine").days > BuildTable.finish("careful").days,
                 "Careful and Fine finishes take longer");
         // Crews: one, then 150k, 400k, 1 million, 4 million.

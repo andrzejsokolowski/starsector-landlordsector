@@ -1,3 +1,6 @@
+Version 2.14.1 (2026-12-27)
+- Each upgrade ordered with a new home adds 1 day of work, whatever the home's size. Before, each one added 10% of the build time, up to 18 days on an estate and more with a better finish
+
 Version 2.14.0 (2026-12-26)
 - Real estate, Construction and Family are one tab on the Manage screen now, Landlordsector, with a row of pages at the top as in From Zero: Homes, Family, Tenant pool, Headhunters, Build, Areas, Queue, Companies and For sale. Each page has a key, shown when you hover its button
 - New Queue page: everything being built, by company, with its progress, the days left and a Cancel button. The Build and Areas pages also show what is being built, under your colonies. Before, you only saw it on the Companies page

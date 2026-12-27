@@ -30,8 +30,9 @@
 
 	# Days of work per home size, before the colony's industries and the builder's speed.
 	"days":{"shack":30, "studio":45, "small_house":60, "house":90, "villa":120, "estate":180},
-	# 2.2.0 (the author: "each upgrade should extend the time to build"): each upgrade adds this share of the size's days.
-	"upgradeDays":0.1,
+	# Each upgrade adds this many days of work, whatever the home's size or finish (2.14.1, the author: "days are the
+	# biggest blocker ... a day two at most, instead of 10%"; it was 10% of the size's days).
+	"upgradeDays":1,
 	# Colony buildings that speed up the work (the author: "refining, heavy industry, light industry and mining should
 	# all count somewhat"): each adds its share to the speed, up to speedMax. Ids first, then the industry tags.
 	# The building next door changes the speed too ("build" in environment.json).

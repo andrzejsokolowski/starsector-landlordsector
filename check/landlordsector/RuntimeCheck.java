@@ -1465,7 +1465,7 @@ public final class RuntimeCheck {
         slow.upgrades.add("new_wiring");
         slow.upgrades.add("soundproofing");
         slow.finish = "careful";
-        expect(Math.abs(Builds.work(slow) - 86.4f) < 0.01f, "two upgrades and a Careful finish: 60 x 1.2 x 1.2 = 86.4 days,"
+        expect(Math.abs(Builds.work(slow) - 74f) < 0.01f, "two upgrades and a Careful finish: 60 x 1.2 + 2 = 74 days,"
                 + " got " + Builds.work(slow));
         expect(Math.abs(Builds.speed(m, "local", "aotd_capital_complex") / Builds.speed(m, "local") - 0.9f) < 0.001f,
                 "next to the crowded capital homes go up 10% slower");

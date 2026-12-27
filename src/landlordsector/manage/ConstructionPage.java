@@ -453,7 +453,7 @@ final class ConstructionPage {
             out.add(new Block(20f + Math.max(20f, grid(ups.size())), 8f, y -> {
                 float px = scrollX0;
                 text("Upgrades: " + Math.round(BuildTable.upgradeShare * 100f) + "% of the price, +"
-                        + Math.round(BuildTable.upgradeDays * 100f) + "% work each", Misc.getGrayColor(), px, y, w);
+                        + BuildTable.upgradeDaysText(1) + " each", Misc.getGrayColor(), px, y, w);
                 if (ups.isEmpty()) text("None fit this size.", Misc.getGrayColor(), px, y + 20f, w);
                 for (int i = 0; i < ups.size(); i++) {
                     Upgrades.Def d = ups.get(i);
