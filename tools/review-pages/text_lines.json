@@ -3506,20 +3506,6 @@
 			"area": "Renewed picks: breakups and money"
 		},
 		{
-			"id": "r_msg_support",
-			"version": "1.16.0",
-			"line": "Child support you paid: 625 credits",
-			"when": "\"Real estate this month\" message (was \"Alimony:\").",
-			"area": "Renewed picks: breakups and money"
-		},
-		{
-			"id": "r_msg_share",
-			"version": "1.16.0",
-			"line": "A former spouse's share of a home: 210,000 credits",
-			"when": "\"Real estate this month\" message, the month a share was paid.",
-			"area": "Renewed picks: breakups and money"
-		},
-		{
 			"id": "r_month_line",
 			"version": "1.16.0",
 			"line": "Last month: rent 12,000 credits, ..., child support 625 credits, a former spouse's share of a home 210,000 credits.",

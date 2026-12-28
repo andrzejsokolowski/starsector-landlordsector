@@ -213,38 +213,11 @@ public class MonthlyTick implements EconomyTickListener, ColonyPlayerHostileActL
         portfolio.lastTax = npc[1];
         if (!news.isEmpty()) portfolio.news = true;
 
-        if (rentTotal > 0f || mortgageTotal > 0f || npc[0] > 0f || npc[1] > 0f || !news.isEmpty() || portfolio.lastKidPay > 0f
-                || portfolio.lastAlimony > 0f || portfolio.lastHomeShares > 0f) {
-            MessageIntel msg = new MessageIntel("Real estate this month", Misc.getBasePlayerColor());
-            if (rentTotal > 0f) {
-                msg.addLine("Rent: %s", Misc.getTextColor(), new String[] {Misc.getDGSCredits(rentTotal)},
-                        Misc.getHighlightColor());
-            }
-            if (mortgageTotal > 0f) {
-                msg.addLine("Mortgage payments: %s", Misc.getTextColor(),
-                        new String[] {Misc.getDGSCredits(mortgageTotal)}, Misc.getNegativeHighlightColor());
-            }
-            if (npc[0] > 0f) {
-                msg.addLine("Home sales on your colonies: %s", Misc.getTextColor(),
-                        new String[] {Misc.getDGSCredits(npc[0])}, Misc.getHighlightColor());
-            }
-            if (npc[1] > 0f) {
-                msg.addLine("Property tax: %s", Misc.getTextColor(), new String[] {Misc.getDGSCredits(npc[1])},
-                        Misc.getHighlightColor());
-            }
-            if (portfolio.lastKidPay > 0f) {
-                msg.addLine("Sent home by your kids: %s", Misc.getTextColor(),
-                        new String[] {Misc.getDGSCredits(portfolio.lastKidPay)}, Misc.getHighlightColor());
-            }
-            if (portfolio.lastAlimony > 0f) {
-                msg.addLine("Child support you paid: %s", Misc.getTextColor(),
-                        new String[] {Misc.getDGSCredits(portfolio.lastAlimony)}, Misc.getNegativeHighlightColor());
-            }
-            if (portfolio.lastHomeShares > 0f) {
-                msg.addLine("A former spouse's share of a home: %s", Misc.getTextColor(),
-                        new String[] {Misc.getDGSCredits(portfolio.lastHomeShares)}, Misc.getNegativeHighlightColor());
-            }
-            for (String line : news) msg.addLine(line);
+        // 2.14.2 (the author: the sums are already in the income report, "no need to duplicate it"): no monthly summary.
+        // Only what happened to a home (sold, condemned, taken by the bank...) is posted, when there is any.
+        if (!news.isEmpty()) {
+            MessageIntel msg = new MessageIntel(news.get(0), Misc.getTextColor());
+            for (String line : news.subList(1, news.size())) msg.addLine(line);
             msg.setIcon(Global.getSettings().getSpriteName("intel", "monthly_income_report"));
             Global.getSector().getCampaignUI().addMessage(msg);
         }

@@ -65,7 +65,8 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
 - `MonthlyTick` (transient listener, added every load) - on the last economy tick of the month: drift,
   rent (minus tariff, frozen while hostile, 1 percent tip), reputation (capped at 2 points per faction per
   month), wear and condemning, NPC buyers and property tax on player colonies, report nodes under
-  `landlordsector_real_estate`, one MessageIntel. It also damages homes on the player's own raids and
+  `landlordsector_real_estate`. No monthly summary message (2.14.2, the author: the income report has the sums); only
+  the `news` lines (sold, condemned, missed mortgage, repossessed...) are posted, as one MessageIntel. It also damages homes on the player's own raids and
   bombardments.
 - `HomeownerScript` (transient) - stability and growth on player colonies from NPC homes, through the
   OddiszCommons `Ledger` (released before every save).
