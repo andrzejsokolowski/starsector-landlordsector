@@ -5800,6 +5800,41 @@
 			"line": "Small house: 60 days of work / Careful finish: x1.20 / 2 upgrades: +2 days / Each upgrade adds 1 day of work.",
 			"version": "2.14.1",
 			"when": "Tooltip on the Work row of the Build page. The upgrades said \"+20%\" and \"Each upgrade adds 10% to the work.\""
+		},
+		{
+			"id": "r2150_button",
+			"version": "2.15.0",
+			"line": "Rename",
+			"when": "Button at the top right of a home's Details tab.",
+			"area": "Renaming homes"
+		},
+		{
+			"id": "r2150_tip",
+			"version": "2.15.0",
+			"line": "Give this home your own name.",
+			"when": "Tooltip of the Rename button.",
+			"area": "Renaming homes"
+		},
+		{
+			"id": "r2150_tip_renamed",
+			"version": "2.15.0",
+			"line": "First name: Leafy Cottage.",
+			"when": "Tooltip of the Rename button on a home you already renamed.",
+			"area": "Renaming homes"
+		},
+		{
+			"id": "r2150_hint",
+			"version": "2.15.0",
+			"line": "Type a name for this home. Enter saves it, Escape cancels. Leave it empty for its first name.",
+			"when": "Under the text box while you type the name.",
+			"area": "Renaming homes"
+		},
+		{
+			"id": "r2150_done",
+			"version": "2.15.0",
+			"line": "Leafy Cottage is now Smuggler den.",
+			"when": "Message at the top of the page after a rename.",
+			"area": "Renaming homes"
 		}
 	]
 }

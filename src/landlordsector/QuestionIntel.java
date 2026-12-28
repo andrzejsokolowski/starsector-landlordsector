@@ -41,6 +41,12 @@ public class QuestionIntel extends BaseIntelPlugin {
         setImportant(true);
     }
 
+    /** 2.15.0: the home's name now, or the one it had once it is gone. */
+    private String homeName() {
+        Property p = home();
+        return p != null ? p.displayName() : homeName;
+    }
+
     private Property home() {
         for (Property p : Portfolio.get().properties()) if (p.id.equals(homeId)) return p;
         return null;
@@ -73,9 +79,9 @@ public class QuestionIntel extends BaseIntelPlugin {
 
     @Override
     protected String getName() {
-        if (answered) return homeName + ": answered";
-        if (dropped) return homeName + ": no longer needs an answer";
-        return homeName + ": your answer is needed";
+        if (answered) return homeName() + ": answered";
+        if (dropped) return homeName() + ": no longer needs an answer";
+        return homeName() + ": your answer is needed";
     }
 
     @Override

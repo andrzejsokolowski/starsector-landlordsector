@@ -2400,6 +2400,16 @@ public final class RuntimeCheck {
         renter.setNickname("  ");
         expect("Olivia Denkel".equals(renter.name) && !renter.hasNickname(), "an empty nickname brings the name back");
 
+        // 2.15.0: your own name for a home.
+        String firstName = home.shortName();
+        home.rename(" Smuggler den ");
+        expect("Smuggler den".equals(home.name) && firstName.equals(home.firstName)
+                && home.displayName().startsWith("Smuggler den on "), "a renamed home shows its new name");
+        home.rename("Bunker");
+        expect("Bunker".equals(home.name) && firstName.equals(home.firstName), "a second rename keeps the first name");
+        home.rename("");
+        expect(firstName.equals(home.shortName()) && !home.renamed(), "an empty name brings the first name back");
+
         // LLS-5: the Romantic bedroom, your own home only, +25% a try.
         landlordsector.data.Upgrades.Def bed = landlordsector.data.Upgrades.get("romantic_bedroom");
         expect(bed != null && bed.homeOnly && bed.childChance > 0f, "the Romantic bedroom is in upgrades.json");

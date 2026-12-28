@@ -258,8 +258,9 @@ final class RealEstatePage {
             com.fs.starfarer.api.ui.LabelAPI hn = text(pr.displayName(), Misc.getTextColor(), 18f, y + 5f, LIST_W - 20f);
             MarketAPI hm = pr.market();
             if (hm != null && hm.getFaction() != null) {
-                hn.setHighlight(hm.getName());
-                hn.setHighlightColors(hm.getFaction().getBaseUIColor());
+                // 2.15.0: the name first, so a home you named after its colony doesn't take the colony's color.
+                hn.setHighlight(pr.shortName(), hm.getName());
+                hn.setHighlightColors(Misc.getTextColor(), hm.getFaction().getBaseUIColor());
             }
             text(homeStatus(pr), homeStatusColor(pr), 18f, y + 25f, LIST_W - 20f);
         }
@@ -296,11 +297,21 @@ final class RealEstatePage {
             PropertyStats st = chosen.stats();
             float rw = rightW();
             Sheet s = new Sheet();
-            s.title = chosen.name != null ? chosen.name : chosen.tier().name;
-            // Andrzej, 0.5.0: the place at the top, not under the picture.
-            text(chosen.tier().name + " on " + (m != null ? where(m) : chosen.marketName + " (gone)"),
-                    Misc.getGrayColor(), rx, y0, contentWidth(rw));
-            y0 += 22f;
+            s.title = chosen.shortName();
+            if (isTyping("rename:" + chosen.id)) {
+                nameBox("Type a name for this home. Enter saves it, Escape cancels. Leave it empty for its first name.",
+                        rx, y0, contentWidth(rw));
+                y0 += 60f;
+            } else {
+                // The author, 0.5.0: the place at the top, not under the picture.
+                float nw = 110f, nx = rx + contentWidth(rw) - nw;
+                text(chosen.tier().name + " on " + (m != null ? where(m) : chosen.marketName + " (gone)"),
+                        Misc.getGrayColor(), rx, y0 + 3f, contentWidth(rw) - nw - 10f);
+                button("rename:" + chosen.id, "Rename", nx, y0, nw, 24f, true);
+                tip(nx, y0, nw, 24f, "Rename", chosen.renamed() ? "First name: " + chosen.firstName + "."
+                        : "Give this home your own name.");
+                y0 += 30f;
+            }
             s.art = chosen.artPath;
             s.valueLine = Misc.getDGSCredits(chosen.value());
             s.valueLines = PropertyStats.valueLines(chosen.tier(), chosen.basePrice, st.grade, st.marketMult,
@@ -595,15 +606,26 @@ final class RealEstatePage {
         }
 
         private void nicknameBox(float x, float y, float w) {
+            nameBox("Type a nickname. Enter saves it, Escape cancels. Leave it empty for the real name.", x, y, w);
+        }
+
+        private void nameBox(String hint, float x, float y, float w) {
             box(x, y, Math.min(w, 420f), 28f);
             text(typedText() + "_", Misc.getHighlightColor(), x + 8f, y + 5f, Math.min(w, 420f) - 16f);
-            text("Type a nickname. Enter saves it, Escape cancels. Leave it empty for the real name.",
-                    Misc.getGrayColor(), x, y + 34f, w);
+            text(hint, Misc.getGrayColor(), x, y + 34f, w);
         }
 
         @Override
         protected void onTyped(Object key, String text) {
             String k = String.valueOf(key);
+            if (k.startsWith("rename:")) {
+                Property home = findHome(k.substring(7));
+                if (home == null) return;
+                String was = home.shortName();
+                home.rename(text);
+                if (!was.equals(home.shortName())) good(was + " is now " + home.shortName() + ".");
+                return;
+            }
             if (!k.startsWith("nick:")) return;
             Property p = findHome(k.substring(5));
             if (p == null || p.tenant == null) return;
@@ -1154,6 +1176,10 @@ final class RealEstatePage {
             if (pr == null) return null;
             Tenant applicant = parts.length > 2 ? findApplicant(pr, parts[2]) : null;
             switch (verb) {
+                case "rename":
+                    message = "";
+                    startTyping("rename:" + pr.id, pr.shortName());
+                    break;
                 case "nickname":
                     if (pr.tenant != null) {
                         message = "";

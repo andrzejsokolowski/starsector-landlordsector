@@ -518,3 +518,5 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   not clash with a page's own keys (`pageKey`: D, T, F, G, S on Homes). `Canvas.pageTab` draws the row in From Zero's look.
   Homes list: "Your homes", then "Homes on your colonies" (`forSale`). `ConstructionPage` draws "Being built" under the
   colonies on Build and Areas. The older notes above that name the Real estate, Construction or Family tab mean these pages.
+- 2.15.0 (the author, 2026-12-28: "You can't rename homes"): `Property.rename`. Your name goes in `name`, the one it came with
+  stays in `firstName` (null when not renamed), as with a tenant's nickname. Show a home with `displayName` or `shortName`.

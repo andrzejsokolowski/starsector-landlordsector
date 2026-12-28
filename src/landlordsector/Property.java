@@ -70,6 +70,8 @@ public class Property {
     public float decorBonus;
     /** The home's name, for example "Leafy Cottage". Named on load for homes from before 0.3.2. */
     public String name;
+    /** 2.15.0 (the author: "You can't rename homes"): the name it came with while yours is in {@link #name}, or null. */
+    public String firstName;
     /** Newest last. Each entry: flag (+, - or space), date, the colored part, the rest, split by tabs. */
     public List<String> log;
     public long lastEventAt;
@@ -344,11 +346,32 @@ public class Property {
         return m;
     }
 
+    public boolean renamed() {
+        return firstName != null;
+    }
+
+    /** Gives the home your own name, or its first one back with an empty text. */
+    public void rename(String text) {
+        String n = text == null ? "" : text.trim();
+        String first = firstName != null ? firstName : shortName();
+        if (n.isEmpty() || n.equals(first)) {
+            if (firstName != null) name = firstName;
+            firstName = null;
+            return;
+        }
+        firstName = first;
+        name = n;
+    }
+
+    /** "Leafy Cottage", or the tier name for an unnamed home. */
+    public String shortName() {
+        return name != null && !name.isEmpty() ? name : tier().name;
+    }
+
     /** "Leafy Cottage on Jangala", or the tier name for an unnamed home. */
     public String displayName() {
         MarketAPI m = market();
-        String n = name != null && !name.isEmpty() ? name : tier().name;
-        return n + " on " + (m != null ? m.getName() : marketName);
+        return shortName() + " on " + (m != null ? m.getName() : marketName);
     }
 
     /** Value at full condition, at today's market, with the decor bonus. */

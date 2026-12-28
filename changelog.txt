@@ -1,3 +1,6 @@
+Version 2.15.0 (2026-12-28)
+- You can rename your homes with the Rename button on a home's Details tab. The new name shows everywhere, and an empty one brings back the name the home came with
+
 Version 2.14.2 (2026-12-28)
 - The "Real estate this month" message at the end of each month is gone: its sums are all in the monthly income report. You still get a message when a home is sold to a family, condemned, taken by the bank, lost with its colony or off the market, or when you miss a mortgage payment
 
