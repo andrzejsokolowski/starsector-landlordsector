@@ -146,6 +146,15 @@ public final class LandlordPage implements ManagePage {
         }
     }
 
+    /**
+     * 2.15.1: a button's action in {@code pieces} pieces at most ("colony:" + id is two). The last piece keeps its own
+     * colons: the market ids of generated planets have them ("market_system_d2f:planet_4"), and cut at every colon they
+     * matched no colony.
+     */
+    public static String[] parts(Object action, int pieces) {
+        return String.valueOf(action).split(":", pieces);
+    }
+
     /** Holds the page on screen and swaps it for the next one. */
     private final class Root extends BaseCustomUIPanelPlugin {
         private final float width, height;

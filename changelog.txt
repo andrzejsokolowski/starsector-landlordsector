@@ -1,3 +1,6 @@
+Version 2.15.1 (2027-01-01)
+- With more than one colony, you can pick each of them on the Build and Areas pages again. Clicking a colony on a planet in a generated system kept the first colony selected, so homes and area upgrades could only be ordered there
+
 Version 2.15.0 (2026-12-28)
 - You can rename your homes with the Rename button on a home's Details tab. The new name shows everywhere, and an empty one brings back the name the home came with
 

@@ -1443,6 +1443,13 @@ public final class RuntimeCheck {
         expect(Math.abs(cost.total - 100_000f) < 1f, "a small house costs half its middle price (100,000), got "
                 + cost.total);
         expect(Builds.localPrices(m) == 1f, "a good colony builds at full price (2.7.0)");
+
+        // 2.15.1: the market id of a generated planet has a colon of its own.
+        String[] click = landlordsector.manage.LandlordPage.parts("colony:market_system_d2f:planet_4", 2);
+        expect(click.length == 2 && click[1].equals("market_system_d2f:planet_4"), "a colony button keeps the whole id");
+        click = landlordsector.manage.LandlordPage.parts("propose:lls_7:officer:12", 3);
+        expect(click.length == 3 && click[1].equals("lls_7") && click[2].equals("officer:12"),
+                "a button with two ids keeps the whole second one");
         plan.finish = "fine";
         expect(Math.abs(Builds.cost(m, plan).total - 140_000f) < 1f, "a Fine finish costs 40% more");
         plan.finish = "basic";

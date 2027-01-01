@@ -520,3 +520,5 @@ Proxy stand-in markets, on the game's own Java with bytecode checks off, plus an
   colonies on Build and Areas. The older notes above that name the Real estate, Construction or Family tab mean these pages.
 - 2.15.0 (the author, 2026-12-28: "You can't rename homes"): `Property.rename`. Your name goes in `name`, the one it came with
   stays in `firstName` (null when not renamed), as with a tenant's nickname. Show a home with `displayName` or `shortName`.
+- 2.15.1: market ids of generated planets contain colons ("market_system_d2f:planet_4"). Read a button's action with
+  `LandlordPage.parts(action, pieces)`, never a plain `split(":")`, and put an id that may have a colon last.

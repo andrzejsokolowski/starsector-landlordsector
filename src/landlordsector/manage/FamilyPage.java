@@ -381,7 +381,7 @@ public final class FamilyPage {
         @Override
         protected void onAction(Object action) {
             if (tabClicked(action)) return;
-            String[] parts = String.valueOf(action).split(":");
+            String[] parts = LandlordPage.parts(action, 3);
             Property p = parts.length > 1 ? find(parts[1]) : null;
             switch (parts[0]) {
                 case "home":

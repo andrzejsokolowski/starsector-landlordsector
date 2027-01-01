@@ -905,7 +905,7 @@ final class ConstructionPage {
         @Override
         protected void onAction(Object action) {
             if (tabClicked(action)) return;
-            String[] parts = String.valueOf(action).split(":");
+            String[] parts = LandlordPage.parts(action, 2);
             MarketAPI m = selectedColony != null ? Global.getSector().getEconomy().getMarket(selectedColony) : null;
             switch (parts[0]) {
                 case "colony":
@@ -924,10 +924,13 @@ final class ConstructionPage {
                     plan.company = pool.get(Math.floorMod(at + Integer.parseInt(parts[1]), pool.size())).id;
                     break;
                 }
-                case "apick":
-                    areaPick = parts[1];
-                    areaPlace = parts.length > 2 ? parts[2] : Environment.NOTHING;
+                case "apick": {
+                    // The upgrade, then the building it is for.
+                    String[] pick = LandlordPage.parts(parts[1], 2);
+                    areaPick = pick[0];
+                    areaPlace = pick.length > 1 ? pick[1] : Environment.NOTHING;
                     break;
+                }
                 case "acard":
                     if (parts.length > 1 && !parts[1].equals(areaPlace)) {
                         areaPlace = parts[1];

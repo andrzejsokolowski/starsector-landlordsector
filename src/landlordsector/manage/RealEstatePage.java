@@ -731,7 +731,7 @@ final class RealEstatePage {
 
         @Override
         protected void onDrop(Object dragKey, Object dropKey) {
-            String[] parts = String.valueOf(dragKey).split(":");
+            String[] parts = LandlordPage.parts(dragKey, 3);
             if (parts.length < 3) return;
             Property p = findHome(parts[1]);
             if (p == null) return;
@@ -1110,8 +1110,7 @@ final class RealEstatePage {
         @Override
         protected void onAction(Object action) {
             if (tabClicked(action)) return;
-            String a = String.valueOf(action);
-            String[] parts = a.split(":");
+            String[] parts = LandlordPage.parts(action, 3);
             String verb = parts[0];
             String keepPending = null;
             switch (verb) {
